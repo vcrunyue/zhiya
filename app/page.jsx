@@ -41,6 +41,14 @@ export default function App(){
  setDemo(data.demo||false);set(null);last.current=null;go('');return
  }
  if(!r.ok)throw Error(data.error||'操作未完成')
+ if(action==='draft'&&last.current&&!data.result?.expired){
+   const current=last.current
+   const merge=x=>x.id===p.id&&!x.done?{...x,draft:p.draft??x.draft,sketch:p.sketch??x.sketch}:x
+   const saved={...current,tasks:current.tasks.map(merge),history:current.history.map(merge),
+     exams:current.exams.map(e=>({...e,items:e.items.map(merge)}))}
+   last.current=saved
+   set(saved)
+ }
  if(data.state){
  const next=data.state,prev=last.current
  last.current=next;set(next);setDemo(next.demo)
