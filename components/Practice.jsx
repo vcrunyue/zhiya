@@ -142,6 +142,6 @@ export default function Practice(props){
  <Bar v={100*(exam?index+1:progress)/list.length}/>
  <Exercise {...props} i={i} key={i.id} exam={exam} next={advance} last={last} finish={finish}/>
  {list.length>1&&<><div className="row"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/><button disabled={last} onClick={()=>move(index+1)}>{i.done?'下一题':'暂时跳过'}<ChevronRight/></button></div>
- <div className="row">{list.map((x,j)=><button className={index===j?'primary':x.done||x.draft||sessionStorage.getItem('draft:'+x.id)?'selected':''} key={x.id} onClick={()=>move(j)}>{j+1}</button>)}</div></>}</main>
+ <div className="row question-numbers" role="group" aria-label="跳转到题目">{list.map((x,j)=><button aria-current={index===j?'step':undefined} className={x.done||x.draft||sessionStorage.getItem('draft:'+x.id)?'selected':''} key={x.id} onClick={()=>move(j)}>{j+1}</button>)}</div></>}</main>
 }
 
