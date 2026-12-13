@@ -24,6 +24,7 @@ function Login({act,demo}){
  </form></main>
 }
 export default function App(){
+ const [selection,setSelection]=useState({})
  const [s,set]=useState(),[demo,setDemo]=useState(false),[page,nav]=useState(''),[practice,play]=useState(null),[open,menu]=useState(false),[toast,tell]=useState(''),[festive,shine]=useState(null)
  const queue=useRef(Promise.resolve()),last=useRef(),timer=useRef(),rankTimer=useRef()
  const prefs={...defaults,...s?.user.prefs}
@@ -77,18 +78,18 @@ export default function App(){
  return <div onPointerDown={e=>{if(e.target.closest('button'))sound(prefs,'tap')}}>
  {s===undefined?<div className="loading"><Brand/></div>:!s?<Login act={act} demo={demo}/>:practice?<Practice {...shared} session={practice}/>:<div className="shell">
  {open&&<div className="veil" onClick={()=>menu(false)}/>}
- <aside className={open?'shown':''}><Brand/><small>{child?'学习空间':'家庭管理'}</small>
+ <aside className={open?'shown':''}><Brand/>
  <nav>{links.map(([id,label,I])=><button key={id} className={active===id?'selected':''} onClick={()=>go(id)}><I/>{label}</button>)}</nav>
  <button className="link logout" onClick={()=>act('logout')}><LogOut/>退出登录</button></aside>
  <main className="content">
  <header className="top"><button className="mobile link" aria-label="打开导航" onClick={()=>menu(true)}><Menu/></button><b>{links.find(x=>x[0]===active)?.[1]}</b>
  <div className="grow"/>{!child&&<button className="link" aria-label="刷新数据" onClick={()=>act('state').then(()=>msg('进度已更新'))}><RefreshCw/></button>}
  <button className="balance" onClick={()=>go('wallet')}><Coins/>{s.wallet.balance} 分</button>
- <button className="link account" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span>{s.user.name}</button></header>
+ <button className="link account" aria-label="个人设置" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span><span className="display-name">{s.user.name}</span></button></header>
  <div className="inner" key={active}>{demo&&<small>预览环境 · 仅使用模拟数据</small>}
- {active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:child?<Learn {...shared}/>:<Parent {...shared}/>}</div>
+ {active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:child?<Learn {...shared} selection={selection} setSelection={setSelection}/>:<Parent {...shared}/>}</div>
  </main>
- <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{label}</button>)}<button onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
+ <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{label}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
  {toast&&<div className="toast" role="status">{toast}</div>}
  {festive&&<button className="celebration" onClick={()=>shine(null)}><Badge index={festive.index}/><b>{festive.title}</b>{Array.from({length:20},(_,i)=><i key={i} style={{'--r':18*i+'deg'}}/>)}</button>}
  </div>

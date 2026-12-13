@@ -82,3 +82,28 @@ details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}s
 [data-motion=full] .feedback strong{animation:rise .6s ease-out}
 @keyframes rise{0%{scale:.55;translate:0 14px}70%{scale:1.15}100%{scale:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.course-heading,.course-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.course-heading{justify-content:space-between}
+.unitSelect{display:none}
+.unitTitle{flex-wrap:nowrap}
+.units button{overflow-wrap:anywhere}
+.avatar{font-size:1rem}
+@media(max-width:720px){
+.catalog .units,.unitTitle h2,.account .display-name{display:none}
+.unitSelect{display:block;flex:1;font-size:1rem;font-weight:650;padding:10px 5px;border:0;color:var(--accent);background:var(--soft)}
+.unitTitle button{flex-shrink:0;padding-inline:10px}
+.course-heading{align-items:stretch;flex-direction:column;gap:14px}
+.course-heading h1{font-size:1.48rem}
+.course-actions{gap:7px}
+.course-actions button{flex:auto;padding-inline:9px;gap:4px;font-size:.9rem}
+.course-actions button:only-child{flex:none}
+.catalog .task{padding:12px 0;gap:12px}
+.catalog .task + .task{border-top:1px solid var(--line);border-radius:0}
+.catalog .panel{gap:6px;padding:14px}
+.catalog .tile{width:40px;height:40px;border-radius:13px}
+.catalog .task small{font-size:.8rem}
+.catalog .task b{overflow-wrap:anywhere}
+.top .account{font-size:1rem}
+}
+@media(max-width:415px){.course-actions button svg{display:none}.course-actions button{font-size:.86rem;padding-inline:6px}}
+@media(max-width:380px){.unitTitle{flex-wrap:wrap}.unitTitle select{flex-basis:100%}.unitTitle button{width:100%}}

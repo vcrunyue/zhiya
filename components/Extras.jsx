@@ -281,7 +281,7 @@ export function SettingsPage({s,prefs,act,go}){
     </button>)}</div>
   return <div className="stack zy-settings">
     <div className="zy-split">
-      <div><b>{s.user.name}</b> <small className="muted"> · {{admin:'管理员',parent:'家长',child:'学生'}[s.user.role]} · {s.user.login}</small></div>
+      <b>{s.user.name}</b>
       <div className="row">
         <small role="status" className="muted">{status}</small>
         <button className="link" onClick={()=>update(defaults)}><RotateCcw size={16}/>恢复默认</button>

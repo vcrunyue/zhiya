@@ -47,9 +47,11 @@ function Words({s,prefs}){
  <Recorder key={index} value={record} onChange={save}/>
  </div>
 }
-function Course({s,page,prefs,free}){
- const [l,select]=useState(null),[mode,change]=useState('course'),[unit,setUnit]=useState(0)
+function Course({s,page,prefs,free,selection,setSelection}){
+ const [l,select]=useState(null),[mode,change]=useState('course')
  const eng=page==='english',ls=s.lessons.filter(i=>i.subject===page),units=[...new Set(ls.map(i=>i.unit))]
+ const unit=Math.max(0,units.indexOf(selection[page]))
+ const setUnit=i=>setSelection(prev=>({...prev,[page]:units[i]}))
  const qs=l=>s.questions.filter(q=>q.lessonId===l.id)
  const diag=ls.map(l=>qs(l).find(q=>!['speaking','steps','translation','writing'].includes(q.type))).filter(Boolean)
  const tests=s.history.filter(i=>i.kind==='diagnostic'&&i.done)
@@ -61,15 +63,18 @@ function Course({s,page,prefs,free}){
  <div className="row"><button disabled={!qs(l).length} className="primary" onClick={()=>free(qs(l))}>专项练习 · {qs(l).length} 题</button><button disabled={!qs(l).length} onClick={()=>free(qs(l),'test')}>知识点测试</button><small>不计积分</small></div>
  </section></div>
  return <div className="stack">
- <div className="row"><h1 className="grow">{eng?'英语基础课':'五年级数学 · 上册'}</h1>
- {eng&&<><button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'知识地图':'单词卡'}</button><button onClick={()=>free(diag,'diagnostic')}><Target/>起点测评</button></>}</div>
+ <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>
+ <div className="course-actions">
+ {eng&&<><button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'课程':'单词卡'}</button><button onClick={()=>free(diag,'diagnostic')}><Target/>起点测评</button></>}
+ <button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
+ </div></div>
  {mode==='words'?<Words s={s} prefs={prefs}/>:<>
- <div className="row"><span className="muted grow">{eng?'先测一测，再选择适合的模块。已掌握的内容可以跳过。':'上海教育出版社 · 五四学制'}</span>
- <button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button></div>
- <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.find(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
+ <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} aria-pressed={unit===i} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.findLast(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
  <section className="panel stack">
- <div className="row"><h2 className="grow">{units[unit]}</h2><button onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs),'test')}>单元自测</button></div>
- {ls.filter(l=>l.unit===units[unit]).map(l=><button key={l.id} className="task" onClick={()=>select(l)}><span className={'tile '+page}><GraduationCap/></span><span className="grow"><b>{l.title}</b><small>{l.page?'第 '+l.page+' 页 · ':''}{qs(l).length} 道练习　{s.mastery[l.id]==null?'未学习':'掌握度 '+s.mastery[l.id]+'%'} {tests.findLast(t=>t.question.lessonId===l.id)?.correct?' · 测评通过':''}</small></span><ChevronRight/></button>)}
+ <div className="row unitTitle"><h2 className="grow">{units[unit]}</h2>
+ <select className="unitSelect" aria-label={eng?'切换英语模块':'切换数学单元'} value={unit} onChange={e=>setUnit(+e.target.value)}>{units.map((u,i)=><option key={u} value={i}>{String(i+1).padStart(2,'0')}　{u}</option>)}</select>
+ <button onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs),'test')}>单元自测</button></div>
+ {ls.filter(l=>l.unit===units[unit]).map(l=><button key={l.id} className="task" onClick={()=>{select(l);window.scrollTo(0,0)}}><span className={'tile '+page}><GraduationCap/></span><span className="grow"><b>{l.title}</b><small>{qs(l).length} 题{s.mastery[l.id]==null?'':' · 掌握度 '+s.mastery[l.id]+'%'} {tests.findLast(t=>t.question.lessonId===l.id)?.correct?' · 测评通过':''}</small></span><ChevronRight/></button>)}
  {eng&&<div className="note"><b>本课要点</b><p>{ls.find(l=>l.unit===units[unit])?.note}</p></div>}
  </section></div></>}
  </div>
@@ -102,5 +107,5 @@ export default function Learn(props){
  {!s.exams.length&&<div className="panel">暂时没有试卷，家长可以在试卷管理中创建。</div>}
  {s.exams.map(e=><div className="row panel" key={e.id}><ClipboardList/><div className="grow"><h3>{e.title}{e.retake?' · 重考':''}</h3><small>{e.date}　{e.minutes} 分钟　{e.items.length} 题</small></div>
  {e.status==='pending'?'待批改':e.status==='finished'?<><b>+{e.points} 分</b><button onClick={()=>start(play,e.items)}>查看试卷</button><button onClick={async()=>play({examId:(await act('retake',{id:e.id})).id})}>重考</button></>:<button disabled={s.today<e.date} className="primary" onClick={async()=>{if(e.status==='ready'){if(!confirm('考试限时 '+e.minutes+' 分钟，离开页面仍会计时。确定开考？'))return;await act('startExam',{id:e.id})}play({examId:e.id})}}>{e.status==='ready'?'开始考试':'继续考试'}</button>}</div>)}</div>
- return <Course {...props} free={free}/>
+ return <Course key={page} {...props} free={free}/>
 }
