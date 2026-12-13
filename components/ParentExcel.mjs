@@ -21,7 +21,7 @@ export async function exportBank(db,qs,kind){
   const ws=wb.addWorksheet('题库',{views:[{state:'frozen',ySplit:1}]})
   ws.columns=Object.entries(columns).map(([key,header])=>({key,header,width:['prompt','explanation','hints'].includes(key)?40:18}))
   for(const q of qs){
-    ws.addRow({...q,type:types[q.type],options:q.options?.join('|'),hints:q.hints.join('|'),strict:q.strict?'是':'否',status:states[q.status]})
+    ws.addRow({...q,parts:q.parts?.join('|'),diagram:q.diagram?JSON.stringify(q.diagram):'',type:types[q.type],options:q.options?.join('|'),hints:q.hints.join('|'),strict:q.strict?'是':'否',status:states[q.status]})
   }
   const ls=wb.addWorksheet('课时目录')
   ls.columns=['课时编号','学科','单元','课时'].map((header,i)=>({header,width:i<2?14:35}))

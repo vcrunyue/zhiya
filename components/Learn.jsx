@@ -1,3 +1,4 @@
+import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState} from 'react'
 import {ArrowRight,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList} from 'lucide-react'
@@ -6,7 +7,24 @@ import Landscape from './Landscape'
 import {Rank} from './Extras'
 const subject={math:'数学',english:'英语',review:'到期复习'}
 const start=(play,list)=>{if(list.length){play({ids:list.map(i=>i.id),start:Math.max(0,list.findIndex(i=>!i.done))});window.scrollTo(0,0)}}
-function Home({s,go,play}){
+function Challenges({s,act,play}){
+ const [busy,set]=useState(false)
+ const rows=s.history.filter(i=>i.period).reverse()
+ async function open(period){
+   if(busy)return
+   set(true)
+   try{const session=await act('challenge',{period});play(session);window.scrollTo(0,0)}catch{}finally{set(false)}
+ }
+ return <section className="panel stack">
+ <div className="row"><h2 className="grow">数学挑战</h2><Sparkles/></div>
+ <div className="challenge-row">{['day','week'].map((key,j)=>{
+  const item=rows.find(i=>i.kind===(j?'weeklyChallenge':'dailyChallenge')&&i.period===(j?s.week:s.today))
+  return <button key={key} disabled={busy} onClick={()=>open(key)}><b>{j?'每周压轴':'每日一题'}</b><span>{item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战':'开始挑战 →'}</span></button>
+ })}</div>
+ {rows.some(i=>i.done)&&<details><summary>挑战记录</summary>{rows.filter(i=>i.done).map(i=><button key={i.id} className="task" onClick={()=>start(play,[i])}>{i.date} · {i.kind==='weeklyChallenge'?'周挑战':'日挑战'} · {i.points} 分<ChevronRight/></button>)}</details>}
+ </section>
+}
+function Home({s,go,play,act}){
  const done=s.tasks.filter(i=>i.done).length,t=s.tasks.length,all=items(s)
  const seconds=all.filter(i=>i.date===s.today).reduce((a,i)=>a+i.seconds,0)
  const due=s.tasks.filter(i=>i.kind==='review'&&!i.done)
@@ -27,6 +45,7 @@ function Home({s,go,play}){
  })}
  {!t&&<p>暂无安排，去课程中自由练习吧。</p>}
  </section>
+ <Challenges s={s} act={act} play={play}/>
  <div className="two">{['math','english'].map((id,k)=><button key={id} className={'course '+id} onClick={()=>go(id)}><div className="grow"><h2>{subject[id]}</h2><small>{k?'基础知识体系 · 24 模块':'沪教版 · 五年级上册'}</small></div><BookOpen/></button>)}</div>
  </div>
  <div className="stack"><section className="panel stack"><div className="row"><h2 className="grow">学习时长</h2><Clock/></div>
@@ -68,7 +87,7 @@ function Course({s,page,prefs,free,selection,setSelection}){
  <div className="course-actions">
  {eng&&<><button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'课程':'单词卡'}</button><button onClick={()=>free(diag,'diagnostic')}><Target/>起点测评</button></>}
  <button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
- {mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs),'test')}>单元自测</button>}
+ {mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}>单元自测</button>}
  </div></div>
  {mode==='words'?<Words s={s} prefs={prefs}/>:<>
  <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} aria-pressed={unit===i} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.findLast(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
@@ -93,7 +112,7 @@ function Review({s,free,play}){
  const q=i.question,l=lesson(s,q),r=s.reviews.find(r=>r.questionId===q.id)
  if((sub&&l.subject!==sub)||(level&&q.level!==level)||!(q.prompt+l.title+l.unit).includes(search))return null
  return <details key={i.id}><summary>{l.title}　{q.prompt.slice(0,38)} <small>{when(i.attempts.at(-1).at)}　错 {r?.wrong||0} 次　{r?.due&&'下次复习 '+r.due}</small></summary>
- <p><Rich text={q.prompt}/></p><p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>{i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></details>
+ <p><Rich text={q.prompt}/></p>{i.done&&l.subject==='math'&&!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{q.parts?<Parts q={q} item={i}/>:<p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{i.done&&l.subject==='math'?<Guide q={q}/>:i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></details>
  })}
  <p className="empty-review">{search||level||sub?'没有匹配的题目':['还没有错题','暂无复习计划','暂无作答记录'][tab]}</p></div></div>
 }

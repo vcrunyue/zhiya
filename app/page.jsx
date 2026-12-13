@@ -36,7 +36,7 @@ export default function App(){
  const send=async()=>{
  try{
  const payload=['free','answer','redeem','direct','adjust','hint','retake','exam'].includes(action)?{mutationId:token,...p}:p
- const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':'application/json'},body:JSON.stringify({action,p:payload}),signal:AbortSignal.timeout(25000)})
+ const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':'application/json'},body:JSON.stringify({action,p:payload,cachedBank:last.current?.bankTag}),signal:AbortSignal.timeout(25000)})
  const data=await r.json()
  if(data.signedOut||r.status===401||action==='logout'){
  setDemo(data.demo||false);set(null);setSelection({});last.current=null;go('');if(r.status===401&&action!=='state')throw Error(data.error||'请重新登录');return
@@ -52,6 +52,7 @@ export default function App(){
  }
  if(data.state){
  const next=data.state,prev=last.current
+ if(!next.questions&&next.bankTag===prev?.bankTag)next.questions=prev.questions
  last.current=next;set(next);setDemo(next.demo)
  if(prev&&next.user.role==='child'){
  const up=next.rank.index>prev.rank.index,star=next.rank.stars>prev.rank.stars,finish=prev.tasks.some(i=>!i.done)&&next.tasks.every(i=>i.done)

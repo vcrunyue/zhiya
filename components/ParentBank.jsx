@@ -8,7 +8,7 @@ import { exportBank, readBank } from './ParentExcel.mjs'
 import { upload } from './common'
 
 function QuestionForm({db,source,close,save}){
-  const [raw,set]=useState({...source,options:source.options?.join('|')||'',hints:source.hints?.join('|')||''})
+  const [raw,set]=useState({...source,parts:source.parts?.join('|')||'',options:source.options?.join('|')||'',hints:source.hints?.join('|')||''})
   const [prev,toggle]=useState(false)
   const [loading,busy]=useState(false)
   const [error,warn]=useState('')
@@ -17,7 +17,7 @@ function QuestionForm({db,source,close,save}){
   const problem=issue(q,db.lessons)
   const submit=async()=>{
     if(problem)return warn(problem)
-    if(db.questions.some(x=>x.id!==raw.id&&x.lessonId===q.lessonId&&x.prompt.trim()===q.prompt&&x.status!=='archived'&&q.status!=='archived')) return warn('同一课时已经有这道题，请修改题干')
+    if(db.questions.some(x=>x.id!==raw.id&&x.lessonId===q.lessonId&&x.prompt.trim()===q.prompt&&String(x.parts)===String(q.parts)&&x.status!=='archived'&&q.status!=='archived')) return warn('同一课时已经有这道题，请修改题干')
     busy(true)
     try{await save([{...q,id:raw.id,version:raw.version}])}catch(e){warn(e.message)}finally{busy(false)}
   }
@@ -30,7 +30,7 @@ function QuestionForm({db,source,close,save}){
     }catch(e){warn(e.message)}finally{busy(false)}
   }
   const helper={
-    multiple:'多项答案按选项原文用 | 分隔',single:'填写一个选项原文',judge:'选择判断结果',
+    multipart:'各小问答案按顺序用 | 分隔',multiple:'多项答案按选项原文用 | 分隔',single:'填写一个选项原文',judge:'选择判断结果',
     match:'按左列选项顺序填右列文字，用 | 分隔',sort:'填写排序后的选项，用 | 分隔'
   }
   return <Modal title={raw.id?'编辑题目':'新增题目'} close={close}>
@@ -43,6 +43,9 @@ function QuestionForm({db,source,close,save}){
         <Field title="预计分钟"><input type="number" min="1" max="120" {...bind('minutes')}/></Field>
       </div>
       <Field title={'题干 · 用 $...$ 插入数学公式'+(multiBlank.includes(type)?'，每个空写 ___':'')}><textarea rows={3} {...bind('prompt')}/></Field>
+      {type==='multipart'&&<Field title="小问（用 | 分隔，至少两问）"><textarea {...bind('parts')}/></Field>}
+      {source.dynamic&&<small>编辑保存后将固定为当前参数。</small>}
+      {raw.diagram&&<button onClick={()=>set({...raw,diagram:null})}>移除图示</button>}
       {optionTypes.includes(type)&&<Field title={type==='match'?'左列选项，用 | 分隔':'选项请用 | 分隔'}><textarea {...bind('options')}/></Field>}
       <Field title={manual.includes(type)?'评分要点 · 交家长批改':helper[type]||'正确答案'+(multiBlank.includes(type)?'，按顺序用 | 分隔':'')}>
         {type==='judge'?<Select {...bind('answer')}><option value="">请选择</option><option>正确</option><option>错误</option></Select>:<input {...bind('answer')}/>}

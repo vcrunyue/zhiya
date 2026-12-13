@@ -55,5 +55,5 @@ export const lesson=(s,q)=>s.lessons.find(l=>l.id===q.lessonId)||{title:'历史�
 export const items=s=>[...s.tasks,...s.history,...s.exams.flatMap(e=>e.items)]
 export const when=t=>new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 export const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()
-export const types={single:'单选',multiple:'多选',judge:'判断',fill:'填空',blanks:'多空填空',sort:'排序',match:'连线配对',calculate:'计算',equation:'方程',application:'应用',geometry:'图形',dictation:'听写',spell:'拼写',cloze:'完形填空',reading:'阅读理解',translation:'翻译',writing:'写作',speaking:'跟读',steps:'过程题'}
+export const types={multipart:'一题多问',single:'单选',multiple:'多选',judge:'判断',fill:'填空',blanks:'多空填空',sort:'排序',match:'连线配对',calculate:'计算',equation:'方程',application:'应用',geometry:'图形',dictation:'听写',spell:'拼写',cloze:'完形填空',reading:'阅读理解',translation:'翻译',writing:'写作',speaking:'跟读',steps:'过程题'}
 

@@ -87,6 +87,8 @@ function Growth({s}){
   const days=[...s.tasks,...s.history].filter(i=>['daily','review'].includes(i.kind))
   const daily=[...new Set(days.map(i=>i.date))].some(d=>days.filter(i=>i.date===d).every(i=>i.done))
   const medals=[
+    [Star,'初露锋芒',entries.some(i=>i.kind==='dailyChallenge'&&i.correct),'答对每日挑战'],
+    [Award,'压轴高手',entries.some(i=>i.kind==='weeklyChallenge'&&i.correct),'答对每周挑战'],
     [Sprout,'第一片叶',entries.length,'独立提交第 1 题'],
     [CalendarCheck,'今日事毕',daily,'完成一天的全部任务'],
     [Flame,'七日坚持',longest>=7,'连续学习 7 天'],
@@ -221,8 +223,9 @@ export function Wallet({s,act,msg}){
     <details className="panel zy-rules">
       <summary>积分是怎样计算的？</summary>
       <ul>
-        <li>每日任务、到期复习和正式考试可以获得积分。自由练习、测评和重考不计分。</li>
+        <li>每日任务、数学挑战、到期复习和正式考试可以获得积分。自由练习、测评和重考不计分。</li>
         <li>一至五星题分别为 10、20、30、40、50 分。首次独立答对得满分，先用提示再答对得一半。答错后本轮不计分。</li>
+        <li>一题多问按答对比例计分，向下取整。每期挑战只能得分一次。</li>
         <li>交卷后统一结算考试积分。有主观题时，等待家长批改完毕再入账。</li>
         <li>按整分钟申请兑换，零头和未用积分会一直保留。家长拒绝或撤销申请后，冻结的积分会退回余额。</li>
       </ul>

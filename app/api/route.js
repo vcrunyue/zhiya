@@ -20,7 +20,7 @@ export async function POST(req){
    if(!u)return reply({},401)
    return reply({url:putMedia(u,mime,Buffer.from(await req.arrayBuffer()))})
   }
-  const {action,p={}}=await req.json()
+  const {action,p={},cachedBank}=await req.json()
   const cookie={httpOnly:true,sameSite:'strict',path:'/',secure:req.headers.get('x-forwarded-proto')==='https'||!!process.env.VERCEL}
   if(action==='logout'){logout(t);const r=reply({});r.cookies.delete('zy');return r}
   if(action==='login'){
@@ -30,7 +30,7 @@ export async function POST(req){
   }
   const u=getUser(t)
   if(!u)return action==='state'?reply({signedOut:true,demo:!!process.env.VERCEL}):reply({error:'请重新登录',demo:!!process.env.VERCEL},401)
-  return reply(processAction(u,action,p))
+  return reply(processAction(u,action,p,cachedBank))
  }catch(e){
   if(!/[\u4e00-\u9fff]/.test(e.message)){console.error(e);return reply({error:'请求未完成，请检查输入后重试'},400)}
   return reply({error:e.message},400)

@@ -262,14 +262,14 @@ test('a review backlog leaves room for new work, errors reset the interval',()=>
   ans(q,'4',1,1)
   assert.equal(show(1).reviews.find(r=>r.questionId===q.question.id).due,'2026-12-15')
 })
-test('weekly math weighting balances 40/20/25/5/10 over four short weekdays',()=>{
+test('weekly math weighting balances 15/25/30/10/20 over four short weekdays',()=>{
   const {show,admin}=home(family(Array.from({length:50},(_,k)=>({id:'q'+k,level:k%5+1}))))
   admin('plan',{weekday:5,weekend:0,ratio:100})
   const counts=[0,0,0,0,0]
   for(let d=1;d<=4;d++) {
     for(const i of show(d).tasks) counts[i.question.level-1]++
   }
-  assert.deepEqual(counts,[8,4,5,1,2])
+  assert.deepEqual(counts,[3,5,6,2,4])
 })
 test('replacing a published question refreshes only unstarted assignments',()=>{
   const {db,show,act}=home(family([{id:'2'}]))

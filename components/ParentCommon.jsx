@@ -1,4 +1,5 @@
 'use client'
+import {Diagram,Parts} from './MathGuide'
 import Select from './Select'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, FolderOpen, X } from 'lucide-react'
@@ -15,6 +16,7 @@ export function Preview({q}){
   return <div className="p-stack p-tight">
     <small>{types[q.type]} · {q.level} 星 · {q.minutes} 分钟 {q.version?' · v'+q.version:''}</small>
     <div className="p-text"><Rich text={q.prompt}/></div>
+    <Diagram data={q.diagram}/><Parts q={q}/>
     {q.image&&<img src={q.image} alt="题目配图"/>}
     {q.audio&&<audio controls preload="none" src={q.audio}/>}
     {q.speak&&<small>朗读文本 · {q.speak}</small>}
@@ -39,7 +41,7 @@ export function useCatalog(db, exam=false){
   const visible=db.questions.filter(q=>{
     const lesson=lessonMap.get(q.lessonId)
     return lesson&&(!f.l||f.l===q.lessonId)&&(!f.type||f.type===q.type)&&(!f.level||+f.level===q.level)
-        &&(!f.status||q.status===f.status)&&[q.id,q.prompt,lesson.unit,lesson.title].join(' ').toLowerCase().includes(f.word.toLowerCase().trim())
+        &&(!f.status||q.status===f.status)&&[q.id,q.prompt,...q.parts||[],lesson.unit,lesson.title].join(' ').toLowerCase().includes(f.word.toLowerCase().trim())
   })
   const [ids,setIds]=useState([])
   const flip=id=>setIds(list=>list.includes(id)?list.filter(x=>x!==id):[...list,id])
@@ -59,7 +61,7 @@ export function useCatalog(db, exam=false){
   </div>
   const row=q=><label className="p-row p-grow">
     <input type="checkbox" checked={ids.includes(q.id)} onChange={()=>flip(q.id)}/>
-    <span className="p-grow"><strong>{q.prompt}</strong>
+    <span className="p-grow"><strong>{q.prompt}{q.parts?' '+q.parts[0]+'（共 '+q.parts.length+' 问）':''}</strong>
       <small>{db.lessons.find(l=>l.id===q.lessonId)?.title} · {types[q.type]} · {q.level} 星 · {q.minutes} 分钟{!exam?' · '+states[q.status]:''}</small>
     </span>
   </label>
