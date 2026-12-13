@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 205" width="360" height="205">
+ <title>平行四边形，底八厘米，高四厘米，斜边五厘米</title>
+ <rect x="0" y="0" width="360" height="205" rx="16" fill="#fcf8f2"/>
+ <path d="M26 160H250L334 48H110Z" fill="#d8e8db" stroke="#375546" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M110 48V160" fill="none" stroke="#b55b3d" stroke-width="2" stroke-dasharray="5 4"/>
+ <path d="M110 149H121V160" fill="none" stroke="#b55b3d" stroke-width="1.5"/>
+ <g font-family="sans-serif" font-size="17" fill="#375546">
+  <text x="116" y="184">8 cm</text><text x="122" y="110" fill="#97402a">4 cm</text>
+  <text x="43" y="105" transform="rotate(-53 43 105)">5 cm</text>
+ </g>
+</svg>

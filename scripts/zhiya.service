@@ -1,0 +1,13 @@
+[Unit]
+Description=Zhiya family learning
+After=network.target
+[Service]
+WorkingDirectory=%h/zhiya/site
+Environment=HOSTNAME=127.0.0.1 PORT=3080 ZHIYA_DIR=%h/zhiya/data NEXT_TELEMETRY_DISABLED=1
+ExecStartPre=%h/zhiya/node scripts/init.mjs
+ExecStart=%h/zhiya/node server.js
+Restart=on-failure
+RestartSec=10
+UMask=0077
+[Install]
+WantedBy=default.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Zhiya daily backup
+After=zhiya.service
+[Service]
+WorkingDirectory=%h/zhiya/site
+Environment=ZHIYA_DIR=%h/zhiya/data ZHIYA_BACKUP_DIR=%h/zhiya/backups
+ExecStart=%h/zhiya/node scripts/backup.mjs daily
+Restart=on-failure
+RestartSec=30
+UMask=0077
+[Install]
+WantedBy=default.target

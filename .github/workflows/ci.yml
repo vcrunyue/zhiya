@@ -1,0 +1,40 @@
+name: Build and test Zhiya
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Linux image and run database drill and tests
+        run: |
+          docker compose config --quiet
+          docker compose build app
+      - name: Verify both services and an online snapshot
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3080/ >/dev/null
+          docker compose exec -T snapshots sh -ec 'db=$(node scripts/backup.mjs create); node scripts/backup.mjs verify "$db"'
+      - name: Export standalone image for the family server
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          docker tag zhiya:local "zhiya:$GITHUB_SHA"
+          docker save "zhiya:$GITHUB_SHA" | gzip > zhiya.tar.gz
+          sha256sum zhiya.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: zhiya-linux-amd64-${{ github.sha }}
+          retention-days: 3
+          compression-level: 0
+          path: |
+            zhiya.tar.gz
+            SHA256SUMS
+            compose.yaml

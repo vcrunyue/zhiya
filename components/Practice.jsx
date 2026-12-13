@@ -1,0 +1,127 @@
+import {useState,useEffect,useRef} from 'react'
+import {ArrowLeft,ArrowRight,NotebookPen,Lightbulb,Undo,Redo,Trash2,CheckCircle2,ChevronLeft,ChevronRight,Clock,Delete,Palette,Check} from 'lucide-react'
+import {Rich,Stars,items,types,lesson,Speak,Recorder,Bar} from './common'
+function Sketch({initial,save}){
+ const ref=useRef(),stroke=useRef(),[lines,set]=useState(()=>initial?JSON.parse(initial):[]),[redo,back]=useState([]),[color,pen]=useState('#433a30'),[width,thick]=useState(4)
+ function draw(all){
+ const ctx=ref.current.getContext('2d');ctx.clearRect(0,0,800,700)
+ for(const l of all){ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=l.width;ctx.strokeStyle=l.color;ctx.beginPath();ctx.moveTo(...l.points[0]);l.points.forEach(p=>ctx.lineTo(...p));ctx.stroke()}
+ }
+ useEffect(()=>draw(lines),[lines])
+ function point(e){const b=ref.current.getBoundingClientRect();return [Math.round((e.clientX-b.left)*800/b.width),Math.round((e.clientY-b.top)*700/b.height)]}
+ function update(l,r=[]){set(l);back(r);save(JSON.stringify(l))}
+ function end(){if(stroke.current){update([...lines,stroke.current]);stroke.current=null}}
+ return <div className="panel paper"><div className="row">
+ {['#433a30','#ce5031','#317794'].map(c=><button aria-label={'笔色'+c} key={c} onClick={()=>pen(c)} style={{background:c,color:'white',borderRadius:'50%',padding:0,width:34,height:34,minHeight:34}}>{color===c&&<Check/>}</button>)}<input type="range" min="2" max="12" aria-label="笔宽" style={{width:70}} value={width} onChange={e=>thick(+e.target.value)}/>
+ <button className="link" disabled={!lines.length} onClick={()=>update(lines.slice(0,-1),[...redo,lines.at(-1)])} aria-label="撤销"><Undo/></button><button className="link" disabled={!redo.length} onClick={()=>update([...lines,redo.at(-1)],redo.slice(0,-1))} aria-label="重做"><Redo/></button><button className="link" onClick={()=>update([],[...lines].reverse())} aria-label="清空"><Trash2/></button></div>
+ <canvas width="800" height="700" ref={ref} onPointerDown={e=>{if(!e.isPrimary)return;ref.current.setPointerCapture(e.pointerId);stroke.current={color,width,points:[point(e)]}}} onPointerMove={e=>{if(e.isPrimary&&stroke.current){stroke.current.points.push(point(e));draw([...lines,stroke.current])}}} onPointerUp={end} onPointerCancel={end}/></div>
+}
+function Input({q,value,onChange,math,prefs}){
+ const a=value?value.split('|'):[],opt=q.options||[]
+ const update=(i,x,n=opt.length)=>onChange(Array.from({length:n},(_,j)=>j===i?x:a[j]||'').join('|'))
+ if(['single','judge','multiple','sort'].includes(q.type)){
+ const many=['sort','multiple'].includes(q.type)
+ return <div className="stack">{q.type==='sort'&&<div className="note">{a.join('　→　')||'按顺序点击，点击已选项可撤回'}</div>}{opt.map((x,i)=><button key={x} className={'choice '+(a.includes(x)?'selected':'')} onClick={()=>onChange(many?(a.includes(x)?a.filter(y=>x!==y):[...a,x]).join('|'):x)}><b>{q.type==='sort'&&a.includes(x)?a.indexOf(x)+1:String.fromCharCode(65+i)}</b><Rich text={x}/></button>)}</div>
+ }
+ if(q.type==='match')return <div className="stack">{opt.map((x,i)=><div key={x} className="row"><b className="grow">{x}</b>→<select value={a[i]||''} onChange={e=>update(i,e.target.value)}><option value="">选择配对</option>{q.rights?.map(y=><option key={y} disabled={a.includes(y)&&a[i]!==y}>{y}</option>)}</select></div>)}</div>
+ if(['blanks','reading','cloze'].includes(q.type)){
+ const n=q.prompt.match(/_{2,}/g)?.length||q.blankCount||2
+ return <div className="stack">{Array.from({length:n},(_,i)=><input key={i} placeholder={'第 '+(i+1)+' 空'} value={a[i]||''} onChange={e=>update(i,e.target.value,n)}/>)}</div>
+ }
+ if(q.type==='speaking')return <Recorder value={value} onChange={onChange}/>
+ if(['writing','steps','translation'].includes(q.type))return <textarea value={value} rows="5" placeholder="写下你的答案，提交后由家长批改" onChange={e=>onChange(e.target.value)}/>
+ return <div className="stack"><input autoComplete="off" placeholder="输入答案" value={value} onChange={e=>onChange(e.target.value)}/>{math&&<div className="keys">{['7','8','9','/','4','5','6','%','1','2','3','-','0','.','清空','退格'].map(x=><button key={x} onClick={()=>onChange(x==='退格'?value.slice(0,-1):x==='清空'?'':value+x)}>{x==='退格'?<Delete/>:x}</button>)}</div>}</div>
+}
+function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
+ const q=i.question, math=lesson(s,q).subject==='math',key='draft:'+i.id
+ const data=useRef(null)
+ if(!data.current)data.current=(!i.done&&JSON.parse(sessionStorage.getItem(key)||'null'))||{id:i.id,draft:i.draft||'',sketch:i.sketch||''}
+ const [v,set]=useState(data.current.draft),[writing,show]=useState(!!data.current.sketch),[busy,wait]=useState(false),[dirty,flag]=useState(false)
+ const advance=useRef();useEffect(()=>()=>clearTimeout(advance.current),[]);const timer=useRef(),lastTouch=useRef(Date.now()),secs=useRef(0)
+ function sync(){
+ clearTimeout(timer.current)
+ if(i.done||!sessionStorage.getItem(key))return Promise.resolve()
+ const payload={...data.current}
+ return act('draft',payload).then(()=>{if(JSON.stringify(payload)===sessionStorage.getItem(key)){sessionStorage.removeItem(key);flag(false)}})
+ }
+ function change(x){
+ if(x.draft!==undefined)set(x.draft)
+ Object.assign(data.current,x)
+ sessionStorage.setItem(key,JSON.stringify(data.current));flag(true)
+ clearTimeout(timer.current);timer.current=setTimeout(()=>sync().catch(()=>msg('暂存本机，联网后会重试')),450)
+ }
+ function tick(){if(secs.current>0){act('time',{id:i.id,seconds:secs.current});secs.current=0}}
+ useEffect(()=>{
+ if(i.done){sessionStorage.removeItem(key);return}
+ const tap=()=>lastTouch.current=Date.now(),online=()=>sync().catch(()=>{})
+ const interval=setInterval(()=>{if(!document.hidden&&Date.now()-lastTouch.current<60000)secs.current++;if(secs.current>=15)tick()},1000)
+ window.addEventListener('pointerdown',tap);window.addEventListener('keydown',tap);window.addEventListener('online',online)
+ online()
+ return ()=>{clearInterval(interval);window.removeEventListener('pointerdown',tap);window.removeEventListener('keydown',tap);window.removeEventListener('online',online);online();tick()}
+ },[i.done])
+ async function submit(){
+ if(!v.trim()||v.split('|').some(x=>!x.trim())||q.type==='sort'&&v.split('|').length!==q.options.length)return msg('请先完成作答')
+ wait(true)
+ try{
+ tick();await sync()
+ const r=await act('answer',{id:i.id,answer:v,attempt:i.attempts.length+1})
+ set('');data.current.draft=''
+ if(prefs.autoNext&&r.correct&&!last)advance.current=setTimeout(next,900)
+ }catch{}finally{wait(false)}
+ }
+ const wrong=!i.done&&i.attempts.length>0
+ return <div className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
+ <div className="row"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible?(i.hints.length?q.level*5:q.level*10)+' 积分':'本题不计分'}</small>
+ <button className={writing?'selected':''} onClick={()=>show(!writing)}><NotebookPen/>草稿纸</button></div>
+ <h2><Rich text={q.prompt}/></h2>
+ {q.image&&<img className="media" src={q.image} alt="题目配图"/>}
+ {q.audio&&<audio controls src={q.audio} ref={el=>{if(el)el.volume=prefs.volume?prefs.speech/100:0}}/>}
+ {q.speak&&<Speak prefs={prefs} text={q.speak} label="播放发音"/>}
+ {wrong&&<div className="feedback fail">再试一次吧 · 还剩 {3-i.attempts.length} 次机会</div>}
+ {!exam&&i.hints.map((h,n)=><div key={n} className="note"><Lightbulb size={16}/> <Rich text={h}/></div>)}
+ {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':'看看解题思路'}</b><strong>+{i.points} 分</strong></div>
+ <p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>{!i.pending&&<><p>参考答案　<Rich text={q.answer}/></p><Rich text={q.explanation}/></>}{i.comment&&<p>{i.comment}</p>}</div>
+ <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
+ <Input q={q} value={v} prefs={prefs} math={math} onChange={draft=>change({draft})}/>
+ <div className="row">
+ {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id})}><Lightbulb/>提示{i.eligible&&!i.hints.length?' · 半分':''}</button>}
+ <div className="grow"/><small>{dirty?'暂存中…':'自动保存'}</small>
+ {exam?<button className="primary" onClick={async()=>{await sync();last?finish():next()}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
+ </section>{writing&&<Sketch initial={data.current.sketch} save={sketch=>!i.done&&change({sketch})}/>}</div>
+}
+
+export default function Practice(props){
+ const {session,s,play,act,msg}=props
+ const exam=s.exams.find(e=>e.id===session.examId)
+ const all=items(s),list=exam?exam.items:session.ids.map(id=>all.find(i=>i.id===id)).filter(Boolean)
+ const [index,jump]=useState(session.start||0),[now,set]=useState(Date.now()),[summary,end]=useState(false)
+ const i=list[index],last=index===list.length-1,progress=list.filter(x=>x.done).length
+ const left=exam?Math.max(0,Math.ceil((exam.startedAt+exam.minutes*60000-now)/1000)):0
+ function move(j){jump(j);window.scrollTo(0,0)}
+ function leave(){play(null);window.scrollTo(0,0)}
+ async function finish(){
+ if(!confirm('确认交卷？未填写的题目将按空白处理。'))return
+ try{
+ for(const x of list){const d=sessionStorage.getItem('draft:'+x.id);if(d)await act('draft',JSON.parse(d))}
+ await act('submitExam',{id:exam.id});leave()
+ }catch{}
+ }
+ useEffect(()=>{
+ if(!exam)return
+ if(exam.status!=='running'){msg('试卷已提交');leave();return}
+ const t=setInterval(()=>set(Date.now()),1000)
+ if(!left)act('state')
+ return ()=>clearInterval(t)
+ },[exam?.status,!!left])
+ if(!i||summary)return <div className="inner panel stack"><h1>学习小结</h1><p>完成 {progress} / {list.length} 题　答对 {list.filter(x=>x.correct).length} 题　获得 {list.reduce((a,i)=>a+i.points,0)} 分</p>
+ {list.map(x=><div key={x.id}>{x.pending?'待批':x.correct?'✓':x.done?'再练':'未做'}　{lesson(s,x.question).title}</div>)}
+ {progress<list.length&&<button onClick={()=>{move(list.findIndex(x=>!x.done));end(false)}}>继续未完成的题</button>}<button className="primary" onClick={leave}>返回</button></div>
+ return <main className="inner stack practice"><div className="row"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{exam?.title||lesson(s,i.question).title}</b>
+ {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
+ <small>第 {index+1} / {list.length} 题</small></div>
+ <Bar v={100*(exam?index+1:progress)/list.length}/>
+ <Exercise {...props} i={i} key={i.id} exam={exam} next={()=>last?end(true):move(index+1)} last={last} finish={finish}/>
+ <div className="row"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/><button disabled={last} onClick={()=>move(index+1)}>暂时跳过<ChevronRight/></button></div>
+ <div className="row">{list.map((x,j)=><button className={index===j?'primary':x.done||x.draft||sessionStorage.getItem('draft:'+x.id)?'selected':''} key={x.id} onClick={()=>move(j)}>{j+1}</button>)}</div></main>
+}
+
