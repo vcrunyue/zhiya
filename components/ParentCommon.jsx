@@ -1,4 +1,5 @@
 'use client'
+import Select from './Select'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, FolderOpen, X } from 'lucide-react'
 import { Rich } from './common'
@@ -42,14 +43,14 @@ export function useCatalog(db, exam=false){
   })
   const [ids,setIds]=useState([])
   const flip=id=>setIds(list=>list.includes(id)?list.filter(x=>x!==id):[...list,id])
-  const fields=<div className="p-row">
+  const fields=<div className="p-row catalog-filters">
     <input className="p-grow" type="search" placeholder="题干、知识点或编号" aria-label="搜索题目" {...bind('word')}/>
-    <select aria-label="学科" {...bind('s')}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></select>
-    <select aria-label="单元" className="p-grow" {...bind('u')}><option value="">全部单元</option>{units.map(u=><option key={u}>{u}</option>)}</select>
-    <select className="p-grow" aria-label="课时" {...bind('l')}><option value="">全部课时</option><LessonOptions lessons={lessons}/></select>
-    <select aria-label="题型" {...bind('type')}><option value="">全部题型</option>{Object.entries(types).map(([v,k])=><option key={v} value={v}>{k}</option>)}</select>
-    <select aria-label="难度" {...bind('level')}><option value="">全部难度</option>{[1,2,3,4,5].map(i=><option value={i} key={i}>{i} 星</option>)}</select>
-    {!exam&&<select aria-label="题目状态" {...bind('status')}><option value="">全部状态</option>{Object.entries(states).map(([v,k])=><option key={v} value={v}>{k}</option>)}</select>}
+    <Select aria-label="学科" {...bind('s')}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select>
+    <Select aria-label="单元" className="p-grow" {...bind('u')}><option value="">全部单元</option>{units.map(u=><option key={u}>{u}</option>)}</Select>
+    <Select className="p-grow" aria-label="课时" {...bind('l')}><option value="">全部课时</option><LessonOptions lessons={lessons}/></Select>
+    <Select aria-label="题型" {...bind('type')}><option value="">全部题型</option>{Object.entries(types).map(([v,k])=><option key={v} value={v}>{k}</option>)}</Select>
+    <Select aria-label="难度" {...bind('level')}><option value="">全部难度</option>{[1,2,3,4,5].map(i=><option value={i} key={i}>{i} 星</option>)}</Select>
+    {!exam&&<Select aria-label="题目状态" {...bind('status')}><option value="">全部状态</option>{Object.entries(states).map(([v,k])=><option key={v} value={v}>{k}</option>)}</Select>}
   </div>
   const clear=()=>setIds([])
   const toolbar=<div className="p-row"><small>共 {visible.length} 题 · 已选 {ids.length} 题</small>
@@ -58,8 +59,8 @@ export function useCatalog(db, exam=false){
   </div>
   const row=q=><label className="p-row p-grow">
     <input type="checkbox" checked={ids.includes(q.id)} onChange={()=>flip(q.id)}/>
-    <span className="p-grow"><strong>{q.prompt}</strong><br/>
-      <small>{db.lessons.find(l=>l.id===q.lessonId)?.title} · {types[q.type]} · {q.level} 星 · {q.minutes} 分钟{!exam?' · '+states[q.status]+' · v'+q.version:''}</small>
+    <span className="p-grow"><strong>{q.prompt}</strong>
+      <small>{db.lessons.find(l=>l.id===q.lessonId)?.title} · {types[q.type]} · {q.level} 星 · {q.minutes} 分钟{!exam?' · '+states[q.status]:''}</small>
     </span>
   </label>
   return {fields,toolbar,row,ids,visible,key:JSON.stringify(f),clear,setIds,f}

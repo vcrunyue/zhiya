@@ -103,7 +103,7 @@ function Growth({s}){
         <Badge index={i}/><b>{name}</b><small>{fmt(cost)} 分 / 星</small>
         <Stars n={i<s.rank.index?5:i===s.rank.index?s.rank.stars:0}/>
       </div>)}</div>
-    <small className="muted">每段五颗星，获得下一段的第一颗星即可晋段。兑换不影响累计学习积分。</small>
+    <small className="muted">兑换不影响段位。</small>
     <div className="zy-split"><h3>成就收藏</h3><small>{medals.filter(m=>m[2]).length} / {medals.length} 已点亮</small></div>
     <div className="zy-medals">{medals.map(([Icon,title,earned,goal])=>
       <div className={'zy-medal'+(earned?' active':'')} key={title}>
@@ -116,7 +116,7 @@ function Growth({s}){
 const labels={approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
 function Ledger({rows,kind}){
   const [limit,set]=useState(12)
-  if(!rows.length)return <small className="muted">{kind==='flow'?'完成计分任务后，可以在这里查看得分。':'还没有兑换记录。'}</small>
+  if(!rows.length)return <small className="muted">{kind==='flow'?'暂无积分记录':'还没有兑换记录。'}</small>
   return <div>
     {rows.slice(0,limit).map(r=><div key={r.id} className="zy-movement">
       <span className="zy-icon">{kind==='flow'?<Coins/>:<Gamepad2/>}</span>
@@ -195,7 +195,7 @@ export function Wallet({s,act,msg}){
       {!child&&<input placeholder="请填写原因" aria-label="原因" maxLength="200" required value={reason} onChange={e=>write(e.target.value)}/>}
       <div className="zy-split">
         <small className="muted">
-          {op==='adjust'?'只改变可用积分，不影响段位。':child?'申请后先冻结积分，家长同意后即可兑换。':'直接登记已使用的游戏时间，立即扣除积分。'}
+          {op==='adjust'?'只改变可用积分，不影响段位。':child?'家长同意前，积分暂时冻结。':'直接登记已使用的游戏时间，立即扣除积分。'}
           {valid&&<b> {op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*10)+' 分，剩余 '+fmt(w.balance-amount*10)+' 分。'}</b>}
         </small>
         <button className="primary" disabled={!valid||busy||(!child&&!reason.trim())}>{child?'提交申请':op==='adjust'?'确认调整':'确认兑换'}</button>
@@ -320,7 +320,7 @@ export function SettingsPage({s,prefs,act,go}){
               <Switch label={label} value={p[key]} onChange={v=>update({[key]:v})}/>
             </div>
           </div>)}
-        <small className="muted">静音时也会暂停英语朗读。只想听英语时，请关闭三项音效。</small>
+        <small className="muted">静音会同时关闭朗读。</small>
       </section>
       <div className="stack">
         <section className="panel stack">

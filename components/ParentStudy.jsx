@@ -1,4 +1,5 @@
 'use client'
+import Select from './Select'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, ChevronRight, CircleCheck, Clock3, Coins, Plus, Target, Trash2, Shuffle } from 'lucide-react'
 import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts'
@@ -87,7 +88,7 @@ export function Grading({state:db,act}){
   const [filter,select]=useState('pending')
   const rows=allItems(db).filter(i=>filter==='pending'?i.pending:i.grader)
   return <Box title={'作业批改 · '+rows.length} action={<Tabs value={filter} items={{pending:'待批改',graded:'已批改'}} onChange={select}/>}>
-    <small>考试中所有主观题完成批改后，系统才会统一结算积分。</small>
+    <small>主观题批完后统一结算。</small>
     <Records key={filter} db={db} items={rows} grade={filter==='pending'?act:null}/>
   </Box>
 }
@@ -108,7 +109,7 @@ function Calendar({db,days,day,select}){
         return <button key={date} disabled={date>db.today} aria-pressed={day===date} data-count={days.has(date)} onClick={()=>select(date)}>{i+1}</button>
       })}
     </div>
-    <small>圆点表示当天有作答记录。</small>
+
   </div>
 }
 export function History({state:db}){
@@ -122,9 +123,9 @@ export function History({state:db}){
     <Box title={full?'全部日期':day} action={<button className="p-plain" onClick={()=>range(!full)}><CalendarDays size={16}/>{full?'按日期查看':'查看全部'}</button>}>
       <div className="p-row p-split">
         <Tabs items={{all:'全部',...subjects}} value={subject} onChange={filter}/>
-        <select aria-label="筛选答题记录" value={result} onChange={e=>set(e.target.value)}>
+        <Select aria-label="筛选答题记录" value={result} onChange={e=>set(e.target.value)}>
           <option value="all">全部记录</option><option value="miss">首次答错</option><option value="hint">用过提示</option><option value="pending">待批改</option>
-        </select>
+        </Select>
       </div>
       <small>共 {rows.length} 题 · 首答正确率 {stats.first} · 最终正确率 {stats.final}</small>
       <Records key={day+result+subject+full} db={db} items={rows}/>
@@ -146,7 +147,7 @@ function Mastery({db}){
   }
   const levels=db.mastery
   return <Box title="知识掌握" action={<Tabs items={subjects} value={subject} onChange={select}/>}>
-    <small>点击单元查看知识点。单元掌握度仅统计练习过的课时。</small>
+
     <Pages key={subject} rows={[...units]} size={9}>{([unit,ls])=>{
       const done=ls.filter(l=>levels[l.id]!==undefined)
       const n=done.length?Math.round(done.reduce((s,l)=>s+levels[l.id],0)/done.length):0
@@ -216,7 +217,7 @@ export function Overview({state:db,go}){
         <strong>{start} 至 {end.slice(5)}</strong>
         <button aria-label="下一期" disabled={end>=db.today} onClick={()=>setDate(shift(end,1))}><ArrowRight size={15}/></button>
       </div>}
-      {period==='day'&&<small>上海时间 · {db.today}</small>}
+
     </div>
     <div className="p-metrics">
       <Stat label="已完成" icon={CircleCheck} value={stats.done+' 题'} caption={'共获 '+stats.score+' 积分'}/>
@@ -234,7 +235,7 @@ export function Overview({state:db,go}){
     </Box>}
     <div className="p-aside">
       <Box title={period==='day'?'近七日完成题数':'每日完成题数'} action={<small><span style={{color:'var(--accent)'}}>● 数学</span>　<span className="p-ok">● 英语</span></small>}>
-        {!trend.some(d=>d.数学||d.英语)&&<small>还没有完成记录，答完首题后即可查看趋势。</small>}
+        {!trend.some(d=>d.数学||d.英语)?<small>暂无答题记录</small>:<>
         <div style={{height:185,minWidth:0}}>
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={trend} barSize={period==='month'?9:21} margin={{left:0,right:4,top:8,bottom:0}}>
@@ -249,13 +250,13 @@ export function Overview({state:db,go}){
         {Object.entries(subjects).map(([k,v])=>{
           const s=summary(items.filter(i=>lessonOf(db,i)?.subject===k))
           return <div key={k} className="p-row p-split"><strong>{v}</strong><small>{s.done} 题 · {duration(s.seconds)} · 首答 {s.first}</small></div>
-        })}
+        })}</>}
       </Box>
       <Box title="今日任务" action={<button className="p-plain" onClick={()=>go('plans')}>调整计划<ChevronRight size={16}/></button>}>
         <div className="p-row p-split"><strong>{done} / {db.tasks.length} 题</strong><small>目标 {db.target} 分钟</small></div>
         <progress max={db.tasks.length||1} value={done}/>
         {db.plan.dates[db.today]?.goal&&<p>{db.plan.dates[db.today].goal}</p>}
-        <small>最近答题　{dateLabel(lastAt&&last(lastAt))}</small>
+        {lastAt&&<small>最近答题　{dateLabel(last(lastAt))}</small>}
         <details><summary>今日明细</summary><div className="p-overflow p-list">
           {db.tasks.map(i=><div className="p-item p-row p-split" key={i.id}>
             <span className="p-grow">{i.question.prompt}</span><small>{verdict(i)}</small>
@@ -273,7 +274,7 @@ export function Overview({state:db,go}){
       <div className="p-stack">
         <Box title="需要巩固" action={<button className="p-plain" onClick={()=>go('history')}>答题记录<ChevronRight size={16}/></button>}>
           {weakList.length?weakList.map(([l,n])=><div key={l} className="p-row p-split"><span>{l}</span><small>首答出错 {n} 次</small></div>):<Blank>这段时间还没有首答错误</Blank>}
-          <small>本期使用过提示的已判题目共 {stats.hints} 道。</small>
+
         </Box>
         <Box title="复习安排" action={<small>已到期 {due} 题</small>}>
           <Pages rows={db.reviews.slice().sort((a,b)=>a.due.localeCompare(b.due))} size={5} empty="完成任务后自动生成复习安排">
@@ -296,7 +297,9 @@ function Composer({db,act,close}){
   const [preview,setPreview]=useState(false)
   const map=new Map(db.questions.map(q=>[q.id,q]))
   const selected=cat.ids.map(id=>map.get(id)).filter(Boolean)
+  const [partial,setPartial]=useState(false)
   const draw=()=>{
+    if(cat.ids.length&&!confirm("重新抽题会替换已选题目，继续吗？"))return
     const pool=cat.visible.slice()
     for(let i=pool.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1))
@@ -304,6 +307,7 @@ function Composer({db,act,close}){
     }
     cat.setIds(pool.slice(0,Math.min(200,Math.max(1,+count))).map(q=>q.id))
     setPreview(true)
+    setPartial(+count>pool.length);warn("")
   }
   const submit=async e=>{
     e.preventDefault()
@@ -322,12 +326,12 @@ function Composer({db,act,close}){
         <Field title="考试日期"><input name="date" type="date" min={db.today} defaultValue={db.today} required/></Field>
         <Field title="限时（分钟）"><input type="number" name="minutes" min="1" max="300" defaultValue={30} required/></Field>
       </div>
-      <small>开始后自动计时，时间结束自动交卷。交卷后统一判分，主观题需家长批改。</small>
+      <small>到时自动交卷，主观题需家长批改。</small>
       {cat.fields}
       <div className="p-row">
         <label className="p-row">抽取<input aria-label="抽取题数" style={{width:80}} type="number" value={count} onChange={e=>setCount(e.target.value)}/>题</label>
-        <button type="button" onClick={draw} disabled={!cat.visible.length||+count<1||+count>200}><Shuffle size={16}/>随机组卷</button>
-        <small>从当前筛选结果抽取，替换已有选择。</small>
+        <button type="button" onClick={draw} disabled={!cat.visible.length||!Number.isInteger(+count)||+count<1||+count>200}><Shuffle size={16}/>随机组卷</button>
+        <small>{partial&&cat.ids.length===cat.visible.length?"已选全部 "+cat.ids.length+" 道符合条件的题":"随机组卷会替换已选题目。"}</small>
       </div>
       {cat.toolbar}
       <Tabs items={{all:'筛选结果',chosen:'试卷预览'}} value={preview?'chosen':'all'} onChange={k=>setPreview(k==='chosen')}/>
@@ -337,13 +341,13 @@ function Composer({db,act,close}){
           <details><summary>查看答案与解析</summary><Preview q={q}/></details>
         </div>}
       </Pages>
-      <div className="p-sticky">
+      {!!cat.ids.length&&<div className="p-sticky">
         {error&&<p role="alert" className="p-bad">{error}</p>}
         <div className="p-row p-split">
           <small>{cat.ids.length>200?'最多可选 200 题，请减少选择。':'已选 '+cat.ids.length+' 题'} · 预计 {selected.reduce((s,q)=>s+q.minutes,0)} 分钟 · 最多 {selected.reduce((s,q)=>s+q.level*10,0)} 分</small>
           <button disabled={!cat.ids.length||cat.ids.length>200||busy} className="p-main">发布试卷</button>
         </div>
-      </div>
+      </div>}
     </Box>
   </form>
 }

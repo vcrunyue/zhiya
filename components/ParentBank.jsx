@@ -1,4 +1,5 @@
 'use client'
+import Select from './Select'
 import { useState } from 'react'
 import { Plus, Copy, Eye, FileUp, FileDown, Pencil, History, Trash2, ArchiveRestore } from 'lucide-react'
 import { useCatalog, Box, Modal, Tabs, Pages, Field, LessonOptions, Preview } from './ParentCommon'
@@ -35,16 +36,16 @@ function QuestionForm({db,source,close,save}){
   return <Modal title={raw.id?'编辑题目':'新增题目'} close={close}>
     <Tabs items={{edit:'编辑',preview:'预览'}} value={prev?'preview':'edit'} onChange={k=>toggle(k==='preview')}/>
     {prev?<Preview q={q}/>:<>
-      <Field title="课时 / 知识点"><select {...bind('lessonId')}><LessonOptions lessons={db.lessons}/></select></Field>
+      <Field title="课时 / 知识点"><Select {...bind('lessonId')}><LessonOptions lessons={db.lessons}/></Select></Field>
       <div className="p-trio">
-        <Field title="题型"><select {...bind('type')}>{Object.entries(types).map(([v,t])=><option value={v} key={v}>{t}</option>)}</select></Field>
-        <Field title="难度"><select {...bind('level')}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} 星 · {n*10} 分</option>)}</select></Field>
+        <Field title="题型"><Select {...bind('type')}>{Object.entries(types).map(([v,t])=><option value={v} key={v}>{t}</option>)}</Select></Field>
+        <Field title="难度"><Select {...bind('level')}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} 星 · {n*10} 分</option>)}</Select></Field>
         <Field title="预计分钟"><input type="number" min="1" max="120" {...bind('minutes')}/></Field>
       </div>
       <Field title={'题干 · 用 $...$ 插入数学公式'+(multiBlank.includes(type)?'，每个空写 ___':'')}><textarea rows={3} {...bind('prompt')}/></Field>
       {optionTypes.includes(type)&&<Field title={type==='match'?'左列选项，用 | 分隔':'选项请用 | 分隔'}><textarea {...bind('options')}/></Field>}
       <Field title={manual.includes(type)?'评分要点 · 交家长批改':helper[type]||'正确答案'+(multiBlank.includes(type)?'，按顺序用 | 分隔':'')}>
-        {type==='judge'?<select {...bind('answer')}><option value="">请选择</option><option>正确</option><option>错误</option></select>:<input {...bind('answer')}/>}
+        {type==='judge'?<Select {...bind('answer')}><option value="">请选择</option><option>正确</option><option>错误</option></Select>:<input {...bind('answer')}/>}
       </Field>
       {(!optionTypes.includes(type)&&!manual.includes(type)&&type!=='judge')&&<label className="p-row">
         <input type="checkbox" checked={!!raw.strict} onChange={e=>set({...raw,strict:e.target.checked})}/>严格匹配答案形式和大小写
@@ -62,7 +63,7 @@ function QuestionForm({db,source,close,save}){
     <div className="p-stack p-tight p-sticky">
       {(error||prev&&problem)&&<p role="alert" className="p-bad">{error||problem}</p>}
       <div className="p-row p-split">
-        <select aria-label="发布状态" {...bind('status')}>{Object.entries(states).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select>
+        <Select aria-label="发布状态" {...bind('status')}>{Object.entries(states).map(([v,t])=><option key={v} value={v}>{t}</option>)}</Select>
         <button className="p-main" disabled={loading} onClick={submit}>{loading?'处理中…':'保存题目'}</button>
       </div>
     </div>
@@ -73,15 +74,15 @@ function Batch({db,qs,close,save}){
   const [status,setStatus]=useState(''),[level,setLevel]=useState(''),[lessonId,setLesson]=useState('')
   const [error,warn]=useState('')
   return <Modal title={'批量修改 · '+qs.length+' 题'} close={close}>
-    <Field title="发布状态"><select value={status} onChange={e=>setStatus(e.target.value)}>
+    <Field title="发布状态"><Select value={status} onChange={e=>setStatus(e.target.value)}>
       <option value="">保持原状态</option>{Object.entries(states).map(([v,t])=><option key={v} value={v}>{t}</option>)}
-    </select></Field>
-    <Field title="难度"><select value={level} onChange={e=>setLevel(e.target.value)}>
+    </Select></Field>
+    <Field title="难度"><Select value={level} onChange={e=>setLevel(e.target.value)}>
       <option value="">保持原难度</option>{[1,2,3,4,5].map(i=><option value={i} key={i}>{i} 星</option>)}
-    </select></Field>
-    <Field title="知识点"><select value={lessonId} onChange={e=>setLesson(e.target.value)}>
+    </Select></Field>
+    <Field title="知识点"><Select value={lessonId} onChange={e=>setLesson(e.target.value)}>
       <option value="">保持原课时</option><LessonOptions lessons={db.lessons}/>
-    </select></Field>
+    </Select></Field>
     {error&&<p className="p-bad">{error}</p>}
     <button className="p-main" disabled={!status&&!level&&!lessonId} onClick={()=>save(qs.map(q=>({...q,status:status||q.status,level:+level||q.level,lessonId:lessonId||q.lessonId}))).catch(e=>warn(e.message))}>确认修改</button>
   </Modal>
@@ -133,7 +134,7 @@ function Lessons({db,act}){
     <Pages key={term+filter} rows={db.lessons.filter(l=>l.subject===filter&&(l.title+l.unit).includes(term.trim()))}>{l=>
       <div key={l.id} className="p-row p-split p-item">
         <div className="p-grow"><h4>{l.title} {l.hidden&&<span className="p-tag">已隐藏</span>}</h4>
-          <small>{l.unit} {l.page?' · 第 '+l.page+' 页':''} · {l.id} · {db.questions.filter(q=>q.lessonId===l.id&&q.status==='published').length} 题</small>
+          <small>{l.unit} {l.page?' · 第 '+l.page+' 页':''} · {db.questions.filter(q=>q.lessonId===l.id&&q.status==='published').length} 题</small>
         </div>
         <button onClick={()=>{set(l);warn('')}}>编辑课时</button>
       </div>
@@ -141,7 +142,7 @@ function Lessons({db,act}){
     {editing&&<Modal title={editing.id?'编辑课时':'新增课时'} close={()=>set(null)}>
       <form className="p-stack" onSubmit={save}>
         <div className="p-duo">
-          <Field title="学科"><select {...bind('subject')} disabled={!!editing.id}><option value="math">数学</option><option value="english">英语</option></select></Field>
+          <Field title="学科"><Select {...bind('subject')} disabled={!!editing.id}><option value="math">数学</option><option value="english">英语</option></Select></Field>
           <Field title="教材页码"><input type="number" min="1" placeholder="选填" {...bind('page')}/></Field>
         </div>
         <Field title="单元"><input required list="unitTitles" {...bind('unit')}/></Field>
@@ -188,7 +189,7 @@ export default function ParentBank({state:db,act}){
       {message&&<div role="status" className="p-sub p-row p-split">{message}<button onClick={()=>say('')}>知道了</button></div>}
       <Pages rows={cat.visible.slice().reverse()} key={cat.key} empty="没有匹配的题目">{item=><div className="p-item p-row p-split" key={item.id}>
         {cat.row(item)}
-        <div className="p-row">
+        <div className="p-row bank-actions">
           {[['preview','预览',Eye],['form','编辑',Pencil],['copy','复制',Copy],['history','历史版本',History]].map(([k,title,Icon])=>
             <button key={k} title={title} aria-label={title} onClick={()=>show(k==='copy'?{type:'form',q:{...item,id:undefined,version:undefined,status:'draft'}}:{type:k,q:item})}><Icon size={16}/></button>)}
           {item.status==='archived'?<button title="恢复为草稿" onClick={()=>save([{...item,status:'draft'}]).catch(e=>say(e.message))}><ArchiveRestore size={16}/>恢复</button>:

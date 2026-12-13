@@ -15,7 +15,7 @@ function Login({act,demo}){
  const [show,setShow]=useState(false),[busy,setBusy]=useState(false)
  return <main className="login"><section><Landscape tall/><div className="slogan"><h1>每天一点，<br/>慢慢成长<span>。</span></h1></div></section>
  <form onSubmit={async e=>{e.preventDefault();setBusy(true);try{await act('login',Object.fromEntries(new FormData(e.target)))}catch{}finally{setBusy(false)}}}>
- <Brand/><h1>欢迎回来</h1><p className="muted">登录你的家庭学习空间</p>
+ <Brand/><h1>欢迎回来</h1>
  <label>账号<div className="field"><UserRound/><input required name="login" autoComplete="username" placeholder="请输入账号"/></div></label>
  <label>密码<div className="field"><LockKeyhole/><input type={show?'text':'password'} required name="password" autoComplete="current-password" placeholder="请输入密码"/><button type="button" aria-label="切换密码显示" className="link" onClick={()=>setShow(!show)}>{show?<EyeOff/>:<Eye/>}</button></div></label>
  <label className="row"><input type="checkbox" name="remember" defaultChecked/>记住此设备</label>
@@ -39,7 +39,7 @@ export default function App(){
  const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':'application/json'},body:JSON.stringify({action,p:payload}),signal:AbortSignal.timeout(25000)})
  const data=await r.json()
  if(data.signedOut||r.status===401||action==='logout'){
- setDemo(data.demo||false);set(null);last.current=null;go('');return
+ setDemo(data.demo||false);set(null);setSelection({});last.current=null;go('');if(r.status===401&&action!=='state')throw Error(data.error||'请重新登录');return
  }
  if(!r.ok)throw Error(data.error||'操作未完成')
  if(action==='draft'&&last.current&&!data.result?.expired){
@@ -66,13 +66,22 @@ export default function App(){
  }
  const op=queue.current.then(send);queue.current=op.catch(()=>{});return op
  }
- useEffect(()=>{const init=()=>act('state').catch(()=>set(null));init()
+ useEffect(()=>{const init=()=>act('state').catch(()=>{if(!last.current)set(null)});init()
  if('serviceWorker' in navigator&&process.env.NODE_ENV==='production')navigator.serviceWorker.register('/sw.js').catch(()=>{})
  const refresh=()=>{if(!document.hidden&&last.current)init()}
  window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh)
  return ()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh)}},[])
  useEffect(()=>{const t=setInterval(()=>{if(last.current&&!document.hidden&&!practice)act('state').catch(()=>{})},60000);return()=>clearInterval(t)},[practice])
  useEffect(()=>{const root=document.documentElement;root.dataset.theme=prefs.theme;root.dataset.mode=prefs.mode;root.dataset.motion=prefs.motion;root.style.fontSize=prefs.size+'px'},[prefs.theme,prefs.mode,prefs.motion,prefs.size])
+ useEffect(()=>{
+   if(!open)return
+   const close=e=>{if(e.key==='Escape')menu(false)}
+   const desktop=matchMedia('(min-width:941px) and (orientation:landscape)')
+   const reset=()=>menu(false)
+   desktop.addEventListener('change',reset)
+   window.addEventListener('keydown',close)
+   return ()=>{desktop.removeEventListener('change',reset);window.removeEventListener('keydown',close)}
+ },[open])
  const child=s?.user.role==='child',links=[...(child?study:adult.filter(([id])=>s?.user.role==='admin'||!['accounts','bank'].includes(id))),['settings','设置',Settings]]
  const active=page||links[0][0],shared={s,state:s,prefs,page:active,act,go,play,msg}
  return <div onPointerDown={e=>{if(e.target.closest('button'))sound(prefs,'tap')}}>
@@ -80,16 +89,16 @@ export default function App(){
  {open&&<div className="veil" onClick={()=>menu(false)}/>}
  <aside className={open?'shown':''}><Brand/>
  <nav>{links.map(([id,label,I])=><button key={id} className={active===id?'selected':''} onClick={()=>go(id)}><I/>{label}</button>)}</nav>
- <button className="link logout" onClick={()=>act('logout')}><LogOut/>退出登录</button></aside>
+ <button className="link logout" onClick={()=>act('logout').catch(()=>{})}><LogOut/>退出登录</button></aside>
  <main className="content">
- <header className="top"><button className="mobile link" aria-label="打开导航" onClick={()=>menu(true)}><Menu/></button><b>{links.find(x=>x[0]===active)?.[1]}</b>
- <div className="grow"/>{!child&&<button className="link" aria-label="刷新数据" onClick={()=>act('state').then(()=>msg('进度已更新'))}><RefreshCw/></button>}
+ <header className="top"><button className="mobile link" aria-expanded={open} aria-label="打开导航" onClick={()=>menu(true)}><Menu/></button><b>{links.find(x=>x[0]===active)?.[1]}</b>
+ <div className="grow"/>{!child&&<button className="link" aria-label="刷新数据" onClick={()=>act('state').then(()=>{if(last.current)msg('进度已更新')}).catch(()=>{})}><RefreshCw/></button>}
  <button className="balance" onClick={()=>go('wallet')}><Coins/>{s.wallet.balance} 分</button>
  <button className="link account" aria-label="个人设置" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span><span className="display-name">{s.user.name}</span></button></header>
  <div className="inner" key={active}>{demo&&<small>预览环境 · 仅使用模拟数据</small>}
  {active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:child?<Learn {...shared} selection={selection} setSelection={setSelection}/>:<Parent {...shared}/>}</div>
  </main>
- <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{label}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
+ <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{({review:'复习',grading:'批改'})[id]||label.replace(/^学习/,'')}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
  {toast&&<div className="toast" role="status">{toast}</div>}
  {festive&&<button className="celebration" onClick={()=>shine(null)}><Badge index={festive.index}/><b>{festive.title}</b>{Array.from({length:20},(_,i)=><i key={i} style={{'--r':18*i+'deg'}}/>)}</button>}
  </div>
