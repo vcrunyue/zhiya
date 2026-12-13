@@ -1,3 +1,4 @@
+import {score} from '../lib/rewards.mjs'
 import {Diagram,Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
@@ -75,7 +76,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  }
  const wrong=!i.done&&i.attempts.length>0
  return <div ref={root} className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
- <div className="row"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?(i.hints.length?q.level*5:q.level*10)+' 积分':'本题不计分'}</small>
+ <div className="row"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+' 积分':'本题不计分'}</small>
  <button className={writing?'selected':''} onClick={()=>show(!writing)}><NotebookPen/>草稿纸</button></div>
  {(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
  <h2><Rich text={q.prompt}/></h2>
@@ -91,7 +92,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
  <Input q={q} value={v} prefs={prefs} math={math} onChange={draft=>change({draft})}/>
  <div className="row">
- {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · 得分减半':''}</button>}
+ {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · 答对得 '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&<small>保存中…</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
  </section>{writing&&<Sketch initial={data.current.sketch} save={sketch=>!i.done&&change({sketch})}/>}</div>

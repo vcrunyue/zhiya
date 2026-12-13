@@ -7,9 +7,10 @@ import Landscape from '../components/Landscape'
 import Learn from '../components/Learn'
 import {SettingsPage,Wallet,Badge} from '../components/Extras'
 import Practice from '../components/Practice'
+const RewardRules=dynamic(()=>import('../components/RewardRules'))
 const Parent=dynamic(()=>import('../components/Parent'),{loading:()=> <p>正在打开管理台…</p>})
 const study=[['home','学习首页',House],['math','数学',Calculator],['english','英语',Languages],['review','复习与错题',BookOpenCheck],['exams','考试中心',ClipboardList],['wallet','成长奖励',Award]]
-const adult=[['overview','学习概览',ChartNoAxesCombined],['history','学习记录',History],['plans','学习计划',CalendarDays],['grading','作业批改',CheckCheck],['papers','试卷管理',NotebookPen],['wallet','积分管理',Coins],['bank','课程与题库',FolderOpen],['accounts','家庭成员',Users]]
+const adult=[['overview','学习概览',ChartNoAxesCombined],['history','学习记录',History],['plans','学习计划',CalendarDays],['grading','作业批改',CheckCheck],['papers','试卷管理',NotebookPen],['wallet','积分管理',Coins],['bank','课程与题库',FolderOpen],['rules','积分规则',Award],['accounts','家庭成员',Users]]
 function Brand(){return <div className="brand"><img width="41" src="/leaf.svg" alt=""/>知芽<span>ZHIYA</span></div>}
 function Login({act,demo}){
  const [show,setShow]=useState(false),[busy,setBusy]=useState(false)
@@ -83,7 +84,7 @@ export default function App(){
    window.addEventListener('keydown',close)
    return ()=>{desktop.removeEventListener('change',reset);window.removeEventListener('keydown',close)}
  },[open])
- const child=s?.user.role==='child',links=[...(child?study:adult.filter(([id])=>s?.user.role==='admin'||!['accounts','bank'].includes(id))),['settings','设置',Settings]]
+ const child=s?.user.role==='child',links=[...(child?study:adult.filter(([id])=>s?.user.role==='admin'||!['accounts','bank','rules'].includes(id))),['settings','设置',Settings]]
  const active=page||links[0][0],shared={s,state:s,prefs,page:active,act,go,play,msg}
  return <div onPointerDown={e=>{if(e.target.closest('button'))sound(prefs,'tap')}}>
  {s===undefined?<div className="loading"><Brand/></div>:!s?<Login act={act} demo={demo}/>:practice?<Practice {...shared} session={practice}/>:<div className="shell">
@@ -97,7 +98,7 @@ export default function App(){
  <button className="balance" onClick={()=>go('wallet')}><Coins/>{s.wallet.balance} 分</button>
  <button className="link account" aria-label="个人设置" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span><span className="display-name">{s.user.name}</span></button></header>
  <div className="inner" key={active}>{demo&&<small>预览环境 · 仅使用模拟数据</small>}
- {active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:child?<Learn {...shared} selection={selection} setSelection={setSelection}/>:<Parent {...shared}/>}</div>
+ {active==='rules'&&s.user.role==='admin'?<RewardRules {...shared}/>:active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:child?<Learn {...shared} selection={selection} setSelection={setSelection}/>:<Parent {...shared}/>}</div>
  </main>
  <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{({review:'复习',grading:'批改'})[id]||label.replace(/^学习/,'')}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
  {toast&&<div className="toast" role="status">{toast}</div>}

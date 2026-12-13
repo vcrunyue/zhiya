@@ -123,7 +123,7 @@ function Ledger({rows,kind}){
     {rows.slice(0,limit).map(r=><div key={r.id} className="zy-movement">
       <span className="zy-icon">{kind==='flow'?<Coins/>:<Gamepad2/>}</span>
       <div className="grow">
-        <b>{kind==='flow'?r.reason:clock(r.minutes)}</b>
+        <b>{kind==='flow'?r.reason:clock(r.minutes)+' · '+fmt(r.points)+' 分'}</b>
         <small>{when(r.at)} · {r.actor}{r.resolvedBy?' · '+r.resolvedBy+' 于 '+when(r.resolvedAt)+' 处理':''}</small>
       </div>
       {kind==='flow'?<div className="zy-numeric">
@@ -135,13 +135,14 @@ function Ledger({rows,kind}){
   </div>
 }
 
-export function Wallet({s,act,msg}){
+export function Wallet({s,act,msg,go}){
   const [page,setPage]=useState('growth'), [op,choose]=useState('')
   const [busy,lock]=useState(false), [amount,input]=useState(''), [reason,write]=useState('')
   const ticket=useRef()
   const {wallet:w,user}=s,child=user.role==='child'
   const pending=w.requests.filter(v=>v.status==='pending')
-  const available=Math.floor(w.balance/10)
+  const {rate,stars,hint,daily,weekly}=s.rules
+  const available=Math.floor(w.balance/rate)
   const valid=Number.isSafeInteger(+amount)&&(op==='adjust'?+amount!==0 && +amount>=-w.balance:+amount>=1&&+amount<=available)
   function open(mode){
     input('');write('');choose(mode);ticket.current=null
@@ -160,7 +161,7 @@ export function Wallet({s,act,msg}){
   function submit(e){
     e.preventDefault()
     if(!valid || (!child&&!reason.trim()))return
-    const payload=op==='adjust'?{delta:+amount,reason}:{minutes:+amount,reason}
+    const payload=op==='adjust'?{delta:+amount,reason}:{minutes:+amount,reason,rate}
     const key=JSON.stringify([op,payload])
     if(ticket.current?.key!==key)ticket.current={key,id:uid()}
     send(op,{...payload,mutationId:ticket.current.id},op==='redeem'?'已提交兑换申请':op==='adjust'?'积分已调整':'兑换已登记')
@@ -181,7 +182,7 @@ export function Wallet({s,act,msg}){
             {names[child?'redeem':'direct']}<ChevronRight size={16}/>
           </button>
           {user.role==='admin'&&<button disabled={busy} onClick={()=>open('adjust')}><SlidersHorizontal size={16}/>调整积分</button>}
-          <small className="muted">10 分 = 1 分钟</small>
+          <small className="muted">{rate} 分 = 1 分钟</small>
         </div>
       </section>
       <Rank s={s}/>
@@ -198,7 +199,7 @@ export function Wallet({s,act,msg}){
       <div className="zy-split">
         <small className="muted">
           {op==='adjust'?'只改变可用积分，不影响段位。':child?'家长同意前，积分暂时冻结。':'直接登记已使用的游戏时间，立即扣除积分。'}
-          {valid&&<b> {op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*10)+' 分，剩余 '+fmt(w.balance-amount*10)+' 分。'}</b>}
+          {valid&&<b> {op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*rate)+' 分，剩余 '+fmt(w.balance-amount*rate)+' 分。'}</b>}
         </small>
         <button className="primary" disabled={!valid||busy||(!child&&!reason.trim())}>{child?'提交申请':op==='adjust'?'确认调整':'确认兑换'}</button>
       </div>
@@ -206,7 +207,7 @@ export function Wallet({s,act,msg}){
     {!!pending.length&&<section className="panel">
       <h3>待审核的兑换申请 · {pending.length}</h3>
       {pending.map(r=><div className="zy-movement" key={r.id}>
-        <div className="grow"><b>{clock(r.minutes)} · {fmt(r.minutes*10)} 分</b><small>{when(r.at)} · {r.actor}</small></div>
+        <div className="grow"><b>{clock(r.minutes)} · {fmt(r.points)} 分</b><small>{when(r.at)} · {r.actor}</small></div>
         {child?<button disabled={busy} onClick={()=>send('cancel',{id:r.id},'已撤销申请，积分已退回')}>撤销申请</button>:<>
           <button disabled={busy} onClick={()=>send('reject',{id:r.id},'已拒绝，积分已退回')}>拒绝</button>
           <button disabled={busy} className="primary" onClick={()=>send('approve',{id:r.id},'兑换成功')}>同意</button>
@@ -220,11 +221,13 @@ export function Wallet({s,act,msg}){
       </div>
       {page==='growth'?<Growth s={s}/>:<Ledger key={page} kind={page} rows={page==='flow'?w.ledger:w.requests}/>}
     </section>
+    {user.role==='admin'&&<button onClick={()=>go('rules')}><SlidersHorizontal/>积分规则<ChevronRight/></button>}
     <details className="panel zy-rules">
       <summary>积分是怎样计算的？</summary>
       <ul>
         <li>每日任务、数学挑战、到期复习和正式考试可以获得积分。自由练习、测评和重考不计分。</li>
-        <li>一至五星题分别为 10、20、30、40、50 分。首次独立答对得满分，先用提示再答对得一半。答错后本轮不计分。</li>
+        <li>一至五星分别为 {stars.join('、')} 分。首答正确得全分，提示后保留 {hint}%。答错后本轮不得分。</li>
+        <li>每日挑战 {daily/100} 倍，每周压轴 {weekly/100} 倍。最终得分向下取整。</li>
         <li>一题多问按答对比例计分，向下取整。每期挑战只能得分一次。</li>
         <li>交卷后统一结算考试积分。有主观题时，等待家长批改完毕再入账。</li>
         <li>按整分钟申请兑换，零头和未用积分会一直保留。家长拒绝或撤销申请后，冻结的积分会退回余额。</li>
@@ -290,6 +293,7 @@ export function SettingsPage({s,prefs,act,go}){
         <button className="link" onClick={()=>update(defaults)}><RotateCcw size={16}/>恢复默认</button>
       </div>
     </div>
+    {s.user.role==='admin'&&<button className="task" onClick={()=>go('rules')}><SlidersHorizontal/><span className="grow">积分规则</span><ChevronRight/></button>}
     <section className="panel stack">
       <h3 className="row"><Palette size={20}/>外观</h3>
       <div className="zy-palettes">

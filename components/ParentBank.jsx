@@ -39,7 +39,7 @@ function QuestionForm({db,source,close,save}){
       <Field title="课时 / 知识点"><Select {...bind('lessonId')}><LessonOptions lessons={db.lessons}/></Select></Field>
       <div className="p-trio">
         <Field title="题型"><Select {...bind('type')}>{Object.entries(types).map(([v,t])=><option value={v} key={v}>{t}</option>)}</Select></Field>
-        <Field title="难度"><Select {...bind('level')}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} 星 · {n*10} 分</option>)}</Select></Field>
+        <Field title="难度"><Select {...bind('level')}>{[1,2,3,4,5].map(n=><option value={n} key={n}>{n} 星 · {db.rules.stars[n-1]} 分</option>)}</Select></Field>
         <Field title="预计分钟"><input type="number" min="1" max="120" {...bind('minutes')}/></Field>
       </div>
       <Field title={'题干 · 用 $...$ 插入数学公式'+(multiBlank.includes(type)?'，每个空写 ___':'')}><textarea rows={3} {...bind('prompt')}/></Field>

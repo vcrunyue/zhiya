@@ -37,7 +37,7 @@ export async function exportBank(db,qs,kind){
     type==='dictation'?'提供美式朗读文本或已上传的音频地址。':
     optionTypes.includes(type)?'填写选项原文，选项、多选答案用半角 | 分隔。':'填写标准答案。'
   ])
-  tips.addRow(['状态','可填草稿或已发布，留空为草稿。星级为 1 到 5，每级 10 分。'])
+  tips.addRow(['状态','可填草稿或已发布，留空为草稿。星级为 1 到 5，分值以管理员的积分规则为准。'])
   tips.addRow(['提示','不同层级的提示用半角 | 分隔。题干中支持 $公式$。'])
   tips.addRow(['示例','课时编号请参照课时目录。题库第一页仅写数据，不要输入 Excel 公式。'])
   for(const sheet of wb.worksheets){

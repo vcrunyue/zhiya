@@ -76,9 +76,9 @@ test('roles, hidden material, server-only answer and hint, snapshot',()=>{
   act('hint',i)
   db.questions[0].answer='4'
   db.questions[0].version++
-  assert.equal(ans(i).points,5)
+  assert.equal(ans(i).points,2)
   assert.equal(show().tasks[0].question.answer,'0.5')
-  assert.equal(show().wallet.balance,5)
+  assert.equal(show().wallet.balance,2)
   assert.equal(show().tasks[0].hints[0],'看一看')
 })
 test('plan share, week overrides, no duplicates, durable draft and time, Shanghai day rollover',()=>{
@@ -124,9 +124,9 @@ test('failed first answer cannot be washed away; third attempt terminal; daily r
   ans(j,'2',1,1)
   assert.equal(ans(j,'1/2',2,1).points,0)
   const k=show(2).tasks[0]
-  assert.equal(ans(k,'1/2',1,2).points,10)
-  assert.equal(ans(k,'1/2',1,2).points,10)
-  assert.equal(show(2).wallet.total,10)
+  assert.equal(ans(k,'1/2',1,2).points,5)
+  assert.equal(ans(k,'1/2',1,2).points,5)
+  assert.equal(show(2).wallet.total,5)
   assert.equal(show(2).wallet.ledger.length,1)
 })
 test('free practice cannot award or advance review; spaced recall, mastery & ledger survive week',()=>{
@@ -140,11 +140,11 @@ test('free practice cannot award or advance review; spaced recall, mastery & led
     const tasks=show(day).tasks
     assert.equal(tasks.length,2)
     assert.ok(tasks.every(i=>i.kind==='review'))
-    for(const i of tasks) assert.equal(ans(i,'0.5',1,day).points,10)
+    for(const i of tasks) assert.equal(ans(i,'0.5',1,day).points,5)
     assert.equal(show(day).mastery.math,100)
     assert.equal(show(day+1).tasks.length,0)
   }
-  assert.equal(show(56).wallet.balance,120)
+  assert.equal(show(56).wallet.balance,60)
 })
 test('free practice cannot reveal fresh daily answers for points',()=>{
   const {show,ans,act}=home()
@@ -158,7 +158,7 @@ test('free practice cannot reveal fresh daily answers for points',()=>{
 test('frozen balance, duplicate payment protection, cancellation, and atomic approval',()=>{
   const {show,ans,act,admin}=home()
   ans(show().tasks[0])
-  admin('adjust',{delta:95,reason:'额外奖励'})
+  admin('adjust',{delta:100,reason:'额外奖励'})
   const request={minutes:7,mutationId:'abc'}
   const r=act('redeem',request)
   assert.equal(r.id,act('redeem',request).id)
@@ -178,7 +178,7 @@ test('frozen balance, duplicate payment protection, cancellation, and atomic app
   admin('reject',r3)
   admin('direct',{minutes:2,reason:'线下兑换'})
   assert.equal(show(7).wallet.balance,15)
-  assert.equal(show(7).wallet.total,10)
+  assert.equal(show(7).wallet.total,5)
   assert.equal(show(7).wallet.ledger.reduce((sum,item)=>sum+item.delta,0),15)
 })
 
@@ -205,13 +205,13 @@ test('exam draft, submit once after manual approval, retake zero',()=>{
   act('submitExam',r)
   assert.equal(show().exams[0].status,'finished')
   assert.equal(show().exams[0].items[0].question.answer,'0.5')
-  assert.equal(show().wallet.balance,60)
+  assert.equal(show().wallet.balance,105)
   const again=act('retake',r)
   act('draft',{id:show().exams[0].items[0].id,draft:'0.5'})
   act('submitExam',again)
   assert.equal(show().exams[0].status,'finished')
   assert.equal(show().exams[0].points,0)
-  assert.equal(show().wallet.balance,60)
+  assert.equal(show().wallet.balance,105)
 })
 test('server clock expires exams and ignores edits after timeout',()=>{
   const {db,show,act,admin}=home()
@@ -221,7 +221,7 @@ test('server clock expires exams and ignores edits after timeout',()=>{
   const id=show(1).exams[0].items[0].id
   act('draft',{id,draft:'0.5'},1)
   run(db,child,'draft',{id,draft:'1.5'},start+day+60000)
-  assert.equal(show(2).wallet.total,10)
+  assert.equal(show(2).wallet.total,5)
   assert.equal(show(2).exams[0].status,'finished')
   assert.equal(show(2).exams[0].submittedAt,start+day+60000)
 })
@@ -282,3 +282,48 @@ test('replacing a published question refreshes only unstarted assignments',()=>{
   assert.equal(revised.find(i=>i.question.id===other.question.id).question.version,2)
 })
 
+test('only admin can set rules, stale and invalid updates fail, started work stays fixed',()=>{
+ const {show,act,admin,ans}=home(family([{id:'2'},{id:'3'}]))
+ const {rules,tasks:[i,j,k]}=show()
+ assert.deepEqual(rules.stars,[5,10,20,50,100])
+ const change={...rules,stars:[11,15,20,50,100],hint:80}
+ assert.throws(()=>act('saveRules',change,0,parent))
+ assert.throws(()=>act('saveRules',change))
+ for(const bad of [{stars:[1]},{rate:0},{hint:101},{daily:0},{weekly:1.2}])assert.throws(()=>admin('saveRules',{...change,...bad}))
+ act('hint',{id:i.id})
+ assert.equal(ans(j).points,5)
+ admin('saveRules',change)
+ assert.throws(()=>admin('saveRules',change))
+ assert.equal(show().rules.revision,1)
+ assert.equal(ans(i).points,2)
+ act('hint',{id:k.id})
+ assert.equal(ans(k).points,8)
+ assert.equal(show().wallet.total,15)
+})
+test('previous exchange rate remains attached to frozen points',()=>{
+ const {show,admin,act}=home()
+ admin('adjust',{delta:100,reason:'测试'})
+ const r=act('redeem',{minutes:3,rate:10})
+ const r2=act('redeem',{minutes:2,rate:10})
+ admin('saveRules',{...show().rules,rate:25})
+ assert.throws(()=>act('redeem',{minutes:1,rate:10}))
+ act('cancel',r)
+ admin('approve',r2)
+ assert.equal(show().wallet.balance,80)
+ assert.equal(show().wallet.frozen,0)
+ admin('direct',{minutes:2,rate:25,reason:'游戏'})
+ assert.equal(show().wallet.balance,30)
+})
+test('exam locks rules at start and legacy draft keeps old price',()=>{
+ const {show,admin,act,db,ans}=home()
+ const i=show().tasks[0]
+ delete db.rules
+ db.items[0].draft='0.5'
+ assert.equal(ans(i).points,10)
+ const exam=admin('exam',{title:'测试',date:show().today,minutes:5,questionIds:['1']})
+ act('startExam',exam)
+ admin('saveRules',{...show().rules,stars:[25,30,40,50,60]})
+ act('draft',{id:show().exams[0].items[0].id,draft:'0.5'})
+ act('submitExam',exam)
+ assert.equal(show().exams[0].points,5)
+})

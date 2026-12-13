@@ -224,7 +224,7 @@ export function Overview({state:db,go}){
       <Stat label="已完成" icon={CircleCheck} value={stats.done+' 题'} caption={'共获 '+stats.score+' 积分'}/>
       <Stat label="有效学习" icon={Clock3} value={stats.seconds>59?Math.floor(stats.seconds/60)+' 分钟':stats.seconds+' 秒'} caption={'学习 '+new Set(items.filter(last).map(i=>i.date)).size+' 天'}/>
       <Stat label="首次正确率" icon={Target} value={stats.first} caption={'最终正确率 '+stats.final}/>
-      <Stat label="可用积分" icon={Coins} value={db.wallet.balance} caption={'可兑换 '+Math.floor(db.wallet.balance/10)+' 分钟'}/>
+      <Stat label="可用积分" icon={Coins} value={db.wallet.balance} caption={'可兑换 '+Math.floor(db.wallet.balance/db.rules.rate)+' 分钟'}/>
     </div>
     {period!=='day'&&<Box title={period==='week'?'本周小结':'本月小结'}>
       {stats.done?<p>完成 {stats.done} 题，参加 {exams.length} 次已结算考试。{correctAfterRetry?'其中 '+correctAfterRetry+' 题在重试后答对了。':''}
@@ -345,7 +345,7 @@ function Composer({db,act,close}){
       {!!cat.ids.length&&<div className="p-sticky">
         {error&&<p role="alert" className="p-bad">{error}</p>}
         <div className="p-row p-split">
-          <small>{cat.ids.length>200?'最多可选 200 题，请减少选择。':'已选 '+cat.ids.length+' 题'} · 预计 {selected.reduce((s,q)=>s+q.minutes,0)} 分钟 · 最多 {selected.reduce((s,q)=>s+q.level*10,0)} 分</small>
+          <small>{cat.ids.length>200?'最多可选 200 题，请减少选择。':'已选 '+cat.ids.length+' 题'} · 预计 {selected.reduce((s,q)=>s+q.minutes,0)} 分钟 · 最多 {selected.reduce((s,q)=>s+db.rules.stars[q.level-1],0)} 分</small>
           <button disabled={!cat.ids.length||cat.ids.length>200||busy} className="p-main">发布试卷</button>
         </div>
       </div>}

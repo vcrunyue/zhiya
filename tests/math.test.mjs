@@ -58,7 +58,7 @@ test('daily and weekly challenge are separate, masked, idempotent and partially 
  answers[0]='错误'
  act('hint',{id})
  const data={id,answer:answers.join('|'),attempt:1}
- const expected=Math.floor(25*(answers.length-1)/answers.length)
+ const expected=Math.floor(100*(answers.length-1)/answers.length)
  assert.equal(act('answer',data).points,expected)
  assert.equal(act('answer',data).points,expected)
  assert.equal(act('challenge',{period:'week'}).ids[0],id)
@@ -79,11 +79,11 @@ test('multipart exam waits for grading and never awards retake twice',()=>{
  assert.equal(show(f).exams[0].items[0].partResults,undefined)
  assert.equal(f.wallet.balance,0)
  run(f,parent,'grade',{id:j.id,correct:false},at)
- assert.equal(f.wallet.balance,33)
+ assert.equal(f.wallet.balance,66)
  const again=run(f,child,'retake',{id},at).id
  run(f,child,'draft',{id:f.exams[0].items[0].id,draft:q.answer},at)
  run(f,child,'submitExam',{id:again},at)
- assert.equal(f.wallet.balance,33)
+ assert.equal(f.wallet.balance,66)
 })
 test('dynamic practice snapshots, no points, adaptive up and down',()=>{
  const f=db(),q=math.find(x=>x.dynamic&&x.parts)
