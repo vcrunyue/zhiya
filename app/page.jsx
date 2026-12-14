@@ -30,7 +30,7 @@ export default function App(){
  const queue=useRef(Promise.resolve()),last=useRef(),timer=useRef(),rankTimer=useRef()
  const prefs={...defaults,...s?.user.prefs}
  const msg=v=>{tell(v);clearTimeout(timer.current);timer.current=setTimeout(()=>tell(''),3200)}
- function go(id){play(null);menu(false);nav(id);window.scrollTo(0,0)}
+ function go(id){setSelection(prev=>({...prev,lessonId:null}));play(null);menu(false);nav(id);window.scrollTo(0,0)}
  function act(action,p={}){
  const silent=['time','draft'].includes(action)
  const token=uid()

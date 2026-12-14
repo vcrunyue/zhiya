@@ -1,3 +1,4 @@
+import {currentRound,quizSize} from '../lib/rounds.mjs'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState} from 'react'
@@ -67,8 +68,18 @@ function Words({s,prefs}){
  <Recorder key={index} value={record} onChange={save}/>
  </div>
 }
-function Course({s,page,prefs,free,selection,setSelection}){
- const [l,select]=useState(null),[mode,change]=useState('course')
+function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
+ const l=s.lessons.find(x=>x.subject===page&&x.id===selection.lessonId)
+ const select=value=>setSelection(prev=>({...prev,lessonId:value?.id}))
+ const [mode,change]=useState('course'),[opening,setOpening]=useState(false)
+ async function openRound(mode,restart){
+   if(opening)return
+   setOpening(true)
+   try{
+     const result=await act('free',{mode,lessonId:l.id,restart})
+     play(result);window.scrollTo(0,0)
+   }catch{}finally{setOpening(false)}
+ }
  const eng=page==='english',ls=s.lessons.filter(i=>i.subject===page),units=[...new Set(ls.map(i=>i.unit))]
  const unit=Math.max(0,units.indexOf(selection[page]))
  const setUnit=i=>setSelection(prev=>({...prev,[page]:units[i]}))
@@ -80,7 +91,18 @@ function Course({s,page,prefs,free,selection,setSelection}){
  <div className="note"><h3>看个例子</h3><Rich text={l.example}/></div>
  {eng&&<Speak prefs={prefs} text={(l.example||'').replace(/[^a-zA-Z .!?’,']/g,' ')} label="朗读英文"/>}
  <p><b>容易出错的地方　</b><Rich text={l.pitfall}/></p>
- <div className="row"><button disabled={!qs(l).length} className="primary" onClick={()=>free(qs(l))}>专项练习 · {qs(l).length} 题</button><button disabled={!qs(l).length} onClick={()=>free(qs(l),'test')}>知识点测试</button><small>不计积分</small></div>
+ <div className="lesson-actions">{['practice','quiz'].map(mode=>{
+ const quiz=mode==='quiz',questions=qs(l),round=currentRound(s.history,questions,mode)
+ const total=quiz?round.length||Math.min(quizSize,questions.length):questions.length
+ const done=round.filter(i=>i.done).length
+ const finished=total>0&&done===total
+ return <div className="lesson-mode" key={mode}>
+ <button disabled={!total||opening} onClick={()=>openRound(mode)} className={!quiz?'primary':''}>
+ {quiz?<Target/>:<BookOpen/>}{quiz?'知识点测试':'专项练习'} · {finished?'查看结果':round.length?done+'/'+total:total+' 题'}</button>
+ {finished?<button className="link" disabled={opening} onClick={()=>openRound(mode,round[0].round)}>{quiz?'重新测试':'再练一轮'}</button>:<small>{quiz?'抽题独立作答 · 每题一次':'全课练习 · 可用提示'}</small>}
+ </div>
+ })}</div>
+ <div className="row"><small>以上两项不计分</small><button className="link" onClick={()=>go('home')}>去今日任务赚积分<ArrowRight/></button></div>
  </section></div>
  return <div className="stack">
  <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>

@@ -76,32 +76,42 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  }
  const wrong=!i.done&&i.attempts.length>0
  return <div ref={root} className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
- <div className="row"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+' 积分':'本题不计分'}</small>
+ <div className="row"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+' 积分':i.mode==='quiz'?'自测 · 不计分':i.mode==='practice'?'练习 · 不计分':'本题不计分'}</small>
  <button className={writing?'selected':''} onClick={()=>show(!writing)}><NotebookPen/>草稿纸</button></div>
- {(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
+ {i.mode!=='quiz'&&(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
  <h2><Rich text={q.prompt}/></h2>
  {(!i.done||!math)&&<Diagram data={q.diagram}/>}
- {q.parts&&!i.done&&<small>共 {q.parts.length} 问 · 一起提交，分问计分</small>}
+ {q.parts&&!i.done&&<small>共 {q.parts.length} 问 · 一起提交{i.eligible?'，分问计分':''}</small>}
  {q.image&&<img className="media" src={q.image} alt="题目配图"/>}
  {q.audio&&<audio controls src={q.audio} ref={el=>{if(el)el.volume=prefs.volume?prefs.speech/100:0}}/>}
  {q.speak&&<Speak prefs={prefs} text={q.speak} label="播放发音"/>}
  {wrong&&<div className="feedback fail">再试一次吧 · 还剩 {3-i.attempts.length} 次机会</div>}
  {!exam&&i.hints.map((h,n)=><div key={n} className="note"><Lightbulb size={16}/> <Rich text={h}/></div>)}
- {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':i.partResults?'答对 '+i.partResults.filter(Boolean).length+' / '+i.partResults.length+' 问':'看看解题思路'}</b><strong>+{i.points} 分</strong></div>
+ {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':i.partResults?'答对 '+i.partResults.filter(Boolean).length+' / '+i.partResults.length+' 问':'看看解题思路'}</b>{(i.points>0||i.eligible)&&!i.pending&&<strong>+{i.points} 分</strong>}</div>
  {q.parts?<Parts q={q} item={i}/>:<p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{!i.pending&&<>{!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{math?<Guide q={q}/>:<Rich text={q.explanation}/>}</>}{i.comment&&<p>{i.comment}</p>}</div>
  <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
  <Input q={q} value={v} prefs={prefs} math={math} onChange={draft=>change({draft})}/>
  <div className="row">
- {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · 答对得 '+score(i,s.rules,true)+' 分':''}</button>}
+ {!exam&&i.mode!=='quiz'&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · 答对得 '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&<small>保存中…</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
  </section>{writing&&<Sketch initial={data.current.sketch} save={sketch=>!i.done&&change({sketch})}/>}</div>
 }
 
+function numberState(item,prior){
+ if(item.pending)return ['pending','待批改','…']
+ if(item.done)return item.correct?['right','已答对','✓']:['miss','答错','×']
+ if(item.attempts.length)return ['miss','待订正','!']
+ if(item.draft||item.sketch||item.hints.length||sessionStorage.getItem('draft:'+item.id))return ['draft','作答中','•']
+ if(prior)return ['past','以前做过','↺']
+ return ['','未做','']
+}
 export default function Practice(props){
  const {session,s,play,act,msg}=props
  const exam=s.exams.find(e=>e.id===session.examId)
  const all=items(s),list=exam?exam.items:(session.ids||[]).map(id=>all.find(i=>i.id===id)).filter(Boolean)
+ const prior=new Set(session.mode?all.filter(x=>x.attempts.length&&x.round!==session.round).map(x=>x.question.id+':'+x.question.version):[])
+ const past=x=>!!session.mode&&prior.has(x.question.id+':'+x.question.version)
  const [index,jump]=useState(session.start||0),[now,set]=useState(Date.now()),[summary,end]=useState(false)
  const i=list[index],last=index===list.length-1,progress=list.filter(x=>x.done).length
  const left=exam?Math.max(0,Math.ceil((exam.startedAt+exam.minutes*60000-now)/1000)):0
@@ -134,15 +144,18 @@ export default function Practice(props){
  if(!left)act('state')
  return ()=>clearInterval(t)
  },[exam?.status,!!left])
- if(!i||summary)return <div className="inner panel stack"><h1>学习小结</h1><p>完成 {progress} / {list.length} 题　答对 {list.filter(x=>x.correct).length} 题　获得 {list.reduce((a,i)=>a+i.points,0)} 分</p>
+ if(!i||summary)return <div className="inner panel stack"><h1>学习小结</h1><p>完成 {progress} / {list.length} 题　答对 {list.filter(x=>x.correct).length} 题{list.some(x=>x.points>0||x.eligible)&&'　获得 '+list.reduce((a,i)=>a+i.points,0)+' 分'}</p>
  {list.map(x=><div key={x.id}>{x.pending?'待批':x.correct?'✓':x.done?'再练':'未做'}　{lesson(s,x.question).title}</div>)}
  {progress<list.length&&<button onClick={()=>{move(list.findIndex(x=>!x.done));end(false)}}>继续未完成的题</button>}<button className="primary" onClick={leave}>返回</button></div>
- return <main className="inner stack practice"><div className="row"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
+ return <main className="inner stack practice"><div className="row"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='quiz'?'知识点测试 · ':session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
  {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
- <small>第 {index+1} / {list.length} 题</small></div>
+ <small>第 {index+1} / {list.length} 题{session.mode?' · 已完成 '+progress+' 题':''}{!i.done&&past(i)?' · 以前做过':''}</small></div>
  <Bar v={100*(exam?index+1:progress)/list.length}/>
  <Exercise {...props} i={i} key={i.id} exam={exam} next={advance} last={last} finish={finish}/>
  {list.length>1&&<><div className="row"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/><button disabled={last} onClick={()=>move(index+1)}>{i.done?'下一题':'暂时跳过'}<ChevronRight/></button></div>
- <div className="row question-numbers" role="group" aria-label="跳转到题目">{list.map((x,j)=><button aria-current={index===j?'step':undefined} className={x.done||x.draft||sessionStorage.getItem('draft:'+x.id)?'selected':''} key={x.id} onClick={()=>move(j)}>{j+1}</button>)}</div></>}</main>
+ <div className="row question-numbers" role="group" aria-label="跳转到题目">{list.map((x,j)=>{
+ const [state,label,mark]=numberState(x,past(x))
+ return <button aria-current={index===j?'step':undefined} data-state={state} aria-label={'第 '+(j+1)+' 题，'+label} title={label} key={x.id} onClick={()=>move(j)}>{j+1}{mark&&<span aria-hidden="true">{mark}</span>}</button>
+ })}</div>{session.mode&&list.some(x=>past(x)&&!x.done)&&<small>↺ 以前做过</small>}</>}</main>
 }
 

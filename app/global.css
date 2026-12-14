@@ -215,3 +215,17 @@ body:has(dialog[open]){overflow:hidden}
  .reward-tier label{gap:3px}
  .rewards-form .primary{padding-inline:8px}
 }
+
+.lesson-actions{display:flex;gap:1rem 1.6rem;flex-wrap:wrap;align-items:flex-start}
+.lesson-mode{display:grid;gap:6px;text-align:center}
+.lesson-mode small{font-size:.85rem}
+.lesson-mode button{min-height:44px}
+.question-numbers button{position:relative}
+.question-numbers button[data-state=right]{--mark:var(--green)}
+.question-numbers button[data-state=miss]{--mark:var(--red)}
+.question-numbers button[data-state=pending],.question-numbers button[data-state=draft]{--mark:var(--accent)}
+.question-numbers button[data-state=past]{--mark:var(--muted)}
+.question-numbers button[data-state]:not([data-state=""]):not([aria-current]){color:var(--mark);background:color-mix(in srgb,var(--mark) 10%,var(--card));border-color:color-mix(in srgb,var(--mark) 44%,var(--line))}
+.question-numbers button span{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;background:var(--card);color:var(--mark);border:1px solid currentColor;border-radius:50%;width:17px;height:17px;font-size:13px;line-height:1;font-weight:700}
+.question-numbers button[aria-current]{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:540px){.lesson-actions{display:grid;grid-template-columns:minmax(0,1fr)}.lesson-mode{grid-template-columns:minmax(0,1fr)}}
