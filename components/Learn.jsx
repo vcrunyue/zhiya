@@ -102,7 +102,7 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
  {finished?<button className="link" disabled={opening} onClick={()=>openRound(mode,round[0].round)}>{quiz?'重新测试':'再练一轮'}</button>:<small>{quiz?'抽题独立作答 · 每题一次':'全课练习 · 可用提示'}</small>}
  </div>
  })}</div>
- <div className="row"><small>以上两项不计分</small><button className="link" onClick={()=>go('home')}>去今日任务赚积分<ArrowRight/></button></div>
+ <small>首次答对得分，同一道题在练习、测试和每日任务中只计一次。</small>
  </section></div>
  return <div className="stack">
  <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>

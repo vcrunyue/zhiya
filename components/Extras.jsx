@@ -1,7 +1,8 @@
 'use client'
 import {useId,useRef,useState} from 'react'
 import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Wind,Palette,History,RotateCcw} from 'lucide-react'
-import {Stars,Bar,items,uid,when,Speak,sound,defaults} from './common'
+import {Stars,Bar,uid,when,Speak,sound,defaults} from './common'
+import {achievements} from '../lib/achievements.mjs'
 import './Extras.css'
 
 const metals=[
@@ -74,30 +75,29 @@ export function Rank({s,go}){
   </section>
 }
 
+const categoryIcons={足迹:Sprout,坚持:Flame,复习:NotebookPen,挑战:Star,测试:Award,学科:GraduationCap}
+function Medal({card,Icon}){
+  const {name,goal,value,stage,steps,unit}=card
+  const target=steps[stage]??steps.at(-1)
+  const max=stage===steps.length
+  return <div className={'zy-medal'+(stage?' active':'')}>
+    <span><Icon size={22}/></span>
+    <div className="zy-medal-body">
+      <div className="zy-split"><b>{name}</b><small>{max?'已达成':stage+' / '+steps.length+' 档'}</small></div>
+      <small>{goal}</small>
+      <Bar v={value*100/target}/>
+      {steps.length>1?<details>
+        <summary>{fmt(value)}{!max&&' / '+fmt(target)} {unit}<ChevronDown size={15}/></summary>
+        <div>{steps.map(n=><span key={n} className={value>=n?'lit':''}>{value>=n?'✓ ':''}{fmt(n)}</span>)}</div>
+      </details>:<small>{stage?'已点亮':'尚未点亮'}</small>}
+    </div>
+  </div>
+}
+
 function Growth({s}){
-  const entries=items(s).filter(i=>i.done&&!i.pending)
-  const dates=new Set(entries.map(i=>i.date))
-  let longest=0,current=0,last=0
-  for(const date of [...dates].sort()){
-    const d=Date.parse(date)
-    current=d-last===86400000?current+1:1
-    last=d;longest=Math.max(longest,current)
-  }
-  const exams=s.exams.filter(e=>e.status==='finished'&&!e.retake)
-  const days=[...s.tasks,...s.history].filter(i=>['daily','review'].includes(i.kind))
-  const daily=[...new Set(days.map(i=>i.date))].some(d=>days.filter(i=>i.date===d).every(i=>i.done))
-  const medals=[
-    [Star,'初露锋芒',entries.some(i=>i.kind==='dailyChallenge'&&i.correct),'答对每日挑战'],
-    [Award,'压轴高手',entries.some(i=>i.kind==='weeklyChallenge'&&i.correct),'答对每周挑战'],
-    [Sprout,'第一片叶',entries.length,'独立提交第 1 题'],
-    [CalendarCheck,'今日事毕',daily,'完成一天的全部任务'],
-    [Flame,'七日坚持',longest>=7,'连续学习 7 天'],
-    [Star,'勇攀高峰',entries.some(i=>i.correct&&i.question.level===5&&!i.hints.length&&i.attempts.length===1),'首次独立答对五星题'],
-    [NotebookPen,'温故知新',s.reviews.filter(r=>r.wrong&&r.stage>=1).length>=30,'通过 30 道错题的复习'],
-    [GraduationCap,'满分答卷',exams.some(e=>e.items.every(i=>i.correct)),'在正式考试中获得满分'],
-    [Award,'百题里程',entries.length>=100,'累计完成 100 道题'],
-    [Timer,'时间收藏家',entries.reduce((t,i)=>t+i.seconds,0)>=3600,'累计专注 60 分钟']
-  ]
+  const [category,choose]=useState('足迹')
+  const groups=achievements(s)
+  const medals=Object.values(groups).flat()
   return <>
     <h3>段位之路</h3>
     <div className="zy-tiers">{metals.map(([name,cost],i)=>
@@ -106,11 +106,12 @@ function Growth({s}){
         <Stars n={i<s.rank.index?5:i===s.rank.index?s.rank.stars:0}/>
       </div>)}</div>
     <small className="muted">兑换不影响段位。</small>
-    <div className="zy-split"><h3>成就收藏</h3><small>{medals.filter(m=>m[2]).length} / {medals.length} 已点亮</small></div>
-    <div className="zy-medals">{medals.map(([Icon,title,earned,goal])=>
-      <div className={'zy-medal'+(earned?' active':'')} key={title}>
-        <span><Icon size={22}/></span><div><b>{title}</b><small>{goal}</small></div>
-      </div>)}</div>
+    <div className="zy-split"><h3>成就收藏</h3><small>{medals.filter(m=>m.stage).length} / {medals.length} 已点亮</small></div>
+    <div className="zy-tabs medal-tabs" role="group" aria-label="成就分类">
+      {Object.keys(groups).map(key=><button key={key} aria-pressed={category===key} onClick={()=>choose(key)}>{key}</button>)}
+    </div>
+    <div className="zy-medals">{groups[category].map(card=>
+      <Medal key={card.name} card={card} Icon={categoryIcons[category]}/>)}</div>
   </>
 }
 
@@ -225,7 +226,8 @@ export function Wallet({s,act,msg,go}){
     <details className="panel zy-rules">
       <summary>积分是怎样计算的？</summary>
       <ul>
-        <li>每日任务、数学挑战、到期复习和正式考试可以获得积分。自由练习、测评和重考不计分。</li>
+        <li>专项练习、知识点测试、单元自测和每日任务共享首次答题机会。换入口也会保留提示记录。自由练习和起点测评不计分，做过的题不再算新题。</li>
+        <li>数学挑战、到期复习和正式考试单独结算，重考不计分。</li>
         <li>一至五星分别为 {stars.join('、')} 分。首答正确得全分，提示后保留 {hint}%。答错后本轮不得分。</li>
         <li>每日挑战 {daily/100} 倍，每周压轴 {weekly/100} 倍。最终得分向下取整。</li>
         <li>一题多问按答对比例计分，向下取整。每期挑战只能得分一次。</li>
