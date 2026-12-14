@@ -1,0 +1,5 @@
+[
+  {"id":"e17-1","lessonId":"e17","type":"single","level":1,"minutes":1,"prompt":"Can you ___ English?","answer":"speak","hints":["say 后接说的内容，tell 常带被告知的人，speak 可以接语言，talk 常指交谈。","要表达“告诉我”，直接用 tell me。"],"explanation":"说某种语言用 speak。","version":1,"status":"published","options":["say","talk","speak"]},
+  {"id":"e17-2","lessonId":"e17","type":"fill","level":2,"minutes":2,"prompt":"从 say 和 tell 中选词。Please ___ me your name.","answer":"tell","hints":["say 后接说的内容，tell 常带被告知的人，speak 可以接语言，talk 常指交谈。","要表达“告诉我”，直接用 tell me。"],"explanation":"tell 后面可以直接接人。","version":1,"status":"published"},
+  {"id":"e17-3","lessonId":"e17","type":"match","level":3,"minutes":3,"prompt":"完成这三组常用搭配。","answer":"hello|me a story|about school","hints":["say 后接说的内容，tell 常带被告知的人，speak 可以接语言，talk 常指交谈。","要表达“告诉我”，直接用 tell me。"],"explanation":"打招呼 say hello；讲故事 tell me a story；谈论 talk about school。","version":1,"status":"published","options":["say","tell","talk"],"rights":["about school","hello","me a story"]}
+]

@@ -1,0 +1,5 @@
+[
+  {"id":"e12-1","lessonId":"e12","type":"single","level":1,"minutes":1,"prompt":"Yesterday I ___ to the park.","answer":"went","hints":["经常发生用一般现在时；此刻正在做用 be + 动词 ing；已发生用过去式；将来的计划可用 will + 动词原形。","先看时间线索，再想动词形式，进行时不能漏掉 be 动词。"],"explanation":"yesterday 表示过去，go 的过去式是 went。","version":1,"status":"published","options":["go","goes","went"]},
+  {"id":"e12-2","lessonId":"e12","type":"fill","level":2,"minutes":2,"prompt":"Look! Sam is ___ (swim).","answer":"swimming","hints":["经常发生用一般现在时；此刻正在做用 be + 动词 ing；已发生用过去式；将来的计划可用 will + 动词原形。","先看时间线索，再想动词形式，进行时不能漏掉 be 动词。"],"explanation":"swim 双写 m，加 ing。","version":1,"status":"published"},
+  {"id":"e12-3","lessonId":"e12","type":"cloze","level":3,"minutes":3,"prompt":"用 visit 的适当形式填空。She ___ me every week. She ___ me yesterday. She will ___ me tomorrow.","answer":"visits|visited|visit","hints":["经常发生用一般现在时；此刻正在做用 be + 动词 ing；已发生用过去式；将来的计划可用 will + 动词原形。","先看时间线索，再想动词形式，进行时不能漏掉 be 动词。"],"explanation":"习惯、过去、将来对应 visits、visited、will visit。","version":1,"status":"published"}
+]

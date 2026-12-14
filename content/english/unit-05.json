@@ -1,0 +1,5 @@
+[
+  {"id":"e5-1","lessonId":"e5","type":"single","level":1,"minutes":1,"prompt":"The dog runs. 哪个词表示动作？","answer":"runs","hints":["名词给人或事物起名字，动词表示动作或状态，形容词描述特点。","一个词可以有不同工作，要联系整句判断。"],"explanation":"runs 表示跑。","version":1,"status":"published","options":["The","dog","runs"]},
+  {"id":"e5-2","lessonId":"e5","type":"single","level":1,"minutes":1,"prompt":"a red apple 中，red 的词性是什么？","answer":"形容词","hints":["名词给人或事物起名字，动词表示动作或状态，形容词描述特点。","一个词可以有不同工作，要联系整句判断。"],"explanation":"red 说明苹果的颜色。","version":1,"status":"published","options":["名词","形容词","动词"]},
+  {"id":"e5-3","lessonId":"e5","type":"match","level":3,"minutes":3,"prompt":"读 The sweet bird sings. 匹配各词的词性。","answer":"形容词|名词|动词","hints":["名词给人或事物起名字，动词表示动作或状态，形容词描述特点。","一个词可以有不同工作，要联系整句判断。"],"explanation":"sweet 描述特点，bird 是事物名称，sings 是动作。","version":1,"status":"published","options":["sweet","bird","sings"],"rights":["动词","形容词","名词"]}
+]

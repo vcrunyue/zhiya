@@ -1,0 +1,5 @@
+[
+  {"id":"e7-1","lessonId":"e7","type":"single","level":1,"minutes":1,"prompt":"It is ___ umbrella.","answer":"an","hints":["首次提到一个可数事物，用 a 或 an。大家已经知道指哪一个时用 the。","a 和 an 要看紧接着的发音；不可数名词可以借助容器计量。"],"explanation":"umbrella 以元音音素开头。","version":1,"status":"published","options":["a","an","two"]},
+  {"id":"e7-2","lessonId":"e7","type":"blanks","level":2,"minutes":2,"prompt":"用 a、an 或 the 填空。I see ___ cat. ___ cat is black.","answer":"a|The","hints":["首次提到一个可数事物，用 a 或 an。大家已经知道指哪一个时用 the。","a 和 an 要看紧接着的发音；不可数名词可以借助容器计量。"],"explanation":"首次提到一只猫用 a，第二次特指这只猫用 the。","version":1,"status":"published"},
+  {"id":"e7-3","lessonId":"e7","type":"single","level":3,"minutes":3,"prompt":"哪一项能表示两杯水？","answer":"two glasses of water","hints":["首次提到一个可数事物，用 a 或 an。大家已经知道指哪一个时用 the。","a 和 an 要看紧接着的发音；不可数名词可以借助容器计量。"],"explanation":"water 不可数，表示两杯要把 glass 变为复数。","version":1,"status":"published","options":["two water","two glass of water","two glasses of water"]}
+]

@@ -1,0 +1,5 @@
+[
+  {"id":"e15-1","lessonId":"e15","type":"single","level":1,"minutes":1,"prompt":"Tea ___ milk? 你选哪一种？","answer":"or","hints":["and 添加信息，but 表示转折，or 给出选择，because 引出原因。","在同一句里，用 because 引出原因时，主句通常不再用 so。"],"explanation":"or 连接两个选择。","version":1,"status":"published","options":["because","or","but"]},
+  {"id":"e15-2","lessonId":"e15","type":"fill","level":2,"minutes":2,"prompt":"从 but 和 because 选词。I stayed home ___ it was raining.","answer":"because","hints":["and 添加信息，but 表示转折，or 给出选择，because 引出原因。","在同一句里，用 because 引出原因时，主句通常不再用 so。"],"explanation":"下雨是留在家里的原因。","version":1,"status":"published"},
+  {"id":"e15-3","lessonId":"e15","type":"translation","level":3,"minutes":3,"prompt":"用 but 把这句话译成英文。它很小，但是很强壮。","answer":"It is small but strong. 或意思准确且使用 but 的同义句。","hints":["and 添加信息，but 表示转折，or 给出选择，because 引出原因。","在同一句里，用 because 引出原因时，主句通常不再用 so。"],"explanation":"用 but 连接意思形成反差的 small 和 strong。","version":1,"status":"published"}
+]

@@ -1,0 +1,5 @@
+[
+  {"id":"e19-1","lessonId":"e19","type":"single","level":1,"minutes":1,"prompt":"听录音。他们约在哪里见面？","answer":"车站","hints":["第一遍听人物和地点，第二遍抓数字与时间。遇到改口，要记住最后确认的信息。","听到的第一个数字未必是问题所问的数字。"],"explanation":"at the station 表示在车站。","version":1,"status":"published","speak":"Let us meet at the station at ten.","options":["学校","车站","图书馆"]},
+  {"id":"e19-2","lessonId":"e19","type":"dictation","level":2,"minutes":2,"prompt":"听录音，用英文写下这个单词。","answer":"ticket","hints":["第一遍听人物和地点，第二遍抓数字与时间。遇到改口，要记住最后确认的信息。","听到的第一个数字未必是问题所问的数字。"],"explanation":"ticket 表示票。","version":1,"status":"published","speak":"ticket"},
+  {"id":"e19-3","lessonId":"e19","type":"fill","level":3,"minutes":3,"prompt":"听通知，列车从几号站台出发？填写数字。","answer":"5","hints":["第一遍听人物和地点，第二遍抓数字与时间。遇到改口，要记住最后确认的信息。","听到的第一个数字未必是问题所问的数字。"],"explanation":"先说时间 9 点，后来将站台由 3 号改为 5 号。","version":1,"status":"published","speak":"The nine o’clock train leaves from platform three. Sorry, that is platform five."}
+]

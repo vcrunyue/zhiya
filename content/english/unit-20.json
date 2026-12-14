@@ -1,0 +1,5 @@
+[
+  {"id":"e20-1","lessonId":"e20","type":"single","level":1,"minutes":1,"prompt":"别人说 Thank you. 时，合适的回答是什么？","answer":"You’re welcome.","hints":["提出请求时，可以说 Can I have …, please? 对方帮助你以后，记得道谢。","分意群朗读，在关键词上稍重读。"],"explanation":"You’re welcome. 表示不客气。","version":1,"status":"published","options":["I’m ten.","You’re welcome.","Good night."]},
+  {"id":"e20-2","lessonId":"e20","type":"speaking","level":2,"minutes":2,"prompt":"跟读并录音。Can I have some water, please?","answer":"表达完整，water 发音清楚，语气礼貌。","hints":["提出请求时，可以说 Can I have …, please? 对方帮助你以后，记得道谢。","分意群朗读，在关键词上稍重读。"],"explanation":"可以分成 Can I have / some water / please 三段练。","version":1,"status":"published","speak":"Can I have some water, please?"},
+  {"id":"e20-3","lessonId":"e20","type":"speaking","level":3,"minutes":3,"prompt":"录一段自我介绍。说出一个英文昵称和一项爱好。","answer":"至少说两句，包含昵称和爱好，表达清楚。","hints":["提出请求时，可以说 Can I have …, please? 对方帮助你以后，记得道谢。","分意群朗读，在关键词上稍重读。"],"explanation":"可以说 My name is Mia. I like reading. 不需要说真实姓名。","version":1,"status":"published"}
+]

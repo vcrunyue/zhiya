@@ -1,0 +1,5 @@
+[
+  {"id":"e13-1","lessonId":"e13","type":"single","level":1,"minutes":1,"prompt":"Please listen ___.","answer":"carefully","hints":["形容词描述人或事物，副词修饰动作。比较两者常用比较级加 than。","有些词作形容词和副词拼法相同，如 fast。"],"explanation":"这里表示听的方式，用副词。","version":1,"status":"published","options":["careful","carefully"]},
+  {"id":"e13-2","lessonId":"e13","type":"fill","level":2,"minutes":2,"prompt":"This bus is ___ (slow) than that one.","answer":"slower","hints":["形容词描述人或事物，副词修饰动作。比较两者常用比较级加 than。","有些词作形容词和副词拼法相同，如 fast。"],"explanation":"两者比较，slow 加 er。","version":1,"status":"published"},
+  {"id":"e13-3","lessonId":"e13","type":"blanks","level":3,"minutes":3,"prompt":"用 good 的适当形式。My score is ___ than his and is the ___ in class.","answer":"better|best","hints":["形容词描述人或事物，副词修饰动作。比较两者常用比较级加 than。","有些词作形容词和副词拼法相同，如 fast。"],"explanation":"比较级 better，最高级 best。","version":1,"status":"published"}
+]

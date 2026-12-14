@@ -13,6 +13,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate every unit and review changes
+        env:
+          BANK_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BANK_CONTENT_ONLY: ${{ (startsWith(github.head_ref, 'content/') || startsWith(github.ref, 'refs/heads/content/')) && '1' || '0' }}
+        run: node scripts/content.mjs pack "$RUNNER_TEMP/bank.json"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: bank-${{ github.sha }}
+          path: ${{ runner.temp }}/bank.json
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
       - name: Build Linux image and run database drill and tests
         run: |
           docker compose config --quiet
@@ -38,3 +55,39 @@ jobs:
             zhiya.tar.gz
             SHA256SUMS
             compose.yaml
+
+  publish:
+    name: Sync approved content to family database
+    needs: image
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    concurrency:
+      group: zhiya-family-bank
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bank-${{ github.sha }}
+      - name: Check current main and forward data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BANK_KEY: ${{ secrets.ZHIYA_BANK_KEY }}
+          BANK_HOST: ${{ secrets.ZHIYA_BANK_HOST }}
+          BANK_HOST_KEY: ${{ secrets.ZHIYA_BANK_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$BANK_KEY" && test -n "$BANK_HOST" && test -n "$BANK_HOST_KEY"
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "Superseded by newer main"
+            exit 0
+          fi
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/key" "$dir/known_hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$BANK_KEY" > "$dir/key"
+          printf 'zhiya-bank %s\n' "$BANK_HOST_KEY" > "$dir/known_hosts"
+          unset BANK_KEY GH_TOKEN
+          ssh -T -C -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o HostKeyAlias=zhiya-bank \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o ConnectTimeout=20 -o ConnectionAttempts=3 "$BANK_HOST" < bank.json

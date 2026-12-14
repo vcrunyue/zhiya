@@ -1,0 +1,5 @@
+[
+  {"id":"e10-1","lessonId":"e10","type":"single","level":1,"minutes":1,"prompt":"Mia likes apples. 哪个词是主语？","answer":"Mia","hints":["先找谁做，再找做了什么，最后补充对象。也可以用 be 动词连接主语与特点。","描述感受时，英语句子里通常需要 am、is、are 等连接词。"],"explanation":"Mia 是喜欢苹果的人。","version":1,"status":"published","options":["apples","likes","Mia"]},
+  {"id":"e10-2","lessonId":"e10","type":"sort","level":2,"minutes":2,"prompt":"连词成句，表达“小狗很高兴”。","answer":"The|dog|is|happy","hints":["先找谁做，再找做了什么，最后补充对象。也可以用 be 动词连接主语与特点。","描述感受时，英语句子里通常需要 am、is、are 等连接词。"],"explanation":"先写主语 The dog，再写 is happy。","version":1,"status":"published","options":["happy","The","is","dog"]},
+  {"id":"e10-3","lessonId":"e10","type":"match","level":3,"minutes":3,"prompt":"在 Lily reads stories. 中标出句子成分。","answer":"主语|谓语动词|宾语","hints":["先找谁做，再找做了什么，最后补充对象。也可以用 be 动词连接主语与特点。","描述感受时，英语句子里通常需要 am、is、are 等连接词。"],"explanation":"谁读？Lily。做什么？reads。读什么？stories。","version":1,"status":"published","options":["Lily","reads","stories"],"rights":["宾语","主语","谓语动词"]}
+]

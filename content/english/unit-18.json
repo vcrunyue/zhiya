@@ -1,0 +1,5 @@
+[
+  {"id":"e18-1","lessonId":"e18","type":"single","level":1,"minutes":1,"prompt":"rewrite 的意思最接近哪一项？","answer":"重写","hints":["保留核心词根，在前面加 re- 可以表示再次，加 un- 常表示相反；后缀 -ful 可以构成形容词。","词缀会改变含义或词性，要结合上下文验证。"],"explanation":"re- 表示再次。","version":1,"status":"published","options":["重写","写错","作家"]},
+  {"id":"e18-2","lessonId":"e18","type":"spell","level":2,"minutes":2,"prompt":"用前缀写出 happy 的反义词。","answer":"unhappy","hints":["保留核心词根，在前面加 re- 可以表示再次，加 un- 常表示相反；后缀 -ful 可以构成形容词。","词缀会改变含义或词性，要结合上下文验证。"],"explanation":"un- 加在 happy 的前面。","version":1,"status":"published"},
+  {"id":"e18-3","lessonId":"e18","type":"blanks","level":3,"minutes":3,"prompt":"在 teach 和 help 后加后缀，分别写出新单词。“教师” ___，“有帮助的” ___。","answer":"teacher|helpful","hints":["保留核心词根，在前面加 re- 可以表示再次，加 un- 常表示相反；后缀 -ful 可以构成形容词。","词缀会改变含义或词性，要结合上下文验证。"],"explanation":"teach + er 表示人；help + ful 表示特点。","version":1,"status":"published"}
+]

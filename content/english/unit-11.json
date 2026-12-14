@@ -1,0 +1,5 @@
+[
+  {"id":"e11-1","lessonId":"e11","type":"single","level":1,"minutes":1,"prompt":"___ you a student?","answer":"Are","hints":["含 be 动词的句子，提问时把 be 提到前面。一般现在时的普通动词问句用 do 或 does 开头。","does 已经表示第三人称单数，后面的动词用原形。"],"explanation":"主语是 you，应选 are。","version":1,"status":"published","options":["Am","Is","Are"]},
+  {"id":"e11-2","lessonId":"e11","type":"sort","level":2,"minutes":2,"prompt":"把 She likes milk. 改成一般疑问句。","answer":"Does|she|like|milk","hints":["含 be 动词的句子，提问时把 be 提到前面。一般现在时的普通动词问句用 do 或 does 开头。","does 已经表示第三人称单数，后面的动词用原形。"],"explanation":"Does 在前，like 用原形。","version":1,"status":"published","options":["like","she","milk","Does"]},
+  {"id":"e11-3","lessonId":"e11","type":"blanks","level":3,"minutes":3,"prompt":"改为否定句，每空一词。Tom plays chess. → Tom ___ not ___ chess.","answer":"does|play","hints":["含 be 动词的句子，提问时把 be 提到前面。一般现在时的普通动词问句用 do 或 does 开头。","does 已经表示第三人称单数，后面的动词用原形。"],"explanation":"Tom 用 does，实义动词还原为 play。","version":1,"status":"published"}
+]

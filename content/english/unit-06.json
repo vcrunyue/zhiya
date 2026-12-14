@@ -1,0 +1,6 @@
+[
+  {"id":"e6-1","lessonId":"e6","type":"fill","level":1,"minutes":1,"prompt":"one book → three ___","answer":"books","hints":["普通名词加 s，许多以 x、sh 或 ch 结尾的名词加 es。辅音字母加 y 结尾时，变 y 为 i 再加 es。","元音字母加 y 后直接加 s，如 boys。child 的复数要单独记。"],"explanation":"在 book 后加 s。","version":1,"status":"published"},
+  {"id":"e6-2","lessonId":"e6","type":"spell","level":2,"minutes":2,"prompt":"写出 city 的复数形式。","answer":"cities","hints":["普通名词加 s，许多以 x、sh 或 ch 结尾的名词加 es。辅音字母加 y 结尾时，变 y 为 i 再加 es。","元音字母加 y 后直接加 s，如 boys。child 的复数要单独记。"],"explanation":"t 是辅音字母，city 去掉 y 再加 ies。","version":1,"status":"published"},
+  {"id":"e6-3","lessonId":"e6","type":"blanks","level":3,"minutes":3,"prompt":"填入正确的复数。two ___ (box) and five ___ (child)","answer":"boxes|children","hints":["普通名词加 s，许多以 x、sh 或 ch 结尾的名词加 es。辅音字母加 y 结尾时，变 y 为 i 再加 es。","元音字母加 y 后直接加 s，如 boys。child 的复数要单独记。"],"explanation":"box 后加 es；child 的复数是 children。","version":1,"status":"published"},
+  {"id":"e6-4","lessonId":"e6","type":"multiple","level":3,"minutes":3,"prompt":"哪些复数形式是正确的？","answer":"boys|watches|sheep","hints":["普通名词加 s，许多以 x、sh 或 ch 结尾的名词加 es。辅音字母加 y 结尾时，变 y 为 i 再加 es。","元音字母加 y 后直接加 s，如 boys。child 的复数要单独记。"],"explanation":"sheep 单复数相同。baby 的复数是 babies。","version":1,"status":"published","options":["boys","babys","watches","sheep"]}
+]

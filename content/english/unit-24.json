@@ -1,0 +1,5 @@
+[
+  {"id":"e24-1","lessonId":"e24","type":"single","level":1,"minutes":1,"prompt":"If it is sunny tomorrow, I ___ play outside.","answer":"will","hints":["说将来可能发生的事，if 引出的条件常用一般现在时，主句常用 will 加动词原形。","主语是 it 时，别忘记给条件从句里的动词加相应的词尾。"],"explanation":"主句说的是将来的计划。","version":1,"status":"published","options":["will","was","did"]},
+  {"id":"e24-2","lessonId":"e24","type":"fill","level":2,"minutes":2,"prompt":"If she ___ (come) tomorrow, we will play chess.","answer":"comes","hints":["说将来可能发生的事，if 引出的条件常用一般现在时，主句常用 will 加动词原形。","主语是 it 时，别忘记给条件从句里的动词加相应的词尾。"],"explanation":"if 条件从句用一般现在时，主语为 she。","version":1,"status":"published"},
+  {"id":"e24-3","lessonId":"e24","type":"translation","level":3,"minutes":3,"prompt":"用 if 翻译。假如明天下雨，我们就待在家。","answer":"If it rains tomorrow, we will stay home. 或正确的同义表达。","hints":["说将来可能发生的事，if 引出的条件常用一般现在时，主句常用 will 加动词原形。","主语是 it 时，别忘记给条件从句里的动词加相应的词尾。"],"explanation":"if 后用 rains，主句使用 will stay。","version":1,"status":"published"}
+]

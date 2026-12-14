@@ -15,6 +15,8 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/lib ./lib
+COPY --from=build /app/content ./content
+COPY --from=build /app/components/ParentTools.mjs ./components/
 COPY --from=build /app/scripts/init.mjs /app/scripts/backup.mjs ./scripts/
 USER node
 EXPOSE 3000

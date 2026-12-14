@@ -1,0 +1,5 @@
+[
+  {"id":"e22-1","lessonId":"e22","type":"sort","level":1,"minutes":1,"prompt":"排出“我喜欢苹果”。","answer":"I|like|apples","hints":["先找主语和谓语，再补地点、方式和时间等信息。usually 通常放在实义动词前。","表示骑自行车出行可以用 by bike，bike 前不加 a。"],"explanation":"主语 I 在前，接动作和宾语。","version":1,"status":"published","options":["apples","I","like"]},
+  {"id":"e22-2","lessonId":"e22","type":"translation","level":2,"minutes":2,"prompt":"翻译成中文。We usually ride bikes in the park.","answer":"我们通常在公园骑自行车。意思准确即可。","hints":["先找主语和谓语，再补地点、方式和时间等信息。usually 通常放在实义动词前。","表示骑自行车出行可以用 by bike，bike 前不加 a。"],"explanation":"usually 表示通常，in the park 表示在公园。","version":1,"status":"published"},
+  {"id":"e22-3","lessonId":"e22","type":"translation","level":3,"minutes":3,"prompt":"用 by bus 翻译成英文。她每天乘公交车去上学。","answer":"She goes to school by bus every day. 也可将时间置于句首。","hints":["先找主语和谓语，再补地点、方式和时间等信息。usually 通常放在实义动词前。","表示骑自行车出行可以用 by bike，bike 前不加 a。"],"explanation":"主语 she，go 变成 goes，别忘了 every day。","version":1,"status":"published"}
+]

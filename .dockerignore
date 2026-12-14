@@ -13,6 +13,10 @@
 !tests/
 !tests/**
 !scripts/
+!content/
+!content/**
+!scripts/receive-bank.mjs
+!scripts/content.mjs
 !scripts/init.mjs
 !scripts/backup.mjs
 **/node_modules

@@ -1,0 +1,5 @@
+[
+  {"id":"e9-1","lessonId":"e9","type":"match","level":1,"minutes":1,"prompt":"为主语选择正确的 be 动词。","answer":"am|are|is","hints":["描述身份或状态时常用 am、is、are。表示做什么则选实义动词，一般现在时第三人称单数要变形。","在 can 后，实义动词用原形。"],"explanation":"I am，you are，he is。","version":1,"status":"published","options":["I","you","he"],"rights":["is","am","are"]},
+  {"id":"e9-2","lessonId":"e9","type":"fill","level":2,"minutes":2,"prompt":"Leo ___ (study) English every day.","answer":"studies","hints":["描述身份或状态时常用 am、is、are。表示做什么则选实义动词，一般现在时第三人称单数要变形。","在 can 后，实义动词用原形。"],"explanation":"Leo 是第三人称单数，study 变为 studies。","version":1,"status":"published"},
+  {"id":"e9-3","lessonId":"e9","type":"judge","level":3,"minutes":3,"prompt":"She can plays tennis. 这句话的语法正确。","answer":"错误","hints":["描述身份或状态时常用 am、is、are。表示做什么则选实义动词，一般现在时第三人称单数要变形。","在 can 后，实义动词用原形。"],"explanation":"can 后用动词原形，应该写 She can play tennis.","version":1,"status":"published","options":["正确","错误"]}
+]

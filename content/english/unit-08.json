@@ -1,0 +1,5 @@
+[
+  {"id":"e8-1","lessonId":"e8","type":"single","level":1,"minutes":1,"prompt":"___ is my sister.","answer":"She","hints":["主格放在主语位置，宾格跟在动词或介词后。名词前可以用形容词性物主代词。","名词前用 my，代替“我的东西”时用 mine。"],"explanation":"这里缺主语，要用主格。","version":1,"status":"published","options":["Her","She","Hers"]},
+  {"id":"e8-2","lessonId":"e8","type":"fill","level":2,"minutes":2,"prompt":"Please help ___ (we).","answer":"us","hints":["主格放在主语位置，宾格跟在动词或介词后。名词前可以用形容词性物主代词。","名词前用 my，代替“我的东西”时用 mine。"],"explanation":"help 后面接宾格 us。","version":1,"status":"published"},
+  {"id":"e8-3","lessonId":"e8","type":"blanks","level":3,"minutes":3,"prompt":"用 I 的适当形式填空。This is ___ kite. That one is also ___.","answer":"my|mine","hints":["主格放在主语位置，宾格跟在动词或介词后。名词前可以用形容词性物主代词。","名词前用 my，代替“我的东西”时用 mine。"],"explanation":"my 后跟名词，mine 可以独立使用。","version":1,"status":"published"}
+]

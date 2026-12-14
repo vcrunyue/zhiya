@@ -1,0 +1,5 @@
+[
+  {"id":"e14-1","lessonId":"e14","type":"single","level":1,"minutes":1,"prompt":"The ball is ___ the table. 球在桌子下面。","answer":"under","hints":["时间点常用 at，具体某天常用 on，月份或年份常用 in。位置可以用 in、on、under 等表示。","in the morning 指早晨，具体到某一天早晨要用 on。"],"explanation":"under 表示在下方。","version":1,"status":"published","options":["in","on","under"]},
+  {"id":"e14-2","lessonId":"e14","type":"blanks","level":2,"minutes":2,"prompt":"填入时间介词。___ seven o’clock, ___ Monday, ___ May","answer":"at|on|in","hints":["时间点常用 at，具体某天常用 on，月份或年份常用 in。位置可以用 in、on、under 等表示。","in the morning 指早晨，具体到某一天早晨要用 on。"],"explanation":"分别为时刻、星期和月份。","version":1,"status":"published"},
+  {"id":"e14-3","lessonId":"e14","type":"sort","level":3,"minutes":3,"prompt":"组成一句话，表示“猫在盒子后面”。","answer":"The cat|is|behind|the box","hints":["时间点常用 at，具体某天常用 on，月份或年份常用 in。位置可以用 in、on、under 等表示。","in the morning 指早晨，具体到某一天早晨要用 on。"],"explanation":"用 behind 表示后方。","version":1,"status":"published","options":["behind","the box","is","The cat"]}
+]

@@ -1,0 +1,6 @@
+[
+  {"id":"e2-1","lessonId":"e2","type":"single","level":1,"minutes":1,"prompt":"哪个单词中的 a 与 cat 中的 a 发音相同？","answer":"map","hints":["在 cap 中 a 读 /æ/；在 cape 中末尾 e 不单独发音，中间 a 读 /eɪ/。","先看单词的结尾，再试着把整组字母拼起来。"],"explanation":"map 和 cat 中间都是 /æ/。","version":1,"status":"published","options":["cake","map","name"]},
+  {"id":"e2-2","lessonId":"e2","type":"match","level":1,"minutes":1,"prompt":"将单词和元音的读音对应起来（均看第一个元音字母）。","answer":"/æ/|/eɪ/|/aɪ/","hints":["在 cap 中 a 读 /æ/；在 cape 中末尾 e 不单独发音，中间 a 读 /eɪ/。","先看单词的结尾，再试着把整组字母拼起来。"],"explanation":"hat 短音，cake 和 kite 中间的元音分别读字母名。","version":1,"status":"published","options":["hat","cake","kite"],"rights":["/aɪ/","/æ/","/eɪ/"]},
+  {"id":"e2-3","lessonId":"e2","type":"dictation","level":2,"minutes":2,"prompt":"听一听，写出这个表示食物的单词。","answer":"cake","hints":["在 cap 中 a 读 /æ/；在 cape 中末尾 e 不单独发音，中间 a 读 /eɪ/。","先看单词的结尾，再试着把整组字母拼起来。"],"explanation":"首尾辅音都是 /k/，中间是 /eɪ/，末尾有不发音的 e。","version":1,"status":"published","speak":"cake"},
+  {"id":"e2-4","lessonId":"e2","type":"multiple","level":3,"minutes":3,"prompt":"选出字母 i 发 /aɪ/ 音的单词。","answer":"bike|kite","hints":["在 cap 中 a 读 /æ/；在 cape 中末尾 e 不单独发音，中间 a 读 /eɪ/。","先看单词的结尾，再试着把整组字母拼起来。"],"explanation":"bike 和 kite 中的 i 都读 /aɪ/，sit 和 milk 中的 i 读 /ɪ/。","version":1,"status":"published","options":["sit","bike","kite","milk"]}
+]

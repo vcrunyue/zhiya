@@ -1,0 +1,5 @@
+[
+  {"id":"e23-1","lessonId":"e23","type":"sort","level":1,"minutes":1,"prompt":"把三个顺序词按先后排列。","answer":"First|Then|Finally","hints":["确定一个主题，用 First、Then、Finally 把步骤串起来。每句话都要有明确的意思。","句首大写，句末加标点，前后时态保持一致。"],"explanation":"先、然后、最后。","version":1,"status":"published","options":["Finally","First","Then"]},
+  {"id":"e23-2","lessonId":"e23","type":"writing","level":2,"minutes":2,"prompt":"用 I like … 写一句话，再用 because 说明原因。","answer":"喜好和原因均清楚，语句通顺。","hints":["确定一个主题，用 First、Then、Finally 把步骤串起来。每句话都要有明确的意思。","句首大写，句末加标点，前后时态保持一致。"],"explanation":"I like summer because I can swim.","version":1,"status":"published"},
+  {"id":"e23-3","lessonId":"e23","type":"writing","level":5,"minutes":5,"prompt":"以 My Morning 为题，用英语写三至五句，按顺序介绍早晨的活动。","answer":"包含至少三项活动；顺序清楚，句首、时态和句末标点正确。","hints":["确定一个主题，用 First、Then、Finally 把步骤串起来。每句话都要有明确的意思。","句首大写，句末加标点，前后时态保持一致。"],"explanation":"先列出起床、早餐、上学三个动作，再用顺序词串联。","version":1,"status":"published"}
+]

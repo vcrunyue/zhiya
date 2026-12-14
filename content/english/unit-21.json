@@ -1,0 +1,5 @@
+[
+  {"id":"e21-1","lessonId":"e21","type":"single","level":1,"minutes":1,"prompt":"Mia has a cat. Its name is Coco. What is Coco?","answer":"A cat.","hints":["先看问题，再带着 who、where、when 等线索读原文，找答案所在的句子。","人名首字母要大写，按照要求抄写原词。"],"explanation":"Its 指代前一句里的猫。","version":1,"status":"published","options":["A dog.","A cat.","A bird."]},
+  {"id":"e21-2","lessonId":"e21","type":"reading","level":2,"minutes":2,"prompt":"Sam visits the library on Friday. He borrows two books.\n从原文各取一词。Sam goes to the ___ on ___.","answer":"library|Friday","hints":["先看问题，再带着 who、where、when 等线索读原文，找答案所在的句子。","人名首字母要大写，按照要求抄写原词。"],"explanation":"地点在 visits 后，时间在 on 后。","version":1,"status":"published"},
+  {"id":"e21-3","lessonId":"e21","type":"reading","level":3,"minutes":3,"prompt":"Lily gets a red bike from her dad. Her brother Tom rides a blue bike. They ride together in the park.\n根据短文填单词。Lily’s bike is ___. The blue bike belongs to ___. They ride in the ___.","answer":"red|Tom|park","hints":["先看问题，再带着 who、where、when 等线索读原文，找答案所在的句子。","人名首字母要大写，按照要求抄写原词。"],"explanation":"先分清两个人和两种颜色，再找共同活动的地点。","version":1,"status":"published"}
+]

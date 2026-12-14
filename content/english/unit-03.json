@@ -1,0 +1,6 @@
+[
+  {"id":"e3-1","lessonId":"e3","type":"single","level":1,"minutes":1,"prompt":"哪个词的读音是 /sɪt/？","answer":"sit","hints":["音标记录声音。发 /ɪ/ 时舌头较放松，发 /iː/ 时嘴角向两侧拉，舌位更高。","听清元音的音色，单靠发音长短不够。"],"explanation":"sit 表示坐下。seat 的元音是 /iː/。","version":1,"status":"published","options":["seat","sit","set"]},
+  {"id":"e3-2","lessonId":"e3","type":"single","level":1,"minutes":1,"prompt":"听音选择单词。","answer":"sheep","hints":["音标记录声音。发 /ɪ/ 时舌头较放松，发 /iː/ 时嘴角向两侧拉，舌位更高。","听清元音的音色，单靠发音长短不够。"],"explanation":"听到的是 /ʃiːp/。","version":1,"status":"published","speak":"sheep","options":["ship","sheep","shop"]},
+  {"id":"e3-3","lessonId":"e3","type":"match","level":2,"minutes":2,"prompt":"请将单词和音标配对。","answer":"/sɪt/|/siːt/|/ʃɪp/","hints":["音标记录声音。发 /ɪ/ 时舌头较放松，发 /iː/ 时嘴角向两侧拉，舌位更高。","听清元音的音色，单靠发音长短不够。"],"explanation":"注意 sit 与 seat 中间的元音，以及 ship 开头的 /ʃ/。","version":1,"status":"published","options":["sit","seat","ship"],"rights":["/ʃɪp/","/sɪt/","/siːt/"]},
+  {"id":"e3-4","lessonId":"e3","type":"speaking","level":3,"minutes":3,"prompt":"录音跟读。This sheep is on a ship.","answer":"读完整句，sheep 和 ship 两个元音能清楚区分。","hints":["音标记录声音。发 /ɪ/ 时舌头较放松，发 /iː/ 时嘴角向两侧拉，舌位更高。","听清元音的音色，单靠发音长短不够。"],"explanation":"先单独练习两个词，再放进整句。","version":1,"status":"published","speak":"This sheep is on a ship."}
+]

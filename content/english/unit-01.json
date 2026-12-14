@@ -1,0 +1,6 @@
+[
+  {"id":"e1-1","lessonId":"e1","type":"single","level":1,"minutes":1,"prompt":"大写字母 R 对应哪个小写字母？","answer":"r","hints":["英语有 26 个字母。人名、句子开头和代表“我”的 I 要大写。","填空时注意题目要求大写还是小写。"],"explanation":"R 的小写是 r。","version":1,"status":"published","options":["n","r","v"]},
+  {"id":"e1-2","lessonId":"e1","type":"fill","level":1,"minutes":1,"prompt":"填出字母 H 与 J 之间的大写字母。","answer":"I","hints":["英语有 26 个字母。人名、句子开头和代表“我”的 I 要大写。","填空时注意题目要求大写还是小写。"],"explanation":"依次是 H、I、J。","version":1,"status":"published","strict":true},
+  {"id":"e1-3","lessonId":"e1","type":"sort","level":2,"minutes":2,"prompt":"按字母表先后顺序排列。","answer":"b|d|p|q","hints":["英语有 26 个字母。人名、句子开头和代表“我”的 I 要大写。","填空时注意题目要求大写还是小写。"],"explanation":"b 和 d 在开头，p 紧接着 q 之前。","version":1,"status":"published","options":["q","b","p","d"]},
+  {"id":"e1-4","lessonId":"e1","type":"blanks","level":2,"minutes":2,"prompt":"补全句子，注意大小写。___ am ___eo.（我叫 Leo。）","answer":"I|L","hints":["英语有 26 个字母。人名、句子开头和代表“我”的 I 要大写。","填空时注意题目要求大写还是小写。"],"explanation":"第一人称 I 和人名 Leo 的开头要用大写。","version":1,"status":"published","strict":true}
+]

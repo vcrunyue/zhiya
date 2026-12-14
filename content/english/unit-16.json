@@ -1,0 +1,5 @@
+[
+  {"id":"e16-1","lessonId":"e16","type":"single","level":1,"minutes":1,"prompt":"I ___ my homework after dinner.","answer":"do","hints":["记住动词短语和它的搭档，例如 do homework、look after 和 be good at。","be good at 后接名词或动词 ing 形式。"],"explanation":"做作业用 do homework。","version":1,"status":"published","options":["make","do","take"]},
+  {"id":"e16-2","lessonId":"e16","type":"match","level":2,"minutes":2,"prompt":"连出正确的搭配。","answer":"起床|照顾|关掉","hints":["记住动词短语和它的搭档，例如 do homework、look after 和 be good at。","be good at 后接名词或动词 ing 形式。"],"explanation":"get up 起床，look after 照顾，turn off 关掉。","version":1,"status":"published","options":["get up","look after","turn off"],"rights":["关掉","起床","照顾"]},
+  {"id":"e16-3","lessonId":"e16","type":"fill","level":3,"minutes":3,"prompt":"My sister is good at ___ (dance).","answer":"dancing","hints":["记住动词短语和它的搭档，例如 do homework、look after 和 be good at。","be good at 后接名词或动词 ing 形式。"],"explanation":"dance 去掉末尾 e，再加 ing。","version":1,"status":"published"}
+]

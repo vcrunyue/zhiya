@@ -1,0 +1,6 @@
+[
+  {"id":"e4-1","lessonId":"e4","type":"match","level":1,"minutes":1,"prompt":"将三餐和英文名称对应起来。","answer":"dinner|breakfast|lunch","hints":["按场景学词。早餐 breakfast、午餐 lunch、晚餐 dinner，表示吃某一餐常用 have 加餐名。","把动词和名词打包记。说吃早餐，通常直接在 have 后面加餐名。"],"explanation":"早、中、晚依次是 breakfast、lunch、dinner。","version":1,"status":"published","options":["晚餐","早餐","午餐"],"rights":["lunch","dinner","breakfast"]},
+  {"id":"e4-2","lessonId":"e4","type":"spell","level":1,"minutes":1,"prompt":"拼出“午餐”，以 l 开头，共 5 个字母。","answer":"lunch","hints":["按场景学词。早餐 breakfast、午餐 lunch、晚餐 dinner，表示吃某一餐常用 have 加餐名。","把动词和名词打包记。说吃早餐，通常直接在 have 后面加餐名。"],"explanation":"l-u-n-c-h，末尾 ch 读 /tʃ/。","version":1,"status":"published"},
+  {"id":"e4-3","lessonId":"e4","type":"dictation","level":2,"minutes":2,"prompt":"听写餐名。","answer":"dinner","hints":["按场景学词。早餐 breakfast、午餐 lunch、晚餐 dinner，表示吃某一餐常用 have 加餐名。","把动词和名词打包记。说吃早餐，通常直接在 have 后面加餐名。"],"explanation":"dinner 中有两个 n。","version":1,"status":"published","speak":"dinner"},
+  {"id":"e4-4","lessonId":"e4","type":"cloze","level":3,"minutes":3,"prompt":"按一天的顺序填入三餐。I have ___ at seven in the morning, ___ at noon and ___ at six in the evening.","answer":"breakfast|lunch|dinner","hints":["按场景学词。早餐 breakfast、午餐 lunch、晚餐 dinner，表示吃某一餐常用 have 加餐名。","把动词和名词打包记。说吃早餐，通常直接在 have 后面加餐名。"],"explanation":"morning 是上午，noon 是正午，evening 是傍晚。","version":1,"status":"published"}
+]
