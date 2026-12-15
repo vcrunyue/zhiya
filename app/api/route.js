@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import {getUser,login,logout,processAction,getMedia,putMedia} from '../../lib/store.mjs'
+import {paperAI} from '../../lib/paperAI.mjs'
+import {connect,dir,getUser,login,logout,processAction,getMedia,putMedia} from '../../lib/store.mjs'
 export const runtime='nodejs'
 export const dynamic='force-dynamic'
 const reply=(obj,status=200)=>NextResponse.json(obj,{status,headers:{'Cache-Control':'private,no-store'}})
@@ -30,6 +31,11 @@ export async function POST(req){
   }
   const u=getUser(t)
   if(!u)return action==='state'?reply({signedOut:true,demo:!!process.env.VERCEL}):reply({error:'请重新登录',demo:!!process.env.VERCEL},401)
+  if(['paperInfo','paperSave','paperClear','paperGenerate'].includes(action)){
+    if(u.role!=='admin'||process.env.VERCEL)return reply({error:'仅正式站管理员可使用智能组卷'},403)
+    try{return reply({result:await paperAI(u,action,p,connect(),dir)})}
+    catch(e){return reply({error:/[一-龥]/.test(e.message)?e.message:'组卷接口暂不可用'},400)}
+  }
   return reply(processAction(u,action,p,cachedBank))
  }catch(e){
   if(!/[\u4e00-\u9fff]/.test(e.message)){console.error(e);return reply({error:'请求未完成，请检查输入后重试'},400)}
