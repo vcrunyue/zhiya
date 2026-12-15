@@ -12,10 +12,10 @@ export function LessonOptions({lessons}){
   </optgroup>)
 }
 
-export function Preview({q}){
+export function Preview({q,compact=false}){
   return <div className="p-stack p-tight">
-    <small>{types[q.type]} · {q.level} 星 · {q.minutes} 分钟 {q.version?' · v'+q.version:''}</small>
-    <div className="p-text"><Rich text={q.prompt}/></div>
+    {!compact&&<><small>{types[q.type]} · {q.level} 星 · {q.minutes} 分钟 {q.version?' · v'+q.version:''}</small>
+    <div className="p-text"><Rich text={q.prompt}/></div></>}
     <Diagram data={q.diagram}/><Parts q={q}/>
     {q.image&&<img src={q.image} alt="题目配图"/>}
     {q.audio&&<audio controls preload="none" src={q.audio}/>}
@@ -23,11 +23,14 @@ export function Preview({q}){
     {q.options?.map((x,i)=><div key={i}>{i+1}. <Rich text={x}/></div>)}
     {q.rights?.length>0 && <div>右列 · {q.rights.join(' ｜ ')}</div>}
     {q.hints?.map((h,i)=><small key={i}>提示 {i+1} · {h}</small>)}
-    <div className="p-sub p-stack p-tight">
+    {compact?<div className="pq-solution">
+      <div><b>参考答案</b> <Rich text={q.answer.split('|').join(' ｜ ')}/></div>
+      {q.explanation&&<p><b>解题思路</b><Rich text={q.explanation}/></p>}
+    </div>:<div className="p-sub p-stack p-tight">
       <strong>参考答案</strong>
       <Rich text={q.answer}/>
       <Rich text={q.explanation}/>
-    </div>
+    </div>}
   </div>
 }
 

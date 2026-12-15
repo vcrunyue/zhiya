@@ -1,14 +1,43 @@
 'use client'
-import {useEffect,useState,useRef} from 'react'
-import {Shuffle,Sparkles} from 'lucide-react'
+import {useEffect,useState,useRef,useId} from 'react'
+import {Shuffle,Sparkles,ChevronDown} from 'lucide-react'
 import {types,subjects} from './ParentTools.mjs'
 import {Box,Field,Tabs,Pages,Preview} from './ParentCommon'
 import Select from './Select'
 import {QuestionForm} from './ParentBank'
 import {Config,PrintPaper,api} from './PaperExtras'
 import {history,plan,signature,sources} from '../lib/papers.mjs'
-import {uid} from './common'
+import {uid,Rich} from './common'
 import './Papers.css'
+
+function PaperQuestion({q,number,lesson,checked,onToggle,children}){
+ const [open,setOpen]=useState(false)
+ const panel=useId()
+ const region=useRef(null)
+ function toggleAnswer(){
+   if(open)region.current?.querySelectorAll('audio').forEach(audio=>audio.pause())
+   setOpen(!open)
+ }
+ return <article className="paper-question" data-selected={checked}>
+   <div className="pq-head">
+     <label className="pq-select">
+       <input type="checkbox" checked={checked} onChange={onToggle}/>
+       <span className="pq-number">{String(number).padStart(2,'0')}</span>
+       <span className="pq-copy">
+         <strong><Rich text={q.prompt}/>{q.parts?'（共 '+q.parts.length+' 问）':''}</strong>
+         <small>{lesson} · {types[q.type]} · {q.level} 星{q.source?' · '+q.source:''}{q.draft?' · 卷内新题':''}</small>
+       </span>
+     </label>
+     <button type="button" className="pq-toggle" aria-expanded={open} aria-controls={panel} aria-label={(open?'收起':'查看')+'第 '+number+' 题解析'} onClick={toggleAnswer}>
+       {open?'收起':'解析'}<ChevronDown size={16} aria-hidden="true"/>
+     </button>
+   </div>
+   <div id={panel} ref={region} className="pq-panel" inert={!open} aria-hidden={!open}>
+     <div><Preview q={q} compact/></div>
+   </div>
+   {children}
+ </article>
+}
 
 const defaults={subject:'',unit:'',lessons:[],types:[],level:'',word:'',count:10,unseen:true,distribute:false,weights:[25,35,30,5,5],
  focus:true,days:30,ratio:[20,50,20,10],original:50,note:''}
@@ -173,17 +202,15 @@ export default function Composer({db,act,close}){
  </>}
  <fieldset disabled={!!busy}>
  <Pages rows={chosen?rows:pool} key={JSON.stringify(f)+chosen} size={7} empty={chosen?'先从题库选题或生成试卷':'没有匹配题目'}>
- {q=><div className="p-item p-stack p-tight" key={q.id}>
- <label className="p-row"><input type="checkbox" checked={selected.has(signature(q))||rows.some(x=>x.id===q.id)} onChange={()=>toggle(q)}/>
- <span className="p-grow"><strong>{chosen&&rows.indexOf(q)+1+'. '}{q.prompt}{q.parts?'（共 '+q.parts.length+' 问）':''}</strong>
- <small>{db.lessons.find(l=>l.id===q.lessonId)?.title} · {types[q.type]} · {q.level} 星{q.source?' · '+q.source:''}{q.draft?' · 卷内新题':''}</small></span></label>
- <details><summary>查看答案与解析</summary><Preview q={q}/></details>
- {chosen&&admin&&<div className="p-row">
+ {q=><PaperQuestion key={q.id} q={q} number={(chosen?rows:pool).indexOf(q)+1}
+    lesson={db.lessons.find(l=>l.id===q.lessonId)?.title}
+    checked={selected.has(signature(q))||rows.some(x=>x.id===q.id)} onToggle={()=>toggle(q)}>
+ {chosen&&admin&&<div className="p-row pq-actions">
  <button onClick={()=>edit(q)}>编辑</button>
  {ai&&<button onClick={()=>generate(q)}>AI 换题</button>}
  {q.draft&&<label className="p-row"><input type="checkbox" checked={!!q.collect} onChange={()=>replace(q,{...q,collect:!q.collect})}/>发布时收录</label>}
  </div>}
- </div>}
+ </PaperQuestion>}
  </Pages>
  </fieldset>
  {!!rows.length&&<div className="p-sticky">
