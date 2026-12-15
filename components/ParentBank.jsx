@@ -7,7 +7,7 @@ import { normalize, issue, analyze, types, subjects, optionTypes, multiBlank, ma
 import { exportBank, readBank } from './ParentExcel.mjs'
 import { upload } from './common'
 
-function QuestionForm({db,source,close,save}){
+export function QuestionForm({db,source,close,save,paper=false}){
   const [raw,set]=useState({...source,parts:source.parts?.join('|')||'',options:source.options?.join('|')||'',hints:source.hints?.join('|')||''})
   const [prev,toggle]=useState(false)
   const [loading,busy]=useState(false)
@@ -17,7 +17,7 @@ function QuestionForm({db,source,close,save}){
   const problem=issue(q,db.lessons)
   const submit=async()=>{
     if(problem)return warn(problem)
-    if(db.questions.some(x=>x.id!==raw.id&&x.lessonId===q.lessonId&&x.prompt.trim()===q.prompt&&String(x.parts)===String(q.parts)&&x.status!=='archived'&&q.status!=='archived')) return warn('同一课时已经有这道题，请修改题干')
+    if(!paper&&db.questions.some(x=>x.id!==raw.id&&x.lessonId===q.lessonId&&x.prompt.trim()===q.prompt&&String(x.parts)===String(q.parts)&&x.status!=='archived'&&q.status!=='archived')) return warn('同一课时已经有这道题，请修改题干')
     busy(true)
     try{await save([{...q,id:raw.id,version:raw.version}])}catch(e){warn(e.message)}finally{busy(false)}
   }
@@ -66,7 +66,7 @@ function QuestionForm({db,source,close,save}){
     <div className="p-stack p-tight p-sticky">
       {(error||prev&&problem)&&<p role="alert" className="p-bad">{error||problem}</p>}
       <div className="p-row p-split">
-        <Select aria-label="发布状态" {...bind('status')}>{Object.entries(states).map(([v,t])=><option key={v} value={v}>{t}</option>)}</Select>
+        {!paper&&<Select aria-label="发布状态" {...bind('status')}>{Object.entries(states).map(([v,t])=><option key={v} value={v}>{t}</option>)}</Select>}
         <button className="p-main" disabled={loading} onClick={submit}>{loading?'处理中…':'保存题目'}</button>
       </div>
     </div>

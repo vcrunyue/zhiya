@@ -1,4 +1,6 @@
 'use client'
+import Composer from './Composer'
+import {PrintPaper} from './PaperExtras'
 import {Parts} from './MathGuide'
 import Select from './Select'
 import { useState } from 'react'
@@ -281,7 +283,7 @@ export function Overview({state:db,go}){
           <Pages rows={db.reviews.slice().sort((a,b)=>a.due.localeCompare(b.due))} size={5} empty="完成任务后自动生成复习安排">
             {r=><div className="p-item" key={r.questionId}>
               <small>{r.due} · 累计答错 {r.wrong} 次</small>
-              <div>{db.questions.find(q=>q.id===r.questionId)?.prompt}</div>
+              <div>{db.questions.find(q=>q.id===r.questionId)?.prompt||db.exams.flatMap(e=>e.items).find(i=>i.question.id===r.questionId)?.question.prompt}</div>
             </div>}
           </Pages>
         </Box>
@@ -291,67 +293,7 @@ export function Overview({state:db,go}){
 }
 
 const paperStatus={ready:'未开考',running:'进行中',pending:'待批改',finished:'已完成'}
-function Composer({db,act,close}){
-  const cat=useCatalog(db,true)
-  const [count,setCount]=useState(10),[error,warn]=useState(''),[busy,lock]=useState(false)
-  const [name,rename]=useState('单元测试')
-  const [preview,setPreview]=useState(false)
-  const map=new Map(db.questions.map(q=>[q.id,q]))
-  const selected=cat.ids.map(id=>map.get(id)).filter(Boolean)
-  const [partial,setPartial]=useState(false)
-  const draw=()=>{
-    if(cat.ids.length&&!confirm("重新抽题会替换已选题目，继续吗？"))return
-    const pool=cat.visible.slice()
-    for(let i=pool.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1))
-      ;[pool[i],pool[j]]=[pool[j],pool[i]]
-    }
-    cat.setIds(pool.slice(0,Math.min(200,Math.max(1,+count))).map(q=>q.id))
-    setPreview(true)
-    setPartial(+count>pool.length);warn("")
-  }
-  const submit=async e=>{
-    e.preventDefault()
-    const fields=new FormData(e.target)
-    lock(true)
-    try{
-      await act('exam',{title:name,date:fields.get('date'),minutes:+fields.get('minutes'),questionIds:cat.ids})
-      close()
-    }catch(ex){warn(ex.message)}finally{lock(false)}
-  }
-  return <form className="p-stack" onSubmit={submit}>
-    <Box title="组建试卷" action={<button type="button" onClick={close}>返回考试列表</button>}>
-      <div className="p-trio">
-        <Field title="试卷名称"><input list="paperNames" value={name} onChange={e=>rename(e.target.value)} maxLength={100} required/></Field>
-        <datalist id="paperNames">{['单元测试','专项测试','期中模拟','期末模拟','综合模拟'].map(n=><option key={n} value={n}/>)}</datalist>
-        <Field title="考试日期"><input name="date" type="date" min={db.today} defaultValue={db.today} required/></Field>
-        <Field title="限时（分钟）"><input type="number" name="minutes" min="1" max="300" defaultValue={30} required/></Field>
-      </div>
-      <small>到时自动交卷，主观题需家长批改。</small>
-      {cat.fields}
-      <div className="p-row">
-        <label className="p-row">抽取<input aria-label="抽取题数" style={{width:80}} type="number" value={count} onChange={e=>setCount(e.target.value)}/>题</label>
-        <button type="button" onClick={draw} disabled={!cat.visible.length||!Number.isInteger(+count)||+count<1||+count>200}><Shuffle size={16}/>随机组卷</button>
-        <small>{partial&&cat.ids.length===cat.visible.length?"已选全部 "+cat.ids.length+" 道符合条件的题":"随机组卷会替换已选题目。"}</small>
-      </div>
-      {cat.toolbar}
-      <Tabs items={{all:'筛选结果',chosen:'试卷预览'}} value={preview?'chosen':'all'} onChange={k=>setPreview(k==='chosen')}/>
-      <Pages rows={preview?selected:cat.visible} key={cat.key+preview} size={7} empty={preview?'先在筛选结果中勾选题目':'没有匹配的已发布题目'}>
-        {q=><div className="p-item p-stack p-tight" key={q.id}>
-          {cat.row(q)}
-          <details><summary>查看答案与解析</summary><Preview q={q}/></details>
-        </div>}
-      </Pages>
-      {!!cat.ids.length&&<div className="p-sticky">
-        {error&&<p role="alert" className="p-bad">{error}</p>}
-        <div className="p-row p-split">
-          <small>{cat.ids.length>200?'最多可选 200 题，请减少选择。':'已选 '+cat.ids.length+' 题'} · 预计 {selected.reduce((s,q)=>s+q.minutes,0)} 分钟 · 最多 {selected.reduce((s,q)=>s+db.rules.stars[q.level-1],0)} 分</small>
-          <button disabled={!cat.ids.length||cat.ids.length>200||busy} className="p-main">发布试卷</button>
-        </div>
-      </div>}
-    </Box>
-  </form>
-}
+
 export function Papers({state:db,act,go}){
   const [compose,set]=useState(false),[show,open]=useState(null)
   if(compose)return <Composer db={db} act={act} close={()=>set(false)}/>
@@ -370,6 +312,7 @@ export function Papers({state:db,act,go}){
     </Pages>
     {show&&<Modal title={show.title} close={()=>open(null)}>
       <small>{show.date} · {paperStatus[show.status]} · 限时 {show.minutes} 分钟</small>
+      <PrintPaper rows={show.items.map(i=>i.question)} title={show.title} minutes={show.minutes}/>
       <Pages rows={show.items}>{i=><details key={i.id} className="p-item">
         <summary>{verdict(i)} · {i.question.prompt}</summary><Details db={db} item={i}/>
       </details>}</Pages>
