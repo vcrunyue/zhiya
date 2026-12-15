@@ -11,11 +11,12 @@ import {uid,Rich} from './common'
 import './Papers.css'
 
 function PaperQuestion({q,number,lesson,checked,onToggle,children}){
- const [open,setOpen]=useState(false)
+ const [open,setOpen]=useState(false),[visited,setVisited]=useState(false)
  const panel=useId()
  const region=useRef(null)
  function toggleAnswer(){
    if(open)region.current?.querySelectorAll('audio').forEach(audio=>audio.pause())
+   setVisited(true)
    setOpen(!open)
  }
  return <article className="paper-question" data-selected={checked}>
@@ -33,7 +34,7 @@ function PaperQuestion({q,number,lesson,checked,onToggle,children}){
      </button>
    </div>
    <div id={panel} ref={region} className="pq-panel" inert={!open} aria-hidden={!open}>
-     <div><Preview q={q} compact/></div>
+     <div>{visited&&<Preview q={q} compact/>}</div>
    </div>
    {children}
  </article>
@@ -201,7 +202,8 @@ export default function Composer({db,act,close}){
  <PrintPaper rows={rows} title={name} minutes={minutes}/>
  </>}
  <fieldset disabled={!!busy}>
- <Pages rows={chosen?rows:pool} key={JSON.stringify(f)+chosen} size={7} empty={chosen?'先从题库选题或生成试卷':'没有匹配题目'}>
+ <Pages account={db.user.id} scope={chosen?'paperPreview':'paperPool'} unit="题" rows={chosen?rows:pool}
+   key={chosen?'preview':JSON.stringify([f.subject,f.unit,f.lessons,f.types,f.level,f.word])} empty={chosen?'先从题库选题或生成试卷':'没有匹配题目'}>
  {q=><PaperQuestion key={q.id} q={q} number={(chosen?rows:pool).indexOf(q)+1}
     lesson={db.lessons.find(l=>l.id===q.lessonId)?.title}
     checked={selected.has(signature(q))||rows.some(x=>x.id===q.id)} onToggle={()=>toggle(q)}>

@@ -3,6 +3,7 @@ import {useId,useRef,useState} from 'react'
 import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Wind,Palette,History,RotateCcw} from 'lucide-react'
 import {Stars,Bar,uid,when,Speak,sound,defaults} from './common'
 import {achievements} from '../lib/achievements.mjs'
+import Pagination from './Pagination'
 import './Extras.css'
 
 const metals=[
@@ -117,11 +118,10 @@ function Growth({s}){
 
 
 const labels={approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
-function Ledger({rows,kind}){
-  const [limit,set]=useState(12)
+function Ledger({rows,kind,account}){
   if(!rows.length)return <small className="muted">{kind==='flow'?'暂无积分记录':'还没有兑换记录。'}</small>
-  return <div>
-    {rows.slice(0,limit).map(r=><div key={r.id} className="zy-movement">
+  return <Pagination account={account} scope={kind} rows={rows}>
+    {r=><div key={r.id} className="zy-movement">
       <span className="zy-icon">{kind==='flow'?<Coins/>:<Gamepad2/>}</span>
       <div className="grow">
         <b>{kind==='flow'?r.reason:clock(r.minutes)+' · '+fmt(r.points)+' 分'}</b>
@@ -131,9 +131,8 @@ function Ledger({rows,kind}){
         <b style={{color:r.delta>0?'var(--green)':'var(--ink)'}}>{r.delta>0?'+':''}{fmt(r.delta)}</b>
         <small>余 {fmt(r.balance)}</small>
       </div>:<b>{labels[r.status]}</b>}
-    </div>)}
-    {rows.length>limit&&<button className="link" onClick={()=>set(n=>n+24)}>查看更多<ChevronDown/></button>}
-  </div>
+    </div>}
+  </Pagination>
 }
 
 export function Wallet({s,act,msg,go}){
@@ -220,7 +219,7 @@ export function Wallet({s,act,msg,go}){
         {[['growth','成长记录',Award],['flow','积分明细',History],['requests','兑换记录',Gamepad2]].map(([value,name,Icon])=>
           <button key={value} aria-pressed={page===value} onClick={()=>setPage(value)}><Icon size={17}/>{name}</button>)}
       </div>
-      {page==='growth'?<Growth s={s}/>:<Ledger key={page} kind={page} rows={page==='flow'?w.ledger:w.requests}/>}
+      {page==='growth'?<Growth s={s}/>:<Ledger account={s.user.id} key={page} kind={page} rows={page==='flow'?w.ledger:w.requests}/>}
     </section>
     {user.role==='admin'&&<button onClick={()=>go('rules')}><SlidersHorizontal/>积分规则<ChevronRight/></button>}
     <details className="panel zy-rules">

@@ -111,7 +111,7 @@ function Importer({db,close,save}){
     {error&&<p className="p-bad">{error}</p>}
     {!!parsed.length&&<>
       <h4>可导入 {valid.length} 题 · 将跳过 {parsed.length-valid.length} 行</h4>
-      <Pages rows={[...parsed].sort((a,b)=>Number(!!b.problem)-Number(!!a.problem))} size={6}>{r=><div key={r.line} className="p-item">
+      <Pages account={db.user.id} scope="import" unit="题" rows={[...parsed].sort((a,b)=>Number(!!b.problem)-Number(!!a.problem))}>{r=><div key={r.line} className="p-item">
         <small>第 {r.line} 行 · {states[r.q?.status]}</small>
         <div>{r.q?.prompt}</div>
         {r.problem?<span className="p-bad">{r.problem}</span>:<details><summary>查看题目</summary><Preview q={r.q}/></details>}
@@ -134,7 +134,7 @@ function Lessons({db,act}){
   const [filter,select]=useState('math')
   return <Box title="课程与知识点" action={<button className="p-main" onClick={()=>{set({subject:filter});warn('')}}><Plus size={16}/>新增课时</button>}>
     <div className="p-row p-split"><Tabs items={subjects} value={filter} onChange={select}/><input aria-label="搜索课程" type="search" placeholder="查找课程" value={term} onChange={e=>search(e.target.value)}/></div>
-    <Pages key={term+filter} rows={db.lessons.filter(l=>l.subject===filter&&(l.title+l.unit).includes(term.trim()))}>{l=>
+    <Pages account={db.user.id} scope="courses" key={term+filter} rows={db.lessons.filter(l=>l.subject===filter&&(l.title+l.unit).includes(term.trim()))}>{l=>
       <div key={l.id} className="p-row p-split p-item">
         <div className="p-grow"><h4>{l.title} {l.hidden&&<span className="p-tag">已隐藏</span>}</h4>
           <small>{l.unit} {l.page?' · 第 '+l.page+' 页':''} · {db.questions.filter(q=>q.lessonId===l.id&&q.status==='published').length} 题</small>
@@ -190,7 +190,7 @@ export default function ParentBank({state:db,act}){
         </div>
       </div>
       {message&&<div role="status" className="p-sub p-row p-split">{message}<button onClick={()=>say('')}>知道了</button></div>}
-      <Pages rows={cat.visible.slice().reverse()} key={cat.key} empty="没有匹配的题目">{item=><div className="p-item p-row p-split" key={item.id}>
+      <Pages account={db.user.id} scope="bank" unit="题" rows={cat.visible.slice().reverse()} key={cat.key} empty="没有匹配的题目">{item=><div className="p-item p-row p-split" key={item.id}>
         {cat.row(item)}
         <div className="p-row bank-actions">
           {[['preview','预览',Eye],['form','编辑',Pencil],['copy','复制',Copy],['history','历史版本',History]].map(([k,title,Icon])=>
@@ -201,7 +201,7 @@ export default function ParentBank({state:db,act}){
       </div>}</Pages>
       {modal?.type==='preview'&&<Modal title={'预览 · '+q.id} close={close}><Preview q={q}/></Modal>}
       {modal?.type==='history'&&<Modal title="历史版本" close={close}>
-        <Pages rows={db.versions.filter(x=>x.id===q.id)} empty="这是这个题目的首个版本">{v=>
+        <Pages account={db.user.id} scope="versions" rows={db.versions.filter(x=>x.id===q.id)} empty="这是这个题目的首个版本">{v=>
           <details className="p-item" key={v.version}><summary>版本 {v.version} · {v.prompt}</summary><Preview q={v}/>
             <button onClick={()=>show({type:'form',q:{...v,version:q.version}})}>以此版本编辑</button>
           </details>}</Pages>

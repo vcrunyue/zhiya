@@ -56,7 +56,7 @@ function Sketch({value}){
     </details>
   }catch{return <small>暂时无法显示草稿。</small>}
 }
-function Records({db,items,grade}){
+function Records({db,items,grade,scope="history"}){
   const [show,set]=useState(null),[comment,note]=useState(''),[error,warn]=useState(''),[saving,busy]=useState(false)
   const mark=async correct=>{
     busy(true)
@@ -66,7 +66,7 @@ function Records({db,items,grade}){
     }catch(e){warn(e.message)}finally{busy(false)}
   }
   return <>
-    <Pages rows={items} empty={grade?'所有作业已批改':'这段时间还没有答题记录'}>{i=>
+    <Pages account={db.user.id} scope={scope} rows={items} empty={grade?'所有作业已批改':'这段时间还没有答题记录'}>{i=>
       <div key={i.id} className="p-row p-item">
         <div className="p-grow">
           <h4>{i.question.prompt}</h4>
@@ -92,7 +92,7 @@ export function Grading({state:db,act}){
   const rows=allItems(db).filter(i=>filter==='pending'?i.pending:i.grader)
   return <Box title={'作业批改 · '+rows.length} action={<Tabs value={filter} items={{pending:'待批改',graded:'已批改'}} onChange={select}/>}>
     <small>主观题批完后统一结算。</small>
-    <Records key={filter} db={db} items={rows} grade={filter==='pending'?act:null}/>
+    <Records scope="grading" key={filter} db={db} items={rows} grade={filter==='pending'?act:null}/>
   </Box>
 }
 
@@ -151,7 +151,7 @@ function Mastery({db}){
   const levels=db.mastery
   return <Box title="知识掌握" action={<Tabs items={subjects} value={subject} onChange={select}/>}>
 
-    <Pages key={subject} rows={[...units]} size={9}>{([unit,ls])=>{
+    <Pages account={db.user.id} scope="mastery" key={subject} rows={[...units]}>{([unit,ls])=>{
       const done=ls.filter(l=>levels[l.id]!==undefined)
       const n=done.length?Math.round(done.reduce((s,l)=>s+levels[l.id],0)/done.length):0
       return <details key={unit} className="p-item">
@@ -280,7 +280,7 @@ export function Overview({state:db,go}){
 
         </Box>
         <Box title="复习安排" action={<small>已到期 {due} 题</small>}>
-          <Pages rows={db.reviews.slice().sort((a,b)=>a.due.localeCompare(b.due))} size={5} empty="完成任务后自动生成复习安排">
+          <Pages account={db.user.id} scope="reviews" rows={db.reviews.slice().sort((a,b)=>a.due.localeCompare(b.due))} empty="完成任务后自动生成复习安排">
             {r=><div className="p-item" key={r.questionId}>
               <small>{r.due} · 累计答错 {r.wrong} 次</small>
               <div>{db.questions.find(q=>q.id===r.questionId)?.prompt||db.exams.flatMap(e=>e.items).find(i=>i.question.id===r.questionId)?.question.prompt}</div>
@@ -298,7 +298,7 @@ export function Papers({state:db,act,go}){
   const [compose,set]=useState(false),[show,open]=useState(null)
   if(compose)return <Composer db={db} act={act} close={()=>set(false)}/>
   return <Box title="考试安排" action={<button className="p-main" onClick={()=>set(true)}><Plus size={16}/>新建试卷</button>}>
-    <Pages rows={db.exams} empty="可从发布的题库选择考题，或按知识点筛选后随机组卷">
+    <Pages account={db.user.id} scope="exams" rows={db.exams} empty="可从发布的题库选择考题，或按知识点筛选后随机组卷">
       {e=><div key={e.id} className="p-item p-row">
         <div className="p-grow">
           <h4>{e.title} {e.retake?' · 重考':''} <span className="p-tag">{paperStatus[e.status]}</span></h4>
@@ -313,7 +313,7 @@ export function Papers({state:db,act,go}){
     {show&&<Modal title={show.title} close={()=>open(null)}>
       <small>{show.date} · {paperStatus[show.status]} · 限时 {show.minutes} 分钟</small>
       <PrintPaper rows={show.items.map(i=>i.question)} title={show.title} minutes={show.minutes}/>
-      <Pages rows={show.items}>{i=><details key={i.id} className="p-item">
+      <Pages account={db.user.id} scope="examDetail" unit="题" rows={show.items}>{i=><details key={i.id} className="p-item">
         <summary>{verdict(i)} · {i.question.prompt}</summary><Details db={db} item={i}/>
       </details>}</Pages>
     </Modal>}

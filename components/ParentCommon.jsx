@@ -2,7 +2,8 @@
 import {Diagram,Parts} from './MathGuide'
 import Select from './Select'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, FolderOpen, X } from 'lucide-react'
+import Pagination from './Pagination'
+import { FolderOpen, X } from 'lucide-react'
 import { Rich } from './common'
 import { subjects, types, states } from './ParentTools.mjs'
 
@@ -103,18 +104,8 @@ export function Modal({title,close,children}){
   </dialog>
 }
 
-export function Pages({rows, children, size=10, empty='暂无记录'}){
-  const [n,set]=useState(0)
-  if(!rows.length) return <Blank>{empty}</Blank>
-  const count=Math.ceil(rows.length/size), page=Math.min(n,count-1)
-  return <div className="p-list">
-    {rows.slice(page*size,(page+1)*size).map(children)}
-    {count>1 && <div className="p-row p-split p-paging">
-      <button type="button" disabled={!page} onClick={()=>set(page-1)}><ArrowLeft size={16}/>上一页</button>
-      <small>{page+1} / {count} 页 · {rows.length} 条</small>
-      <button type="button" disabled={page===count-1} onClick={()=>set(page+1)}>下一页<ArrowRight size={16}/></button>
-    </div>}
-  </div>
+export function Pages({empty='暂无记录',...props}){
+  return <Pagination {...props} empty={<Blank>{empty}</Blank>}/>
 }
 
 export const dateLabel = d=> d ? new Date(d).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}) : '—'
