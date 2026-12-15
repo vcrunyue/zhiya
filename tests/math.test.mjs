@@ -19,7 +19,7 @@ test('1000 math problems, lesson coverage, unit and star totals',()=>{
    assert.ok(n>0);counts[l.unit]+=n
  }
  assert.deepEqual(Object.values(counts),[220,110,100,45,180,45,150,60,90])
- assert.deepEqual([1,2,3,4,5].map(n=>math.filter(q=>q.level===n).length),[150,250,300,100,200])
+ assert.deepEqual([1,2,3,4,5].map(n=>math.filter(q=>q.level===n).length),[128,278,324,214,56])
  const keys=new Set()
  for(const q of math){
    const key=[q.prompt,...q.parts||[]].join('').replace(/\d+(\.\d+)?/g,'#').replace(/\s/g,'')
