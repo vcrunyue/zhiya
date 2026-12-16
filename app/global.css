@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .login h1{font-size:2rem}.login p{margin:-14px 0 10px}
 .field{display:flex;border:1px solid var(--line);padding:0 14px;gap:10px;align-items:center;border-radius:14px;margin-top:9px;background:var(--bg);color:var(--muted)}
 .field svg{width:20px}.field input{border:0;background:none;flex:1;padding:14px 0;color:var(--ink);outline:none}
+.login .field input:is(:-webkit-autofill,:autofill){box-shadow:inset 0 0 0 100px var(--bg);-webkit-text-fill-color:var(--ink);caret-color:var(--ink);border-radius:0}
 .field:focus-within{border-color:var(--accent)}.login label{font-size:.92rem;font-weight:500}.login .primary{min-height:55px;font-size:1.06rem;margin-bottom:10px}
 .shell{--side:220px}.shell>aside{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px;padding:30px 18px;overflow:auto;z-index:8}
 aside .brand{margin:0 auto 20px}
