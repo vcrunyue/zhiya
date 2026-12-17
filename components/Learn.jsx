@@ -137,7 +137,7 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
  </div>
 }
 function Review({s,free,play,tab:section,setTab}){
- const names=['mistakes','due','all'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
+ const names=['mistakes','due'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
  const [search,filter]=useState(''),[level,setLevel]=useState(0),[sub,subjectFilter]=useState('')
  const [limit,show]=useState(18)
  useEffect(()=>show(18),[tab,level,sub,search])
@@ -150,32 +150,61 @@ function Review({s,free,play,tab:section,setTab}){
    if(!latest.has(id))latest.set(id,i)
    if(!wrong.has(id)&&i.attempts.some(a=>a.correct===false))wrong.set(id,i)
  }
- const scheduled=[...s.reviews].sort((a,b)=>a.due.localeCompare(b.due)).map(r=>latest.get(r.questionId)).filter(Boolean)
- const lists=[[...wrong.values()],scheduled,all]
  const matches=q=>{
    const l=lesson(s,q)
    return (!sub||l.subject===sub)&&(!level||q.level===level)&&(q.prompt+l.title+l.unit).toLowerCase().includes(search.trim().toLowerCase())
  }
- const rows=lists[tab].filter(i=>matches(i.question))
+ const rows=[...wrong.values()].filter(i=>matches(i.question))
  const due=s.tasks.filter(i=>i.kind==='review'&&!i.done&&matches(i.question))
+ const todays=new Set(s.tasks.filter(i=>i.kind==='review').map(i=>i.question.id))
+ const schedule=new Map()
+ if(tab===1){
+   for(const r of [...s.reviews].sort((a,b)=>a.due.localeCompare(b.due))){
+     const i=latest.get(r.questionId)
+     if(!i||!matches(i.question)||(r.due<=s.today&&todays.has(r.questionId)))continue
+     const day=r.due<=s.today?'待安排':r.due
+     if(!schedule.has(day))schedule.set(day,[])
+     schedule.get(day).push(i)
+   }
+ }
+ function topics(list){
+   const groups=new Map()
+   for(const i of list){
+     const title=lesson(s,i.question).title
+     groups.set(title,(groups.get(title)||0)+1)
+   }
+   return [...groups].map(([name,count])=><div key={name}><span>{name}</span><b>{count} 题</b></div>)
+ }
  return <div className="stack review-space">
- <div className="row review-top"><div className="review-tabs">{['错题本','复习计划','作答历史'].map((t,i)=><button aria-pressed={tab===i} className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
- {!!due.length&&<button className="primary" onClick={()=>start(play,due)}>开始复习 · {due.length} 题<ArrowRight size={17}/></button>}</div>
+ <div className="row review-top"><div className="review-tabs">{['错题本','复习计划'].map((t,i)=><button aria-pressed={tab===i} className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
+ </div>
  <div className="row review-filters"><input className="grow" placeholder="搜索题目或知识点" value={search} onChange={e=>filter(e.target.value)}/><Select aria-label="筛选学科" value={sub} onChange={e=>subjectFilter(e.target.value)}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select><Select aria-label="筛选难度" value={level} onChange={e=>setLevel(+e.target.value)}>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n?n+' 星':'全部难度'}</option>)}</Select></div>
- <div className="review-intro"><b>{['每题保留最近一次错答','按下次复习日期排列','按答题时间从新到旧排列'][tab]}</b><span>{rows.length} {tab===2?'条':'题'}</span></div>
+ {tab===1?<div className="study-agenda">
+   <section className="agenda-now panel">
+     <div className="row"><CalendarDays/><h2 className="grow">今日复习</h2>
+     {!!due.length&&<button className="primary" onClick={()=>start(play,due)}>开始复习 · {due.length} 题<ArrowRight size={17}/></button>}</div>
+     {due.length?topics(due):<p>{search||sub||level?'今天没有匹配的复习任务':'今天没有待完成的复习任务'}</p>}
+   </section>
+   {[...schedule].map(([date,list])=><details className="panel" key={date}>
+     <summary><CalendarDays size={18}/>{date==='待安排'?'后续安排':Number(date.slice(5,7))+' 月 '+Number(date.slice(8))+' 日'}<span className="grow"/>{list.length} 题<ChevronDown size={18}/></summary>
+     {date==='待安排'&&<small>已到复习时间，将按每天的题量分批安排。</small>}
+     {topics(list)}
+   </details>)}
+ </div>:<>
+ <div className="review-intro"><b>最近一次错答</b><span>{rows.length} 题</span></div>
  <div className="review-cards" key={[tab,sub,level,search].join(':')}>
  {rows.slice(0,limit).map(i=>{
- const q=i.question,l=lesson(s,q),r=byId.get(q.id),dueNow=r?.due<=s.today
- const status=tab===0?'错 '+(r?.wrong||1)+' 次':tab===1?dueNow?'待复习':r.due.slice(5).replace('-','/')+' 复习':i.correct?'答对':'答错'
+ const q=i.question,l=lesson(s,q),r=byId.get(q.id)
+ const status='错 '+(r?.wrong||1)+' 次'
  return <details className="review-card" key={i.id}><summary>
- <span className="review-caption"><b>{l.title}</b><em data-warm={tab===0||tab===1&&dueNow||tab===2&&!i.correct}>{status}</em></span>
+ <span className="review-caption"><b>{l.title}</b><em data-warm="true">{status}</em></span>
  <span className="review-prompt"><Rich text={q.prompt}/></span>
  <span className="review-caption"><small>{subject[l.subject]} · {q.level} 星　{when(time(i))}</small><ChevronDown size={18}/></span></summary>
  <div className="review-detail">
  {i.done&&l.subject==='math'&&!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{q.parts?<Parts q={q} item={i}/>:<p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{i.done&&l.subject==='math'?<Guide q={q}/>:i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></div></details>
  })}</div>
  {rows.length>limit&&<button onClick={()=>show(n=>n+18)}>加载更多</button>}
- {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':['还没有错题','暂无复习计划','暂无作答记录'][tab]}</p>}</div>
+ {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':'还没有错题'}</p>}</>}</div>
 }
 export default function Learn(props){
  const {page,s,act,play,msg}=props

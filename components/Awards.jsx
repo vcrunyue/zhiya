@@ -16,11 +16,10 @@ const categories=[
 const stages=['待点亮','初芽','新叶','青枝','繁花','硕果','星光','珍藏']
 const fmt=n=>n.toLocaleString('zh-CN')
 export function Balance({s,go}){
- const remaining=remainingMinutes(s.wallet),points=s.wallet.balance,minutes=Math.floor(points/s.rules.rate)
- return <button className="balance" aria-label={'已兑剩余 '+remaining+' 分钟，可兑换约 '+minutes+' 分钟，可用积分 '+points+' 分'} onClick={()=>go('wallet')}>
-   <span className="played"><Gamepad2/>已兑剩余 {fmt(remaining)} 分钟</span>
-   <span>可兑 {fmt(minutes)} 分钟</span>
+ const remaining=remainingMinutes(s.wallet),points=s.wallet.balance
+ return <button className="balance wallet-link" aria-label={'可用积分 '+points+' 分，可玩 '+remaining+' 分钟，打开积分管理'} onClick={()=>go('wallet')}>
    <b key={points}><Coins/>{fmt(points)} 分</b>
+   <span><Gamepad2/>{fmt(remaining)} 分钟</span>
  </button>
 }
 function tokenIcon(s,award){

@@ -267,3 +267,15 @@ test('remove four awards once, preserve other badges, remaining minutes and seen
    assert.equal(s.celebration,undefined)
  }
 })
+test('admin points change rank both ways without earning answer milestones',()=>{
+ const {db,state}=setup()
+ state()
+ const change=delta=>run(db,{id:'admin',role:'admin',name:'admin'},'adjust',{delta,reason:'test'},now)
+ change(1750)
+ const s=state()
+ assert.equal(s.rank.index,1)
+ assert.equal(s.badgeGroups.足迹.find(c=>c.name==='积少成多').value,0)
+ change(-1700)
+ assert.equal(state().rank.stars,0)
+ assert.equal(db.wallet.total,50)
+})

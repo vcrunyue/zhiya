@@ -71,13 +71,13 @@ export function Rank({s,go}){
       <small>{fmt(r.progress)} / {fmt(r.required)}</small>
     </div>
     <Bar v={100*r.progress/r.required}/>
-    {go?<button className="link zy-rank-go" onClick={()=>go('wallet')}><small className="muted">累计学习积分 {fmt(s.wallet.total)} 分</small><ChevronRight size={15}/></button>:<small className="muted">累计学习积分 {fmt(s.wallet.total)} 分</small>}
+    {go?<button className="link zy-rank-go" onClick={()=>go('wallet')}><small className="muted">段位积分 {fmt(s.wallet.total)} 分</small><ChevronRight size={15}/></button>:<small className="muted">段位积分 {fmt(s.wallet.total)} 分</small>}
   </section>
 }
 
 function Growth({s}){
  const w=s.wallet
- const rows=[['答题积分',w.total-(w.bonusTotal||0)],['成就奖励',w.bonusTotal||0],['累计积分',w.total]]
+ const rows=[['答题积分',w.total-(w.bonusTotal||0)-(w.rankAdjustment||0)],['成就奖励',w.bonusTotal||0],...(w.rankAdjustment?[['管理调整',w.rankAdjustment]]:[]),['段位积分',w.total]]
  return <>
    <div className="zy-split"><h3>段位之路</h3><small>兑换不影响段位</small></div>
    <div className="zy-tiers">{metals.map(([name,cost],i)=>
@@ -141,24 +141,18 @@ export function Wallet({s,act,msg,go,tab,setTab}){
     send(op,{...payload,mutationId:ticket.current.id},using?'已扣除游戏时间':op==='redeem'?'已提交兑换申请':op==='adjust'?'积分已调整':'兑换已登记')
   }
   const names={useTime:'扣除已玩时间',adjust:'调整积分',direct:'登记兑换',redeem:'申请兑换'}
-  const earned=w.ledger.filter(l=>l.earn && new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((t,l)=>t+l.delta,0)
   return <div className="stack zy-wallet">
     <div className="zy-summary">
       <section className="panel zy-funds">
-        <div className="row"><Gamepad2/> 可兑换游戏时间</div>
-        <strong>{clock(available)}</strong>
-        <div className="row"><b className="grow">已兑剩余 {clock(remaining)}</b>
-        {user.role==='admin'&&<button disabled={!remaining||busy} onClick={()=>open('useTime')}>扣除已玩时间</button>}</div>
-        <div className="zy-balance">
-          {[['可用积分',w.balance],['今日获得',earned],['冻结中',w.frozen]].map(([title,v])=>
-            <div key={title}><small>{title}</small><b>{fmt(v)}</b></div>)}
+        <div className="fund-pair">
+          <div><span><Coins size={19}/>可用积分</span><strong>{fmt(w.balance)} 分</strong></div>
+          <div><span><Gamepad2 size={20}/>可玩时间</span><strong>{fmt(remaining)} 分钟</strong></div>
         </div>
-        <div className="row">
-          <button className="primary" disabled={!available||busy} onClick={()=>open(child?'redeem':'direct')}>
-            {names[child?'redeem':'direct']}<ChevronRight size={16}/>
-          </button>
-          {user.role==='admin'&&<button disabled={busy} onClick={()=>open('adjust')}><SlidersHorizontal size={16}/>调整积分</button>}
-          <small className="muted">{rate} 分 = 1 分钟</small>
+        <div className="fund-rate"><span>{rate} 分换 1 分钟</span><span>还可兑换 {fmt(available)} 分钟</span></div>
+        <div className="fund-actions">
+          {user.role==='admin'&&<button disabled={busy} onClick={()=>open('adjust')}>调整积分</button>}
+          <button className="primary" disabled={!available||busy} onClick={()=>open(child?'redeem':'direct')}>{child?'申请兑换':'登记兑换'}</button>
+          {user.role==='admin'&&<button disabled={!remaining||busy} onClick={()=>open('useTime')}>扣除已玩时间</button>}
         </div>
       </section>
       <Rank s={s}/>
@@ -174,14 +168,14 @@ export function Wallet({s,act,msg,go,tab,setTab}){
       {!child&&!using&&<input placeholder="请填写原因" aria-label="原因" maxLength="200" required value={reason} onChange={e=>write(e.target.value)}/>}
       <div className="zy-split">
         <small className="muted">
-          {using?'仅扣已兑换时间，不扣积分。':op==='adjust'?'只改变可用积分，不影响段位。':child?'家长同意前，积分暂时冻结。':'立即扣除积分，增加已兑时间。'}
-          {valid&&<b> {using?'剩余 '+fmt(remaining-amount)+' 分钟。':op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*rate)+' 分，剩余 '+fmt(w.balance-amount*rate)+' 分。'}</b>}
+          {using?'仅扣已兑换时间，不扣积分。':op==='adjust'?'同步调整可用积分和段位积分。':child?'审核通过后增加可玩时间，未通过则退还积分。':'立即扣除积分，增加可玩时间。'}
+          {valid&&<b> {using?'剩余 '+fmt(remaining-amount)+' 分钟。':op==='adjust'?'调整后可用 '+fmt(w.balance+Number(amount))+' 分，段位积分 '+fmt(Math.max(0,w.total+Number(amount)))+' 分。':(child?'预留 ':'扣除 ')+fmt(amount*rate)+' 分，剩余 '+fmt(w.balance-amount*rate)+' 分。'}</b>}
         </small>
         <button className="primary" disabled={!valid||busy||(!child&&!using&&!reason.trim())}>{using?'确认扣除':child?'提交申请':op==='adjust'?'确认调整':'确认兑换'}</button>
       </div>
     </form>}
     {!!pending.length&&<section className="panel">
-      <h3>待审核的兑换申请 · {pending.length}</h3>
+      <h3>待审核 · 已预留 {fmt(w.frozen)} 分</h3>
       {pending.map(r=><div className="zy-movement" key={r.id}>
         <div className="grow"><b>{clock(r.minutes)} · {fmt(r.points)} 分</b><small>{when(r.at)} · {r.actor}</small></div>
         {child?<button disabled={busy} onClick={()=>send('cancel',{id:r.id},'已撤销申请，积分已退回')}>撤销申请</button>:<>

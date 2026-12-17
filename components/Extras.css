@@ -80,3 +80,16 @@
   .zy-tier .stars svg{width:10px}
   .zy-tier small{font-size:.65rem}
 }
+.zy-wallet .zy-funds{gap:18px;align-content:center;container-type:inline-size}
+.fund-pair,.fund-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.fund-pair>div{display:grid;gap:8px}
+.fund-pair>div+div{padding-left:clamp(12px,4cqw,28px);border-left:1px solid var(--line)}
+.fund-pair span,.fund-rate{display:flex;align-items:center;gap:7px;font-weight:600}
+.fund-pair svg{color:var(--accent)}
+.fund-pair>div+div svg{color:var(--green)}
+.fund-pair strong{font-size:clamp(1.22rem,5.3cqw,1.85rem);line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fund-rate{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.fund-actions button{padding-inline:4px;min-height:46px;font-size:.94rem}
+.zy-wallet .zy-sources:has(>div:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:390px){.fund-actions{gap:5px}.fund-actions button{font-size:clamp(12px,4cqw,14px);padding-inline:1px}.fund-rate,.fund-pair span{font-size:.82rem}}
+@media(max-width:470px){.zy-wallet .zy-sources:has(>div:nth-child(4)){grid-template-columns:1fr 1fr;row-gap:12px}.zy-sources div:nth-child(3){border:none}}

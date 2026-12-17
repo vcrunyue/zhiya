@@ -178,7 +178,7 @@ test('frozen balance, duplicate payment protection, cancellation, and atomic app
   admin('reject',r3)
   admin('direct',{minutes:2,reason:'线下兑换'})
   assert.equal(show(7).wallet.balance,20)
-  assert.equal(show(7).wallet.total,10)
+  assert.equal(show(7).wallet.total,110)
   assert.equal(show(7).wallet.ledger.reduce((sum,item)=>sum+item.delta,0),20)
 })
 
