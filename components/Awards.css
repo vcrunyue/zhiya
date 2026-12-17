@@ -16,7 +16,7 @@
 .honor-tabs button[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--accent);box-shadow:0 3px 10px #44200207}
 .honor-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;animation:enter .25s ease-out}
 .honor-card.panel{padding:0;transition:border-color .2s,box-shadow .2s}
-.honor-card summary{list-style:none;display:flex;align-items:center;gap:17px;padding:21px;outline-offset:4px;border-radius:inherit}
+.honor-grid button.honor-card{text-align:left;white-space:normal;width:100%;justify-content:start;display:flex;align-items:center;gap:17px;padding:21px;outline-offset:4px;border-radius:22px}
 .honor-card summary::-webkit-details-marker{display:none}
 .honor-card[open]{border-color:color-mix(in srgb,var(--line),var(--accent) 42%)}
 .honor-card[open] .honor-line svg{transform:rotate(180deg)}
@@ -106,11 +106,48 @@
  .honor-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0}
  .honor-tabs button{font-size:.9rem;padding:7px;min-height:44px}
  .honor-grid{gap:12px}
- .honor-card summary{padding:17px 18px}
+ .honor-grid button.honor-card{padding:17px 18px}
  .zy-sources{gap:2px;padding:14px 5px}
  .zy-sources small{font-size:.76rem}
 }
-@media(max-width:380px){.honor-feature .honor-token{display:none}.honor-card summary{gap:13px;padding:16px}.honor-card .honor-token{--diam:45px}}
+@media(max-width:380px){.honor-feature .honor-token{display:none}.honor-grid button.honor-card{gap:13px;padding:16px}.honor-card .honor-token{--diam:45px}}
 @media(max-height:630px){.reward-emblem{height:102px}.reward-emblem .honor-token{--diam:76px}.reward-emblem .zy-badge{width:102px}.reward-halo{width:118px;height:118px}.reward-dialog section{padding-block:19px}}
 [data-motion=off] .reward-dialog::backdrop{animation:none}
 @media(prefers-reduced-motion:reduce){.reward-dialog::backdrop{animation:none}}
+.honor-steps [data-tier="4"],.reward-dialog[data-tier="4"]{--laurel:#de8655}
+.honor-steps [data-tier="5"],.reward-dialog[data-tier="5"]{--laurel:#dba02c}
+.honor-steps li:is([data-tier="4"],[data-tier="5"]){margin-top:3px;border-radius:10px;background:linear-gradient(100deg,color-mix(in srgb,var(--laurel) 13%,transparent),transparent)}
+.honor-steps li:is([data-tier="4"],[data-tier="5"])>span:first-child{box-shadow:inset 0 0 0 1px var(--laurel)}
+.honor-steps li[data-tier="5"] strong{color:var(--ink)}
+.honor-steps li.next[data-tier]{outline:1px solid var(--accent)}
+.reward-tier{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-weight:650;font-size:.88rem;animation:bloom-reward .6s .32s both}
+.reward-tier svg{color:var(--laurel)}
+.reward-wreath{position:absolute;width:min(200px,70vw);height:144px;pointer-events:none}
+.reward-wreath span{position:absolute;inset:0}
+.reward-wreath span+span{transform:scaleX(-1)}
+.reward-wreath i{position:absolute;bottom:0;left:50%;width:14px;height:28px;transform-origin:0 -72px;background:linear-gradient(135deg,#fff2b7,var(--laurel) 65%);border-radius:95% 0;rotate:calc(24deg + 21deg * var(--leaf));animation:leaf-in .46s calc(.15s + var(--leaf)*.07s) both}
+.reward-dialog[data-tier="5"] .reward-halo{background:repeating-conic-gradient(#ffd56688 0 5deg,transparent 6deg 18deg)}
+.reward-dialog[data-tier="5"] .reward-amount{animation:prize-pop .72s .44s both}
+@keyframes leaf-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes prize-pop{0%{opacity:0;scale:.82}60%{scale:1.12}100%{scale:1}}
+@media(max-height:630px),(max-width:350px){.reward-wreath{scale:.76}}
+@media(max-width:420px){.honor-steps{margin-inline:9px}.honor-steps li{gap:5px;padding-inline:4px;grid-template-columns:22px auto 1fr auto}}
+body:has(.medal-focus[open]){overflow:hidden}
+.medal-focus{margin:auto;padding:0;border:0;background:var(--card);color:var(--ink);border-radius:30px;width:min(92vw,490px);max-height:92dvh;box-shadow:0 22px 100px #23160f38}
+.medal-focus[open]{animation:focus-medal .3s cubic-bezier(.22,1,.36,1)}
+.medal-focus::backdrop{background:#24180f59;backdrop-filter:blur(4px);animation:veil .24s both}
+.medal-focus[data-leaving]{animation:hide-medal .19s ease-in both}
+.medal-focus[data-leaving]::backdrop{animation:veil .19s reverse both}
+.medal-focus section{text-align:center;background:radial-gradient(ellipse at top,var(--soft),transparent 70%);padding:32px 14px 14px}
+.medal-focus .reward-close{position:absolute;right:12px;top:12px;width:44px;height:44px}
+.medal-focus .honor-token{margin:0 auto 18px;--diam:86px}
+.medal-focus .medal-meter{display:flex;align-items:center;gap:12px;margin:19px 20px;font-size:.9rem}
+.medal-meter .bar{flex:1}
+.medal-focus .honor-steps li{min-height:45px;text-align:left;font-size:.92rem}
+.medal-focus .honor-steps strong{text-align:right}
+@keyframes focus-medal{from{opacity:0;transform:translateY(12px) scale(.9)}}
+@keyframes hide-medal{to{opacity:0;transform:translateY(8px) scale(.95)}}
+@keyframes veil{from{background-color:transparent;backdrop-filter:blur(0)}}
+@media(max-width:400px){.medal-focus .honor-steps li{font-size:.8rem}.medal-focus section{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){.medal-focus::backdrop{animation:none}}
+[data-motion=off] .medal-focus::backdrop{animation:none}

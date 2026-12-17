@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from 'react'
 import {applyHistory} from '../lib/history.mjs'
 import {resumeDrafts} from '../components/useDraft'
+import {smoothDetails} from '../components/smoothDetails'
 import {useNavigation} from '../components/useNavigation'
 import dynamic from 'next/dynamic'
 import {House,Trophy,Calculator,Languages,BookOpenCheck,ClipboardList,NotebookPen,Award,Settings,LogOut,ChartNoAxesCombined,CalendarDays,FolderOpen,Users,UserRound,LockKeyhole,Eye,EyeOff,ArrowRight,Menu,Coins,RefreshCw,CheckCheck,History} from 'lucide-react'
@@ -47,7 +48,7 @@ export default function App(){
  const token=uid()
  const send=async()=>{
  try{
- const payload=['free','answer','redeem','direct','adjust','hint','retake','exam'].includes(action)?{mutationId:token,...p}:p
+ const payload=['free','answer','redeem','direct','useTime','adjust','hint','retake','exam'].includes(action)?{mutationId:token,...p}:p
  const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':'application/json'},body:JSON.stringify({action,p:payload,cachedBank:last.current?.bankTag,cachedHistory:last.current?.historyTag}),signal:AbortSignal.timeout(25000)})
  const data=await r.json()
  if(data.signedOut||r.status===401||action==='logout'){
@@ -83,6 +84,7 @@ export default function App(){
  }
  const op=queue.current.then(send);queue.current=op.catch(()=>{});return op
  }
+ useEffect(smoothDetails,[])
  useEffect(()=>{const init=()=>act('state').catch(()=>{if(!last.current)set(null)});init()
  if('serviceWorker' in navigator&&process.env.NODE_ENV==='production')navigator.serviceWorker.register('/sw.js').catch(()=>{})
  const refresh=()=>{if(!document.hidden&&last.current)init()}

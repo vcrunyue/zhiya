@@ -89,14 +89,14 @@ function Growth({s}){
  </>
 }
 
-const labels={approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
+const labels={used:'已使用',approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
 function Ledger({rows,kind,account}){
   if(!rows.length)return <small className="muted">{kind==='flow'?'暂无积分记录':'还没有兑换记录。'}</small>
   return <Pagination account={account} scope={kind} rows={rows}>
     {r=><div key={r.id} className="zy-movement">
       <span className="zy-icon">{kind==='flow'?<Coins/>:<Gamepad2/>}</span>
       <div className="grow">
-        <b>{kind==='flow'?r.reason:clock(r.minutes)+' · '+fmt(r.points)+' 分'}</b>
+        <b>{kind==='flow'?r.reason:r.status==='used'?'− '+clock(r.minutes):clock(r.minutes)+' · '+fmt(r.points)+' 分'}</b>
         <small>{when(r.at)} · {r.actor}{r.resolvedBy?' · '+r.resolvedBy+' 于 '+when(r.resolvedAt)+' 处理':''}</small>
       </div>
       {kind==='flow'?<div className="zy-numeric">
@@ -107,6 +107,7 @@ function Ledger({rows,kind,account}){
   </Pagination>
 }
 
+import {remainingMinutes} from '../lib/minutes.mjs'
 export function Wallet({s,act,msg,go,tab,setTab}){
   const page=tab||'growth',setPage=setTab,[op,choose]=useState('')
   const [busy,lock]=useState(false), [amount,input]=useState(''), [reason,write]=useState('')
@@ -115,7 +116,8 @@ export function Wallet({s,act,msg,go,tab,setTab}){
   const pending=w.requests.filter(v=>v.status==='pending')
   const {rate,stars,hint,daily,weekly}=s.rules
   const available=Math.floor(w.balance/rate)
-  const valid=Number.isSafeInteger(+amount)&&(op==='adjust'?+amount!==0 && +amount>=-w.balance:+amount>=1&&+amount<=available)
+  const remaining=remainingMinutes(w),using=op==='useTime',limit=using?remaining:available
+  const valid=Number.isSafeInteger(+amount)&&(op==='adjust'?+amount!==0 && +amount>=-w.balance:+amount>=1&&+amount<=limit)
   function open(mode){
     input('');write('');choose(mode);ticket.current=null
   }
@@ -132,19 +134,21 @@ export function Wallet({s,act,msg,go,tab,setTab}){
   }
   function submit(e){
     e.preventDefault()
-    if(!valid || (!child&&!reason.trim()))return
+    if(!valid || (!child&&!using&&!reason.trim()))return
     const payload=op==='adjust'?{delta:+amount,reason}:{minutes:+amount,reason,rate}
     const key=JSON.stringify([op,payload])
     if(ticket.current?.key!==key)ticket.current={key,id:uid()}
-    send(op,{...payload,mutationId:ticket.current.id},op==='redeem'?'已提交兑换申请':op==='adjust'?'积分已调整':'兑换已登记')
+    send(op,{...payload,mutationId:ticket.current.id},using?'已扣除游戏时间':op==='redeem'?'已提交兑换申请':op==='adjust'?'积分已调整':'兑换已登记')
   }
-  const names={adjust:'调整积分',direct:'登记兑换',redeem:'申请兑换'}
+  const names={useTime:'扣除已玩时间',adjust:'调整积分',direct:'登记兑换',redeem:'申请兑换'}
   const earned=w.ledger.filter(l=>l.earn && new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((t,l)=>t+l.delta,0)
   return <div className="stack zy-wallet">
     <div className="zy-summary">
       <section className="panel zy-funds">
         <div className="row"><Gamepad2/> 可兑换游戏时间</div>
         <strong>{clock(available)}</strong>
+        <div className="row"><b className="grow">已兑剩余 {clock(remaining)}</b>
+        {user.role==='admin'&&<button disabled={!remaining||busy} onClick={()=>open('useTime')}>扣除已玩时间</button>}</div>
         <div className="zy-balance">
           {[['可用积分',w.balance],['今日获得',earned],['冻结中',w.frozen]].map(([title,v])=>
             <div key={title}><small>{title}</small><b>{fmt(v)}</b></div>)}
@@ -162,18 +166,18 @@ export function Wallet({s,act,msg,go,tab,setTab}){
     {op&&<form className="panel stack zy-redeem" onSubmit={submit}>
       <div className="zy-split"><h3>{names[op]}</h3><button className="link" disabled={busy} type="button" onClick={()=>open('')}>取消</button></div>
       <div className="row">
-        {op!=='adjust'&&[15,30,60].map(n=><button key={n} type="button" aria-pressed={+amount===n} disabled={available<n} onClick={()=>input(String(n))}>{n} 分钟</button>)}
+        {op!=='adjust'&&[15,30,60].map(n=><button key={n} type="button" aria-pressed={+amount===n} disabled={limit<n} onClick={()=>input(String(n))}>{n} 分钟</button>)}
         <input autoFocus name="amount" type="number" step="1" required min={op==='adjust'?-w.balance:1}
-          max={op==='adjust'?undefined:available} value={amount} onChange={e=>input(e.target.value)}
-          aria-label={op==='adjust'?'调整分数':'兑换分钟数'} placeholder={op==='adjust'?'分数（可为负）':'自定义分钟数'}/>
+          max={op==='adjust'?undefined:limit} value={amount} onChange={e=>input(e.target.value)}
+          aria-label={op==='adjust'?'调整分数':using?'已玩分钟数':'兑换分钟数'} placeholder={op==='adjust'?'分数（可为负）':'自定义分钟数'}/>
       </div>
-      {!child&&<input placeholder="请填写原因" aria-label="原因" maxLength="200" required value={reason} onChange={e=>write(e.target.value)}/>}
+      {!child&&!using&&<input placeholder="请填写原因" aria-label="原因" maxLength="200" required value={reason} onChange={e=>write(e.target.value)}/>}
       <div className="zy-split">
         <small className="muted">
-          {op==='adjust'?'只改变可用积分，不影响段位。':child?'家长同意前，积分暂时冻结。':'直接登记已使用的游戏时间，立即扣除积分。'}
-          {valid&&<b> {op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*rate)+' 分，剩余 '+fmt(w.balance-amount*rate)+' 分。'}</b>}
+          {using?'仅扣已兑换时间，不扣积分。':op==='adjust'?'只改变可用积分，不影响段位。':child?'家长同意前，积分暂时冻结。':'立即扣除积分，增加已兑时间。'}
+          {valid&&<b> {using?'剩余 '+fmt(remaining-amount)+' 分钟。':op==='adjust'?'调整后还剩 '+fmt(w.balance+Number(amount))+' 分。':(child?'冻结 ':'扣除 ')+fmt(amount*rate)+' 分，剩余 '+fmt(w.balance-amount*rate)+' 分。'}</b>}
         </small>
-        <button className="primary" disabled={!valid||busy||(!child&&!reason.trim())}>{child?'提交申请':op==='adjust'?'确认调整':'确认兑换'}</button>
+        <button className="primary" disabled={!valid||busy||(!child&&!using&&!reason.trim())}>{using?'确认扣除':child?'提交申请':op==='adjust'?'确认调整':'确认兑换'}</button>
       </div>
     </form>}
     {!!pending.length&&<section className="panel">

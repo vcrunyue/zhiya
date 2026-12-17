@@ -1,5 +1,6 @@
 import {useState,useRef,useEffect} from 'react'
 import {Award,BookOpen,BookMarked,CalendarCheck,CalendarDays,ChartNoAxesColumn,Check,ChevronDown,Clock3,Coins,Crown,Diamond,Feather,Flame,Footprints,Gamepad2,Gem,GraduationCap,Headphones,Hourglass,Languages,Leaf,Lightbulb,Map,Medal,Mountain,NotebookPen,Puzzle,RefreshCw,Repeat2,Shapes,ShieldCheck,Sparkles,Sprout,Star,Sun,Target,Timer,Trophy,Waypoints,Calculator,Compass,Infinity as InfinityIcon,SquareCheckBig,TrendingUp,X} from 'lucide-react'
+import {remainingMinutes} from '../lib/minutes.mjs'
 import {Badge} from './Extras'
 import {Stars,Bar,sound} from './common'
 import './Awards.css'
@@ -15,9 +16,10 @@ const categories=[
 const stages=['待点亮','初芽','新叶','青枝','繁花','硕果','星光','珍藏']
 const fmt=n=>n.toLocaleString('zh-CN')
 export function Balance({s,go}){
- const points=s.wallet.balance,minutes=Math.floor(points/s.rules.rate)
- return <button className="balance" aria-label={'可兑换约 '+minutes+' 分钟，可用积分 '+points+' 分'} onClick={()=>go('wallet')}>
-   <span><Gamepad2/>≈ {fmt(minutes)} 分钟</span>
+ const remaining=remainingMinutes(s.wallet),points=s.wallet.balance,minutes=Math.floor(points/s.rules.rate)
+ return <button className="balance" aria-label={'已兑剩余 '+remaining+' 分钟，可兑换约 '+minutes+' 分钟，可用积分 '+points+' 分'} onClick={()=>go('wallet')}>
+   <span className="played"><Gamepad2/>已兑剩余 {fmt(remaining)} 分钟</span>
+   <span>可兑 {fmt(minutes)} 分钟</span>
    <b key={points}><Coins/>{fmt(points)} 分</b>
  </button>
 }
@@ -31,23 +33,41 @@ function Token({stage,Icon}){
    <i/><span><Icon strokeWidth={1.8}/></span>{!!stage&&<Star className="token-star" fill="currentColor"/>}
  </span>
 }
-function MedalCard({card,Icon}){
+function MedalCard({card,Icon,badges}){
  const {name,goal,value,stage,steps,unit,bonuses}=card
  const index=Math.min(stage,steps.length-1),target=steps[index],full=stage===steps.length
- return <details className={'honor-card panel'+(stage?' lit':'')}>
-   <summary>
+ const ref=useRef(null)
+ function close(){
+   const el=ref.current
+   if(!el||el.dataset.leaving)return
+   el.dataset.leaving='yes'
+   const finish=()=>{el.close();delete el.dataset.leaving}
+   const anim=el.getAnimations()[0]
+   if(anim)anim.finished.then(finish,finish)
+   else finish()
+ }
+ return <>
+   <button type="button" className={'honor-card panel'+(stage?' lit':'')} aria-haspopup="dialog" onClick={()=>ref.current.showModal()}>
      <Token Icon={Icon} stage={stage}/>
      <div className="honor-body">
        <div className="zy-split"><b>{name}</b><span className="honor-bonus">{full?<><Check size={15}/>已达成</>:'+'+fmt(bonuses[index])+' 分'}</span></div>
        <small>{goal}</small>
        <Bar v={full?100:value*100/target}/>
-       <div className="honor-line"><span>{full?fmt(value):fmt(value)+' / '+fmt(target)} {unit}</span><span>{stage} / {steps.length} 档<ChevronDown size={15}/></span></div>
+       <div className="honor-line"><span>{full?fmt(value):fmt(value)+' / '+fmt(target)} {unit}</span><span>{stage} / {steps.length} 档<ChevronDown size={15} style={{transform:"rotate(-90deg)"}}/></span></div>
      </div>
-   </summary>
-   <ol className="honor-steps">{steps.map((n,k)=><li key={n} className={stage>k?'done':stage===k?'next':''}>
-     <span>{stage>k?<Check size={14}/>:k+1}</span><b>{stages[k+1]}</b><span>{fmt(n)} {unit}</span><strong>+{fmt(bonuses[k])} 分</strong>
-   </li>)}</ol>
- </details>
+   </button>
+   <dialog ref={ref} className="medal-focus" aria-label={name} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
+    <section>
+     <button className="link reward-close" aria-label="关闭详情" onClick={close}><X/></button>
+     <Token Icon={Icon} stage={stage}/>
+     <h2>{name}</h2><small>{card.band} · {goal}</small>
+     <div className="medal-meter"><Bar v={full?100:value*100/target}/><b>{fmt(value)} {unit}</b></div>
+   <ol className="honor-steps" aria-label={card.band+'奖励'}>{steps.map((n,k)=>{
+     const paid=badges?.[name+':'+n]?.points
+     return <li data-tier={k+1} key={n} className={stage>k?'done':stage===k?'next':''}>
+     <span>{stage>k?<Check size={14}/>:k+1}</span><b>{stages[k+1]}</b><span>{fmt(n)} {unit}</span><strong>{paid!=null&&paid!==bonuses[k]?'实发 ':''}+{fmt(paid??bonuses[k])} 分</strong>
+   </li>})}</ol>
+ </section></dialog></>
 }
 export function AchievementHall({s,tab,setTab}){
  const groups=s.badgeGroups,cards=Object.values(groups).flat()
@@ -73,7 +93,7 @@ export function AchievementHall({s,tab,setTab}){
      {categories.map(([key,label,Icon])=><button key={key} aria-pressed={name===label} onClick={()=>setTab(key)}><Icon/>{label}</button>)}
    </div>
    <div className="honor-grid" key={name}>
-     {groups[name].map((card,i)=><MedalCard card={card} Icon={icons[i]} key={card.name}/>)}
+     {groups[name].map((card,i)=><MedalCard badges={s.wallet.badges} card={card} Icon={icons[i]} key={card.name}/>)}
    </div>
  </div>
 }
@@ -90,18 +110,20 @@ function RewardDialog({notice,s,close,prefs,view}){
    sound(prefs,rankUp||daily?'win':'star')
    return ()=>{el.close();document.body.style.overflow=old}
  },[])
- return <dialog ref={ref} className="reward-dialog" aria-labelledby="win-title" onCancel={e=>{e.preventDefault();close()}}
+ return <dialog ref={ref} className="reward-dialog" data-tier={featured?.stage} aria-labelledby="win-title" onCancel={e=>{e.preventDefault();close()}}
    onClick={e=>{if(e.target===ref.current)close()}}>
    <section>
     <button className="link reward-close" aria-label="关闭庆祝" onClick={close}><X/></button>
     <div className="reward-label"><Sparkles/>{label}</div>
     <div className="reward-emblem">
      <span className="reward-halo"/>
+     {featured?.stage>=4&&<div className="reward-wreath" aria-hidden="true">{[0,1].map(side=><span key={side}>{[0,1,2,3,4].map(n=><i key={n} style={{'--leaf':n}}/>)}</span>)}</div>}
      {starUp?<Badge index={rank.index}/>:<Token stage={featured?.stage||5} Icon={featured?tokenIcon(s,featured):CalendarCheck}/>}
      {Array.from({length:prefs.motion==='full'?28:14},(_,n)=>
        <i className="glint" key={n} style={{'--turn':n*137.5+'deg','--delay':(n%4)*.07+'s','--reach':98+(n%5)*12+'px'}}/>)}
     </div>
     <h1 id="win-title">{title}</h1>
+    {featured?.stage>=4&&<div className="reward-tier"><Crown size={17}/>{starUp?featured.name+' · ':''}{stages[featured.stage]} · 第 {featured.stage} 档</div>}
     {starUp&&<Stars n={rank.stars}/>}
     {daily&&!!(starUp||featured)&&<div className="reward-daily"><Check size={16}/>今日任务全部完成</div>}
     {!!sum&&<>

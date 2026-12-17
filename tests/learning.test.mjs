@@ -190,18 +190,62 @@ test('phone punctuation is accepted while English capitalization exercises stay 
    assert.equal(grade(q,swapped,'english'),false)
  }
 })
-test('reverse only the previous historical award and cap the new one once',()=>{
+test('reverse only the previous historical award and settle the new one once',()=>{
  const {db,state}=setup()
  state()
  const w=db.wallet
  Object.assign(w,{badgeEdition:1,total:1476,balance:1616,bonusTotal:1300,badges:{old:{at:1}},ledger:[{delta:1300,earn:true,reason:'已有成就补发 · 34 档',at:1}]})
  for(const i of db.items){i.done=true;i.correct=true;i.seconds=180}
  state()
- assert.ok(w.bonusTotal<=300)
+ assert.ok(w.bonusTotal>=0)
  assert.equal(w.total,176+w.bonusTotal)
  assert.equal(w.balance,316+w.bonusTotal)
  assert.equal(w.badges.old,undefined)
  const before=structuredClone(w.ledger)
  state()
  assert.deepEqual(w.ledger,before)
+})
+test('uncapped historical differences settle once without repricing later earnings',()=>{
+ const {db,state}=setup()
+ state()
+ const w=db.wallet
+ const old={at:10,points:5},recent={at:11,points:5}
+ Object.assign(w,{badgeEdition:2,total:436,balance:576,bonusTotal:265,
+ badges:{'七日坚持:7':old,'心无旁骛:1':recent,'百题里程:100':{at:10,points:20},'百题里程:300':{at:10,points:40},'百题里程:500':{at:10,points:80},'百题里程:1000':{at:10,points:85},'积少成多:100':{at:10,points:30}},
+ ledger:[{at:10,earn:true,reason:'新版成就补发 · 6 档',delta:260}]})
+ const s=state()
+ assert.equal(old.points,100)
+ assert.equal(recent.points,5)
+ assert.equal(w.balance,1546)
+ assert.equal(w.total,1406)
+ assert.equal(w.bonusTotal,1235)
+ assert.equal(s.badgeGroups.足迹.find(c=>c.name==='积少成多').value,171)
+ const again=state()
+ assert.equal(again.wallet.balance,1546)
+ assert.equal(w.ledger.length,2)
+ const cards=Object.values(s.badgeGroups).flat()
+ assert.deepEqual(cards.find(c=>c.name==='百题里程').bonuses,[50,150,300,600,1200])
+ assert.deepEqual(cards.find(c=>c.name==='七日坚持').bonuses,[100,200,500,1000,2000])
+ assert.ok(cards.every(c=>c.bonuses.every((x,i,a)=>x>0&&(!i||x>a[i-1]))))
+})
+test('minutes are credited only on approval and spent once by an admin without charging points twice',async()=>{
+ const {remainingMinutes}=await import('../lib/minutes.mjs')
+ const {db,act,state}=setup()
+ state()
+ const w=db.wallet
+ const admin=(action,p,role='admin')=>run(db,{role,id:role,name:'test'},action,p,now)
+ admin('adjust',{delta:150000,reason:'test'})
+ const {id}=act('redeem',{minutes:30})
+ assert.equal(remainingMinutes(w),0)
+ admin('approve',{id})
+ admin('direct',{minutes:10,reason:'test'})
+ assert.equal(remainingMinutes(w),40)
+ const before=w.balance
+ const p={minutes:25,mutationId:'one'}
+ assert.throws(()=>act('useTime',p))
+ assert.throws(()=>admin('useTime',p,'parent'))
+ admin('useTime',p);admin('useTime',p)
+ assert.equal(remainingMinutes(w),15)
+ assert.throws(()=>admin('useTime',{minutes:16}))
+ assert.equal(w.balance,before)
 })

@@ -2,7 +2,7 @@ import {currentRound,quizSize} from '../lib/rounds.mjs'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
-import {ArrowRight,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList,Ellipsis} from 'lucide-react'
+import {ArrowRight,ChevronDown,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList,Ellipsis} from 'lucide-react'
 import {items,lesson,Bar,Speak,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
@@ -139,19 +139,43 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
 function Review({s,free,play,tab:section,setTab}){
  const names=['mistakes','due','all'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
  const [search,filter]=useState(''),[level,setLevel]=useState(0),[sub,subjectFilter]=useState('')
- const all=items(s).filter(i=>i.attempts.length&&!i.pending).reverse()
- const due=s.tasks.filter(i=>i.kind==='review'&&!i.done)
- return <div className="stack">{!!due.length&&<button className="primary" onClick={()=>start(play,due)}>开始复习 · {due.length} 题</button>}
- <div className="row">{['错题本','复习计划','作答历史'].map((t,i)=><button className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
+ const [limit,show]=useState(18)
+ useEffect(()=>show(18),[tab,level,sub,search])
+ const time=i=>i.attempts.at(-1).at
+ const all=items(s).filter(i=>i.attempts.length&&!i.pending).sort((a,b)=>time(b)-time(a))
+ const byId=new Map(s.reviews.map(r=>[r.questionId,r]))
+ const latest=new Map(),wrong=new Map()
+ for(const i of all){
+   const id=i.question.id
+   if(!latest.has(id))latest.set(id,i)
+   if(!wrong.has(id)&&i.attempts.some(a=>a.correct===false))wrong.set(id,i)
+ }
+ const scheduled=[...s.reviews].sort((a,b)=>a.due.localeCompare(b.due)).map(r=>latest.get(r.questionId)).filter(Boolean)
+ const lists=[[...wrong.values()],scheduled,all]
+ const matches=q=>{
+   const l=lesson(s,q)
+   return (!sub||l.subject===sub)&&(!level||q.level===level)&&(q.prompt+l.title+l.unit).toLowerCase().includes(search.trim().toLowerCase())
+ }
+ const rows=lists[tab].filter(i=>matches(i.question))
+ const due=s.tasks.filter(i=>i.kind==='review'&&!i.done&&matches(i.question))
+ return <div className="stack review-space">
+ <div className="row review-top"><div className="review-tabs">{['错题本','复习计划','作答历史'].map((t,i)=><button aria-pressed={tab===i} className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
+ {!!due.length&&<button className="primary" onClick={()=>start(play,due)}>开始复习 · {due.length} 题<ArrowRight size={17}/></button>}</div>
  <div className="row review-filters"><input className="grow" placeholder="搜索题目或知识点" value={search} onChange={e=>filter(e.target.value)}/><Select aria-label="筛选学科" value={sub} onChange={e=>subjectFilter(e.target.value)}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select><Select aria-label="筛选难度" value={level} onChange={e=>setLevel(+e.target.value)}>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n?n+' 星':'全部难度'}</option>)}</Select></div>
- <div className="panel stack review-results">
- {(tab===2?all:s.reviews.filter(r=>tab===1||r.wrong).map(r=>all.find(i=>i.question.id===r.questionId))).filter(Boolean).map(i=>{
- const q=i.question,l=lesson(s,q),r=s.reviews.find(r=>r.questionId===q.id)
- if((sub&&l.subject!==sub)||(level&&q.level!==level)||!(q.prompt+l.title+l.unit).includes(search))return null
- return <details key={i.id}><summary>{l.title}　{q.prompt.slice(0,38)} <small>{when(i.attempts.at(-1).at)}　错 {r?.wrong||0} 次　{r?.due&&'下次复习 '+r.due}</small></summary>
- <p><Rich text={q.prompt}/></p>{i.done&&l.subject==='math'&&!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{q.parts?<Parts q={q} item={i}/>:<p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{i.done&&l.subject==='math'?<Guide q={q}/>:i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></details>
- })}
- <p className="empty-review">{search||level||sub?'没有匹配的题目':['还没有错题','暂无复习计划','暂无作答记录'][tab]}</p></div></div>
+ <div className="review-intro"><b>{['每题保留最近一次错答','按下次复习日期排列','按答题时间从新到旧排列'][tab]}</b><span>{rows.length} {tab===2?'条':'题'}</span></div>
+ <div className="review-cards" key={[tab,sub,level,search].join(':')}>
+ {rows.slice(0,limit).map(i=>{
+ const q=i.question,l=lesson(s,q),r=byId.get(q.id),dueNow=r?.due<=s.today
+ const status=tab===0?'错 '+(r?.wrong||1)+' 次':tab===1?dueNow?'待复习':r.due.slice(5).replace('-','/')+' 复习':i.correct?'答对':'答错'
+ return <details className="review-card" key={i.id}><summary>
+ <span className="review-caption"><b>{l.title}</b><em data-warm={tab===0||tab===1&&dueNow||tab===2&&!i.correct}>{status}</em></span>
+ <span className="review-prompt"><Rich text={q.prompt}/></span>
+ <span className="review-caption"><small>{subject[l.subject]} · {q.level} 星　{when(time(i))}</small><ChevronDown size={18}/></span></summary>
+ <div className="review-detail">
+ {i.done&&l.subject==='math'&&!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{q.parts?<Parts q={q} item={i}/>:<p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{i.done&&l.subject==='math'?<Guide q={q}/>:i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></div></details>
+ })}</div>
+ {rows.length>limit&&<button onClick={()=>show(n=>n+18)}>加载更多</button>}
+ {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':['还没有错题','暂无复习计划','暂无作答记录'][tab]}</p>}</div>
 }
 export default function Learn(props){
  const {page,s,act,play,msg}=props
