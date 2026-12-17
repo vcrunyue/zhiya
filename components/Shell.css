@@ -61,7 +61,7 @@
 .practice .question-nav button{padding:8px 12px}
 .practice .question-nav button:disabled{visibility:hidden}
 .practice .question-nav:has(button:disabled:only-child){display:none}
-.practice .question-numbers [aria-current]{outline-width:1px;outline-offset:2px}
+.practice .question-numbers button:is(:hover,:active){transform:none}
 @media(min-width:930px){
  .practice .work.drawing{grid-template-columns:minmax(360px,.84fr) minmax(0,1.16fr)}
  .work.drawing .scratch{position:sticky;top:12px}

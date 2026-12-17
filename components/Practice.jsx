@@ -99,19 +99,23 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
 }
 
 function numberState(item,prior){
- if(item.pending)return ['pending','待批改','…']
- if(item.done)return item.correct?['right','已答对','✓']:['miss','答错','×']
- if(item.attempts.length)return ['miss','待订正','!']
- if(item.draft||item.hasSketch||item.hints.length||queuedDraft(item.id))return ['draft','作答中','•']
- if(prior)return ['past','以前做过','↺']
- return ['','未做','']
+ if(item.pending)return ['pending','待批改']
+ if(item.done)return item.correct?['right','已答对']:['miss','答错']
+ if(item.attempts.length)return ['miss','待订正']
+ if(item.draft||item.hasSketch||item.hints.length||queuedDraft(item.id))return ['draft','作答中']
+ if(prior)return prior.correct?['right','以前答对']:['miss','以前答错']
+ return ['','未做']
 }
 export default function Practice(props){
  const {session,s,play,act,msg}=props
  const exam=s.exams.find(e=>e.id===session.examId)
  const all=items(s),list=exam?exam.items:(session.ids||[]).map(id=>all.find(i=>i.id===id)).filter(Boolean)
- const prior=new Set(session.mode?all.filter(x=>x.attempts.length&&x.round!==session.round).map(x=>x.question.id):[])
- const past=x=>!!session.mode&&prior.has(x.question.id)
+ const prior=new Map()
+ if(session.mode)for(const x of all){
+   if(!x.attempts.length||x.pending||x.round===session.round)continue
+   const old=prior.get(x.question.id)
+   if(!old||old.attempts.at(-1).at<=x.attempts.at(-1).at)prior.set(x.question.id,x)
+ }
  const index=session.start||0,[now,set]=useState(Date.now()),summary=session.summary
  const i=list[index],last=index===list.length-1,progress=list.filter(x=>x.done).length
  const left=exam?Math.max(0,Math.ceil((exam.startedAt+exam.minutes*60000-now)/1000)):0
@@ -149,13 +153,13 @@ export default function Practice(props){
  {progress<list.length&&<button onClick={()=>{move(list.findIndex(x=>!x.done))}}>继续未完成的题</button>}<button className="primary" onClick={leave}>返回</button></div>
  return <main className="inner stack practice"><div className="row practice-header"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='quiz'?'知识点测试 · ':session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
  {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
- <small>第 {index+1} / {list.length} 题{session.mode&&<span> · 已完成 {progress} 题</span>}{!i.done&&past(i)?' · 以前做过':''}</small></div>
+ <small>第 {index+1} / {list.length} 题{session.mode&&<span> · 已完成 {progress} 题</span>}</small></div>
  <Bar v={100*(exam?index+1:progress)/list.length}/>
  <Exercise {...props} i={i} key={i.id} exam={exam} next={advance} last={last} finish={finish}/>
  {list.length>1&&<><div className="row question-nav"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/>{!i.done&&!last&&!exam&&<button className="link" onClick={()=>move(index+1)}>暂时跳过<ChevronRight/></button>}</div>
  <div className="row question-numbers" role="group" aria-label="跳转到题目">{list.map((x,j)=>{
- const [state,label,mark]=numberState(x,past(x))
- return <button aria-current={index===j?'step':undefined} data-state={state} aria-label={'第 '+(j+1)+' 题，'+label} title={label} key={x.id} onClick={()=>move(j)}>{j+1}{mark&&<span aria-hidden="true">{mark}</span>}</button>
- })}</div>{session.mode&&list.some(x=>past(x)&&!x.done)&&<small>↺ 以前做过</small>}</>}</main>
+ const [state,label]=numberState(x,prior.get(x.question.id))
+ return <button aria-current={index===j?'step':undefined} data-state={state} aria-label={'第 '+(j+1)+' 题，'+label} title={label} key={x.id} onClick={()=>move(j)}>{j+1}</button>
+ })}</div></>}</main>
 }
 

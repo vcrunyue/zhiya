@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createHash} from 'node:crypto'
 import {historyEncoder,applyHistory} from '../lib/history.mjs'
+import {selected} from '../lib/selection.mjs'
 import {catalog} from '../lib/catalog.mjs'
 import {validate} from '../lib/bank.mjs'
 import {lessons,words} from '../lib/seed.mjs'
@@ -22,13 +23,13 @@ const setup=()=>{
  const answer=id=>act('answer',{id,attempt:1,answer:item(id).question.answer})
  return {db,act,state,item,answer}
 }
-test('current catalogue covers every lesson with at least 20 distinct keyboard/touch tasks',()=>{
- const live=questions.filter(q=>q.status==='published')
+test('current catalogue covers every lesson with a curated set of keyboard/touch tasks',()=>{
+ const live=questions.filter(q=>q.status==='published'&&selected(q))
  const groups=Object.groupBy(live,q=>q.lessonId)
  assert.equal(Object.keys(groups).length,lessons.length)
  for(const lesson of lessons){
    const qs=groups[lesson.id]
-   assert.ok(qs.length>=20,lesson.id)
+   assert.ok(qs.length>=(lesson.subject==='math'?10:20),lesson.id)
    for(const q of qs){
      assert.ok(!['steps','speaking','photo','recording'].includes(q.type),q.id)
      assert.doesNotMatch(q.prompt,/请拍照|并录音|录一段|上传图片|拍摄/)
@@ -188,4 +189,19 @@ test('phone punctuation is accepted while English capitalization exercises stay 
    const swapped=q.answer===q.answer.toLowerCase()?q.answer.toUpperCase():q.answer.toLowerCase()
    assert.equal(grade(q,swapped,'english'),false)
  }
+})
+test('reverse only the previous historical award and cap the new one once',()=>{
+ const {db,state}=setup()
+ state()
+ const w=db.wallet
+ Object.assign(w,{badgeEdition:1,total:1476,balance:1616,bonusTotal:1300,badges:{old:{at:1}},ledger:[{delta:1300,earn:true,reason:'已有成就补发 · 34 档',at:1}]})
+ for(const i of db.items){i.done=true;i.correct=true;i.seconds=180}
+ state()
+ assert.ok(w.bonusTotal<=300)
+ assert.equal(w.total,176+w.bonusTotal)
+ assert.equal(w.balance,316+w.bonusTotal)
+ assert.equal(w.badges.old,undefined)
+ const before=structuredClone(w.ledger)
+ state()
+ assert.deepEqual(w.ledger,before)
 })

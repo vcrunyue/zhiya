@@ -221,9 +221,23 @@ body:has(dialog[open]){overflow:hidden}
 .question-numbers button{position:relative}
 .question-numbers button[data-state=right]{--mark:var(--green)}
 .question-numbers button[data-state=miss]{--mark:var(--red)}
-.question-numbers button[data-state=pending],.question-numbers button[data-state=draft]{--mark:var(--accent)}
-.question-numbers button[data-state=past]{--mark:var(--muted)}
-.question-numbers button[data-state]:not([data-state=""]):not([aria-current]){color:var(--mark);background:color-mix(in srgb,var(--mark) 10%,var(--card));border-color:color-mix(in srgb,var(--mark) 44%,var(--line))}
-.question-numbers button span{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;background:var(--card);color:var(--mark);border:1px solid currentColor;border-radius:50%;width:17px;height:17px;font-size:13px;line-height:1;font-weight:700}
-.question-numbers button[aria-current]{outline:2px solid var(--accent);outline-offset:2px}
+.question-numbers button:is([data-state=right],[data-state=miss]):not([aria-current]){color:color-mix(in srgb,var(--mark) 80%,var(--ink));background:color-mix(in srgb,var(--mark) 13%,var(--card));border-color:transparent}
+.question-numbers button[aria-current=step]{background:color-mix(in srgb,var(--accent) 55%,#301812);color:white}
+
 @media(max-width:540px){.lesson-actions{display:grid;grid-template-columns:minmax(0,1fr)}.lesson-mode{grid-template-columns:minmax(0,1fr)}}
+.hero>div{position:relative;pointer-events:none}.hero>div button{pointer-events:auto}
+.hero .cover-art{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(90deg,transparent 38%,var(--sky) 78%);border:0;padding:0;display:flex;justify-content:flex-end;align-items:end;transform:none;box-shadow:none}
+.hero .cover-art svg{background:var(--sky);height:100%;width:auto;max-width:60%;mask-image:linear-gradient(90deg,transparent,#000 30%);animation:coverIn .32s ease-out}
+.cover-art .reader{transform-origin:0 80px;animation:readSoft 5s ease-in-out infinite}
+@keyframes readSoft{50%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes coverIn{from{opacity:.15}}
+@media(hover:hover){.cover-art:hover svg{filter:saturate(1.15)}}
+.covers{margin:auto;background:var(--card);color:var(--ink);width:min(94vw,820px);max-height:90dvh;border:0;border-radius:22px;padding:0}
+.covers::backdrop{background:#261a145c;backdrop-filter:blur(4px)}
+.covers section{padding:18px}.covers header{margin-bottom:16px}.covers section>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.covers section>div button{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;align-items:center;padding:4px 4px 8px;overflow:hidden}
+.covers button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent);background:var(--soft)}
+.covers button:disabled{opacity:1;color:var(--muted)}.covers button:disabled svg{filter:saturate(.58)}
+.covers small{display:flex;gap:4px;align-items:center}.covers button>svg[viewBox^="0 0 440"]{width:100%;height:auto;border-radius:10px}
+@media(max-width:720px){.covers section>div{grid-template-columns:repeat(2,1fr);gap:9px}.hero .cover-art svg{max-width:70%;margin-right:-8%;height:100%}.covers section{padding:12px}}
+@media(prefers-reduced-motion:reduce){.hero .cover-art *{animation:none!important}}

@@ -4,7 +4,7 @@ import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
 import {ArrowRight,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList,Ellipsis} from 'lucide-react'
 import {items,lesson,Bar,Speak,Rich,when} from './common'
-import Landscape from './Landscape'
+import Cover from './Cover'
 import {Rank} from './Extras'
 const subject={math:'数学',english:'英语',review:'到期复习'}
 const start=(play,list)=>{if(list.length){play({ids:list.map(i=>i.id),start:Math.max(0,list.findIndex(i=>!i.done))});window.scrollTo(0,0)}}
@@ -32,7 +32,7 @@ function Home({s,go,play,act}){
  const day=new Date(s.today).toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai'})
  const goal=s.plan.dates[s.today]?.goal
  return <div className="stack">
- <section className="hero"><Landscape/><div><span className="row"><CalendarDays size={17}/>{day}</span>
+ <section className="hero"><Cover s={s} act={act}/><div><span className="row"><CalendarDays size={17}/>{day}</span>
  <h1>你好，{s.user.name}！</h1><p>{goal||(done===t?(t?'今天的任务全部完成啦！':'今天可以自由探索喜欢的课程。'):'今天也一起进步一点点吧。')}</p>
  <button className="primary" onClick={()=>done===t?go('math'):start(play,s.tasks)}>{done===t?'探索课程':done?'继续学习':'开始学习'}<ArrowRight/></button></div></section>
  <div className="dashboard"><div className="stack">

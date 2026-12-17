@@ -26,7 +26,7 @@ export async function readDraft(id,rev,signal,latest=false){
  return (await response.json()).result
  }catch(e){if(wait&&!signal?.aborted)shortUntil=Date.now()+60000;throw e}
 }
-export const pollDelay=delay=>Date.now()<shortUntil?delay:120
+export const pollDelay=delay=>Date.now()<shortUntil?delay:35
 // A channel survives navigating away while a save is in flight. Writes for
 // the same item are serialized. Reads never wait behind a whole-page refresh.
 const channels=new Map()
@@ -84,7 +84,7 @@ function createChannel(item,act){
    pending=op
    if(!remember(item.id,pending))error='本机空间不足，请保持联网'
    publish()
-   schedule(delta.op?190:330)
+   schedule(delta.op?32:220)
  }
  async function flush(){
    clearTimeout(saveTimer);saveTimer=null

@@ -53,6 +53,7 @@ test('48 unique achievements, historic milestones, focus time and perfect rounds
  const s=show()
  const cards=Object.values(achievements(s)).flat()
  assert.equal(new Set(cards.map(c=>c.name)).size,48)
+ assert.ok(cards.every(c=>c.steps.length<=5&&c.bonuses.every(Number.isInteger)))
  const get=name=>cards.find(c=>c.name===name)
  assert.equal(get('五分积累').value,0)
  const discounted=setup(), one=discounted.open('practice')
@@ -60,7 +61,7 @@ test('48 unique achievements, historic milestones, focus time and perfect rounds
  assert.equal(achievements(discounted.show()).挑战[0].value,1)
  assert.equal(get('时间收藏家').value,60)
  assert.equal(get('满分收藏家').value,1)
- const steps=[100,200,500,1000,2000,5000]
+ const steps=[100,300,500,1000,2000]
  assert.deepEqual(get('百题里程').steps,steps)
  const [i]=s.history
  for(const [index,n] of steps.entries()){

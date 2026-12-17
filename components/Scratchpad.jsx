@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {PenLine,Eraser,Shapes,Square,Circle,Triangle,Minus,Undo2,Redo2,Trash2,Maximize2,Minimize2,Check,Settings2,X,CloudCheck,CloudOff,RefreshCw} from 'lucide-react'
+import {PenLine,Eraser,Shapes,Square,Circle,Triangle,Minus,Undo2,Redo2,Trash2,Maximize2,Minimize2,Check,Settings2,X,CloudOff} from 'lucide-react'
 import {boardTransform,drawStroke,readStrokes} from '../lib/sketch.mjs'
 import {readDraft,pollDelay} from './useDraft'
 import {uid,Rich} from './common'
@@ -118,8 +118,7 @@ export function Scratchpad({lines,change,ready,dirty,error,prompt,readOnly=false
    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
  },[popup])
  const shape=shapeTools.find(([id])=>id===tool)
- const Shape=shape?.[2]||Shapes,Sync=error?CloudOff:dirty||!ready?RefreshCw:CloudCheck
- const status=error||(dirty?'保存中':!ready?'同步中':'已同步')
+ const Shape=shape?.[2]||Shapes
  const button=(name,Icon,action,selected=false,disabled=false)=><button key={name} type="button" title={name} aria-label={name}
    aria-pressed={['画笔','橡皮擦','快捷图形'].includes(name)?selected:undefined} className={selected?'selected':''} disabled={disabled} onClick={action}><Icon/></button>
  const choose=key=>{setTool(key);pop('')}
@@ -150,7 +149,7 @@ export function Scratchpad({lines,change,ready,dirty,error,prompt,readOnly=false
      <span className="scratch-clear">{button('清空草稿',Trash2,()=>pop('clear'),false,!lines.length)}</span>
     </>}
     <span className="grow"/>
-    <span className={'scratch-sync'+(error?' failed':'')} role="status" aria-label={status} title={status}><Sync size={17}/>{(full||readOnly)&&status}</span>
+    {error&&<span className="scratch-sync failed" role="status"><CloudOff size={17}/>{error}</span>}
     {button(full?'退出全屏':'全屏草稿纸',full?Minimize2:Maximize2,()=>{pop('');expand(!full)})}
     {!full&&close&&button('收起草稿纸',X,close)}
     {popup==='shapes'&&<div className="scratch-options shape-choices">
@@ -163,7 +162,7 @@ export function Scratchpad({lines,change,ready,dirty,error,prompt,readOnly=false
     </div>}
     {popup==='clear'&&<div className="scratch-options scratch-warning"><b>清空这张草稿？</b><button type="button" onClick={()=>pop('')}>取消</button><button type="button" className="primary" onClick={()=>apply({remove:lines})}>清空</button></div>}
    </div>
-   {error&&!full&&!readOnly&&<small role="status">{error}</small>}
+
    <div className="scratch-surface">
      <Surface {...{tool,color,size,lines}} locked={readOnly||!ready} commit={s=>apply({add:[s]})}/>
    </div>
