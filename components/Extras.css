@@ -23,7 +23,7 @@
 .zy-balance>div{display:grid;gap:4px}
 .zy-balance>div+div{border-left:1px solid var(--line);padding-left:clamp(8px,1.3vw,18px)}
 .zy-balance b{font-size:1.1rem;overflow-wrap:anywhere}
-.zy-balance small,.zy-tier small,.zy-medal small,.zy-movement small{display:block;color:var(--muted);font-size:.82rem}
+.zy-balance small,.zy-tier small,.zy-movement small{display:block;color:var(--muted);font-size:.82rem}
 .zy-settings,.zy-wallet{font-variant-numeric:tabular-nums}
 .zy-wallet .zy-tabs{align-self:start}
 .zy-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:var(--bg);max-width:100%;width:fit-content}
@@ -37,13 +37,8 @@
 .zy-tier .stars svg{max-width:13px}
 .zy-tier.active,.zy-palettes button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
 .zy-tier .zy-badge{width:min(70px,90%)}
-.zy-medals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
-.zy-medal,.zy-movement{display:flex;align-items:center;gap:12px}
-.zy-medal{border:1px solid var(--line);border-radius:15px;padding:14px;line-height:1.6}
-.zy-medal:not(.active){color:var(--muted)}
-.zy-medal>span,.zy-icon{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--bg);width:42px;height:42px}
-.zy-medal.active>span{background:#fff1c4;color:#a0610c}
-.zy-medal small{font-size:.8rem}
+.zy-movement{display:flex;align-items:center;gap:12px}
+.zy-icon{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--bg);width:42px;height:42px}
 .zy-rules summary{cursor:pointer;font-weight:600}
 .zy-rules ul{font-size:.9rem;line-height:1.9;padding-left:1.4em;margin:15px 0 0}
 .zy-movement{padding:15px 0;line-height:1.6}
@@ -79,25 +74,9 @@
   .zy-tabs{display:grid;width:100%;grid-template-columns:repeat(3,1fr);gap:2px}
   .zy-tabs button{font-size:.8rem;min-width:0;padding-inline:3px}
   .zy-tabs button svg,.zy-movement .zy-icon{display:none}
-  .zy-medals{grid-template-columns:1fr}
   .zy-balance{gap:7px}
   .zy-balance small{font-size:.75rem}
   .zy-tiers{gap:5px}
   .zy-tier .stars svg{width:10px}
   .zy-tier small{font-size:.65rem}
 }
-
-.zy-wallet .medal-tabs button{min-height:44px;min-width:48px}
-.zy-medals{grid-template-columns:repeat(auto-fit,minmax(min(100%,254px),1fr));align-items:start}
-.zy-medal{align-items:flex-start}
-.zy-medal-body{flex:1;min-width:0}
-.zy-medal-body .zy-split{gap:2px 6px}
-.zy-medal-body .bar{margin:10px 0 4px;height:5px}
-.zy-medal-body details{padding:0;border:0;background:none}
-.zy-medal-body summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-size:.84rem;font-variant-numeric:tabular-nums}
-.zy-medal-body summary::-webkit-details-marker{display:none}
-.zy-medal-body details[open] svg{transform:rotate(180deg)}
-.zy-medal-body details div{display:flex;gap:5px;flex-wrap:wrap}
-.zy-medal-body details span{font-size:.76rem;border-radius:8px;background:var(--bg);padding:3px 6px}
-.zy-medal-body details .lit{color:var(--accent);background:var(--soft)}
-@media(max-width:600px){.zy-wallet .medal-tabs{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}}

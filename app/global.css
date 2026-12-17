@@ -63,14 +63,11 @@ details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}s
 .question-numbers button{flex:0 0 var(--number-size);height:var(--number-size);padding:0;font-variant-numeric:tabular-nums}
 .question-numbers button[aria-current=step]{background:var(--accent);color:var(--on,white);border-color:transparent}
 .practice{padding-top:26px;max-width:1150px}.work{max-width:810px;margin:auto;width:100%}.drawing{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-.paper canvas{background-color:#fffef6;background-image:radial-gradient(#dbcdb8 1px,transparent 1px);background-size:18px 18px;display:block;width:100%;margin-top:12px;border-radius:12px;touch-action:none;border:1px solid #eddfce}
 .question{padding:clamp(20px,4vw,46px);gap:22px}.question h2{font-size:1.4rem}.question input{font-size:1.15rem}.choice{justify-content:flex-start;text-align:left;padding:14px;gap:18px}.choice b,.pill{border-radius:10px;padding:3px 10px;background:var(--soft);color:var(--accent)}.choice.selected{border-color:var(--accent)}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.keys button{background:var(--bg);font-size:1.06rem}
 .media,audio{max-width:100%;max-height:350px}.feedback{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green);animation:enter .25s}.fail{color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--card));animation:shake .25s}.stars{display:inline-flex;gap:3px}
-.toast,.celebration{position:fixed;z-index:200;left:50%;bottom:12vh;translate:-50% 0;padding:12px 22px;background:var(--ink);color:var(--card);border-radius:18px;box-shadow:0 8px 32px #26171022;animation:enter .22s}
-.celebration{bottom:45%;width:245px;background:var(--card);color:var(--ink);flex-direction:column}.celebration svg{width:100px}.celebration i{position:absolute;top:50%;height:10px;width:6px;background:#f3b944;animation:pop 1.2s both}
+.toast{position:fixed;z-index:200;left:50%;bottom:12vh;translate:-50% 0;padding:12px 22px;background:var(--ink);color:var(--card);border-radius:18px;box-shadow:0 8px 32px #26171022;animation:enter .22s}
 .breeze{animation:float 14s infinite alternate ease-in-out}
-@keyframes pop{to{transform:rotate(var(--r)) translateY(170px);opacity:0}}
 @keyframes float{to{transform:translateX(35px)}}
 @keyframes enter{from{transform:translateY(8px);opacity:0}}
 @keyframes shake{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}

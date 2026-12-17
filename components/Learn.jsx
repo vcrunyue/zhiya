@@ -1,9 +1,9 @@
 import {currentRound,quizSize} from '../lib/rounds.mjs'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
-import {useState} from 'react'
-import {ArrowRight,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList} from 'lucide-react'
-import {items,lesson,Bar,Speak,Recorder,Rich,when} from './common'
+import {useState,useEffect,useRef} from 'react'
+import {ArrowRight,ChevronRight,ChevronLeft,Clock,BookOpen,CalendarDays,Calculator,Languages,RefreshCw,CheckCircle2,GraduationCap,Sparkles,Headphones,Target,ClipboardList,Ellipsis} from 'lucide-react'
+import {items,lesson,Bar,Speak,Rich,when} from './common'
 import Landscape from './Landscape'
 import {Rank} from './Extras'
 const subject={math:'数学',english:'英语',review:'到期复习'}
@@ -28,7 +28,7 @@ function Challenges({s,act,play}){
 function Home({s,go,play,act}){
  const done=s.tasks.filter(i=>i.done).length,t=s.tasks.length,all=items(s)
  const seconds=all.filter(i=>i.date===s.today).reduce((a,i)=>a+i.seconds,0)
- const due=s.tasks.filter(i=>i.kind==='review'&&!i.done)
+ const upcoming=s.exams.filter(e=>['ready','running'].includes(e.status)).length
  const day=new Date(s.today).toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Shanghai'})
  const goal=s.plan.dates[s.today]?.goal
  return <div className="stack">
@@ -47,31 +47,29 @@ function Home({s,go,play,act}){
  {!t&&<p>暂无安排，去课程中自由练习吧。</p>}
  </section>
  <Challenges s={s} act={act} play={play}/>
- <div className="two">{['math','english'].map((id,k)=><button key={id} className={'course '+id} onClick={()=>go(id)}><div className="grow"><h2>{subject[id]}</h2><small>{k?'基础知识体系 · 24 模块':'沪教版 · 五年级上册'}</small></div><BookOpen/></button>)}</div>
  </div>
  <div className="stack"><section className="panel stack"><div className="row"><h2 className="grow">学习时长</h2><Clock/></div>
  <div className="row"><div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}<small>分钟</small></b></div>
  <div className="grow"><b>目标 {s.target} 分钟</b><small>今日获得 {s.wallet.ledger.filter(l=>l.earn&&new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((a,l)=>a+l.delta,0)} 分</small></div></div></section>
  <Rank s={s} go={go}/>
- <button onClick={()=>go('exams')}><ClipboardList/>考试中心 · {s.exams.filter(e=>['ready','running'].includes(e.status)).length} 场待完成<ChevronRight/></button>
+ {upcoming>0&&<button onClick={()=>go('exams')}><ClipboardList/>考试中心 · {upcoming} 场待完成<ChevronRight/></button>}
  </div></div></div>
 }
-function Words({s,prefs}){
- const [index,set]=useState(0),[record,save]=useState(''),[show,flip]=useState(false)
+function Words({s,prefs,index=0,set}){
+ const [show,flip]=useState(false)
  const w=s.words[index]
  if(!w)return <p>暂无单词</p>
- const next=n=>{set((index+n+s.words.length)%s.words.length);flip(false);save('')}
+ const next=n=>{set((index+n+s.words.length)%s.words.length);flip(false)}
  return <div className="panel stack"><div className="row"><button onClick={()=>next(-1)}><ChevronLeft/>上一个</button><b className="grow">{index+1} / {s.words.length}</b><button onClick={()=>next(1)}>下一个<ChevronRight/></button></div>
  <div className="word" key={index}><h1>{w.word}</h1><p>{w.ipa}</p><Speak text={w.word} prefs={prefs}/></div>
  <button onClick={()=>flip(!show)}>{show?'隐藏释义':'看看意思'}</button>
  {show&&<><h2>{w.meaning}</h2><p>{w.forms}</p><b>常用搭配　{w.phrase}</b><p>{w.example}</p><Speak prefs={prefs} text={w.example} label="朗读例句"/></>}
- <Recorder key={index} value={record} onChange={save}/>
  </div>
 }
-function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
+function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab}){
  const l=s.lessons.find(x=>x.subject===page&&x.id===selection.lessonId)
  const select=value=>setSelection(prev=>({...prev,lessonId:value?.id}))
- const [mode,change]=useState('course'),[opening,setOpening]=useState(false)
+ const mode=tab||'course',change=setTab,[opening,setOpening]=useState(false)
  async function openRound(mode,restart){
    if(opening)return
    setOpening(true)
@@ -86,7 +84,17 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
  const qs=l=>s.questions.filter(q=>q.lessonId===l.id)
  const diag=ls.map(l=>qs(l).find(q=>!['speaking','steps','translation','writing'].includes(q.type))).filter(Boolean)
  const tests=s.history.filter(i=>i.kind==='diagnostic'&&i.done)
- if(l)return <div className="stack"><div><button onClick={()=>select(null)}><ChevronLeft/>返回目录</button></div><section className="panel stack">
+ const selectedUnit=useRef(),extra=useRef()
+ useEffect(()=>{
+   const row=selectedUnit.current
+   if(row)row.parentElement.scrollTop=Math.max(0,row.offsetTop-row.parentElement.offsetTop-10)
+ },[unit,l?.id,mode])
+ useEffect(()=>{
+   const close=e=>{if(extra.current&&(e.key==='Escape'||e.type==='pointerdown'&&!extra.current.contains(e.target)))extra.current.open=false}
+   document.addEventListener('pointerdown',close);document.addEventListener('keydown',close)
+   return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close)}
+ },[])
+ if(l)return <div className="stack"><div><button onClick={()=>select(null)}><ChevronLeft/>返回目录</button></div><section className="panel stack lesson-page">
  <small>{l.unit} {l.page&&' · 教材第 '+l.page+' 页'}</small><h1>{l.title}</h1><p><Rich text={l.note}/></p>
  <div className="note"><h3>看个例子</h3><Rich text={l.example}/></div>
  {eng&&<Speak prefs={prefs} text={(l.example||'').replace(/[^a-zA-Z .!?’,']/g,' ')} label="朗读英文"/>}
@@ -102,18 +110,24 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
  {finished?<button className="link" disabled={opening} onClick={()=>openRound(mode,round[0].round)}>{quiz?'重新测试':'再练一轮'}</button>:<small>{quiz?'抽题独立作答 · 每题一次':'全课练习 · 可用提示'}</small>}
  </div>
  })}</div>
- <small>首次答对得分，同一道题在练习、测试和每日任务中只计一次。</small>
+ <small>同一题首次答对得分，换入口不重复计分。</small>
  </section></div>
  return <div className="stack">
  <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>
  <div className="course-actions">
- {eng&&<><button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'课程':'单词卡'}</button><button onClick={()=>free(diag,'diagnostic')}><Target/>起点测评</button></>}
- <button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
- {mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}>单元自测</button>}
+ {eng&&<button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'返回课程':'单词卡'}</button>}
+ {mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}><Target/>单元自测</button>}
+ {eng?<details ref={extra} className="course-more">
+   <summary aria-label="更多练习" title="更多练习"><Ellipsis/></summary>
+   <div className="panel stack">
+     <button onClick={()=>free(diag,'diagnostic')}>起点测评</button>
+     <button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
+   </div>
+ </details>:<button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>}
  </div></div>
- {mode==='words'?<Words s={s} prefs={prefs}/>:<>
- <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} aria-pressed={unit===i} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.findLast(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
- <section className="panel stack">
+ {mode==='words'?<Words s={s} prefs={prefs} index={selection.word} set={word=>setSelection(prev=>({...prev,word}),true)}/>:<>
+ <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} ref={unit===i?selectedUnit:null} aria-pressed={unit===i} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.findLast(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
+ <section key={units[unit]} className="panel stack unit-lessons">
  <div className="row unitTitle"><h2 className="grow">{units[unit]}</h2>
  <Select className="unitSelect" aria-label={eng?'切换英语模块':'切换数学单元'} value={unit} onChange={e=>setUnit(+e.target.value)}>{units.map((u,i)=><option key={u} value={i}>{String(i+1).padStart(2,'0')}　{u}</option>)}</Select>
  </div>
@@ -122,8 +136,9 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go}){
  </section></div></>}
  </div>
 }
-function Review({s,free,play}){
- const [tab,set]=useState(0),[search,filter]=useState(''),[level,setLevel]=useState(0),[sub,subjectFilter]=useState('')
+function Review({s,free,play,tab:section,setTab}){
+ const names=['mistakes','due','all'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
+ const [search,filter]=useState(''),[level,setLevel]=useState(0),[sub,subjectFilter]=useState('')
  const all=items(s).filter(i=>i.attempts.length&&!i.pending).reverse()
  const due=s.tasks.filter(i=>i.kind==='review'&&!i.done)
  return <div className="stack">{!!due.length&&<button className="primary" onClick={()=>start(play,due)}>开始复习 · {due.length} 题</button>}

@@ -1,4 +1,5 @@
 'use client'
+import {WatchSketch,useLatestSketch} from './Scratchpad'
 import Composer from './Composer'
 import {PrintPaper} from './PaperExtras'
 import {Parts} from './MathGuide'
@@ -43,18 +44,9 @@ function Details({db,item:i}){
       {i.question.parts?<Parts q={i.question} item={i}/>:i.question.type==='speaking'&&/^\/api\?media=/.test(a.answer)?<audio controls src={a.answer}/>:<div className="p-text">{a.answer||'未作答'}</div>}
       <span className={a.correct?'p-ok':'p-bad'}>{a.correct===null?'待批改':a.correct?'正确':'错误'}</span>
     </div>)}
-    {i.sketch&&<Sketch value={i.sketch}/>}
+    {i.hasSketch&&<WatchSketch item={i}/>}
     {i.grader&&<div className="p-sub">由 {i.grader} 批改 · {dateLabel(i.gradedAt)}<div>{i.comment}</div></div>}
   </div>
-}
-function Sketch({value}){
-  try{
-    return <details><summary>查看草稿纸</summary>
-      <svg viewBox="0 0 800 700" style={{width:'100%',background:'#fff'}}>
-        {JSON.parse(value).map((s,i)=><polyline key={i} points={s.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={/^#[0-9a-f]{3,8}$/i.test(s.color)?s.color:'#333'} strokeWidth={s.width} strokeLinecap="round"/>)}
-      </svg>
-    </details>
-  }catch{return <small>暂时无法显示草稿。</small>}
 }
 function Records({db,items,grade,scope="history"}){
   const [show,set]=useState(null),[comment,note]=useState(''),[error,warn]=useState(''),[saving,busy]=useState(false)
@@ -70,7 +62,7 @@ function Records({db,items,grade,scope="history"}){
       <div key={i.id} className="p-row p-item">
         <div className="p-grow">
           <h4>{i.question.prompt}</h4>
-          <small>{i.paper||kindLabels[i.kind]} · {lessonOf(db,i)?.title} · {dateLabel(last(i))}</small>
+          <small>{i.paper||kindLabels[i.kind]} · {lessonOf(db,i)?.title} · {dateLabel(last(i)||i.sketchAt)}</small>
           <div><small>{duration(i.seconds)} · {i.attempts.length} 次作答 · {i.hints.length} 次提示 · {i.points} 分</small></div>
         </div>
         <span className={'p-tag '+(i.correct?'p-ok':i.pending?'':'p-bad')}>{verdict(i)}</span>
@@ -87,8 +79,8 @@ function Records({db,items,grade,scope="history"}){
     </Modal>}
   </>
 }
-export function Grading({state:db,act}){
-  const [filter,select]=useState('pending')
+export function Grading({state:db,act,tab,setTab}){
+  const filter=tab||'pending',select=setTab
   const rows=allItems(db).filter(i=>filter==='pending'?i.pending:i.grader)
   return <Box title={'作业批改 · '+rows.length} action={<Tabs value={filter} items={{pending:'待批改',graded:'已批改'}} onChange={select}/>}>
     <small>主观题批完后统一结算。</small>
@@ -117,7 +109,7 @@ function Calendar({db,days,day,select}){
 }
 export function History({state:db}){
   const [day,select]=useState(db.today),[result,set]=useState('all'),[subject,filter]=useState('all')
-  const items=allItems(db).filter(i=>i.attempts.length),days=new Set(items.map(i=>i.date))
+  const items=allItems(db).filter(i=>i.attempts.length||i.hasSketch).map(i=>!last(i)&&i.sketchAt?{...i,date:new Date(i.sketchAt+28800000).toISOString().slice(0,10)}:i),days=new Set(items.map(i=>i.date))
   const [full,range]=useState(false)
   const rows=items.filter(i=>(full||i.date===day)&&(subject==='all'||lessonOf(db,i)?.subject===subject)&&
     (result==='all'||(result==='miss'?first(i)===false:result==='hint'?i.hints.length:i.pending)))
@@ -187,8 +179,8 @@ function Breakdown({items}){
   </Box>
 }
 
-export function Overview({state:db,go}){
-  const [period,select]=useState('day'),[date,setDate]=useState(db.today)
+export function Overview({state:db,go,tab,setTab}){
+  const period=tab||'day',select=setTab,[date,setDate]=useState(db.today)
   const day=period==='day'?db.today:date
   const start=period==='week'?shift(day,-weekday(day)):period==='month'?day.slice(0,7)+'-01':day
   const nextMonth=shift(start,32).slice(0,7)+'-01'
@@ -197,6 +189,8 @@ export function Overview({state:db,go}){
   const all=allItems(db),items=all.filter(i=>i.date>=start&&i.date<=end)
   const stats=summary(items),done=db.tasks.filter(i=>i.done).length
   const lastAt=all.find(last)
+  const board=useLatestSketch(all.filter(i=>i.hasSketch&&!i.done&&i.sketchAt&&i.date<=db.today).sort((a,b)=>b.sketchAt-a.sketchAt)[0],period==='day')
+  const [watch,expand]=useState(false)
   const pending=all.filter(i=>i.pending).length
   const days=Array.from({length:totalDays},(_,i)=>shift(start,i))
   const trend=(totalDays===1?Array.from({length:7},(_,i)=>shift(db.today,i-6)):days).map(d=>{
@@ -228,6 +222,10 @@ export function Overview({state:db,go}){
       <Stat label="首次正确率" icon={Target} value={stats.first} caption={'最终正确率 '+stats.final}/>
       <Stat label="可用积分" icon={Coins} value={db.wallet.balance} caption={'可兑换 '+Math.floor(db.wallet.balance/db.rules.rate)+' 分钟'}/>
     </div>
+    {period==='day'&&board&&<Box title="最近的草稿" action={<button onClick={()=>expand(!watch)}>{watch?'收起':'查看草稿'}</button>}>
+      <div>{board.question.prompt}</div>
+      {watch&&<WatchSketch item={board}/>}
+    </Box>}
     {period!=='day'&&<Box title={period==='week'?'本周小结':'本月小结'}>
       {stats.done?<p>完成 {stats.done} 题，参加 {exams.length} 次已结算考试。{correctAfterRetry?'其中 '+correctAfterRetry+' 题在重试后答对了。':''}
         {weakList.length?'建议优先复习「'+weakList[0][0]+'」，本期首答出错 '+weakList[0][1]+' 次。':stats.first==='—'?'题目仍待批改。':'本期已批改的题目都一次答对了，可以尝试进阶练习。'}
@@ -294,8 +292,8 @@ export function Overview({state:db,go}){
 
 const paperStatus={ready:'未开考',running:'进行中',pending:'待批改',finished:'已完成'}
 
-export function Papers({state:db,act,go}){
-  const [compose,set]=useState(false),[show,open]=useState(null)
+export function Papers({state:db,act,go,tab,setTab}){
+  const compose=tab==='new',set=enabled=>setTab(enabled?'new':'list'),[show,open]=useState(null)
   if(compose)return <Composer db={db} act={act} close={()=>set(false)}/>
   return <Box title="考试安排" action={<button className="p-main" onClick={()=>set(true)}><Plus size={16}/>新建试卷</button>}>
     <Pages account={db.user.id} scope="exams" rows={db.exams} empty="可从发布的题库选择考题，或按知识点筛选后随机组卷">

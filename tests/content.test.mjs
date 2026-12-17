@@ -37,6 +37,8 @@ test('reject duplicate, numeric clone, invalid math, malformed choices, diagram 
     [{prompt:extra.prompt.replace('0.65','0.75')},/重复/],
     [{type:'calculate',prompt:'计算 3.75 × 2.4。',answer:'7'},/算式/],
     [{type:'calculate',prompt:'计算 3.75 × 2.4。',answer:'9',level:3},/2 星/],
+    [{type:'calculate',prompt:'计算 3.75 × 2.4。',answer:'9',level:2},/两位小数/],
+    [{type:'calculate',prompt:'计算 12 × 2.6。',answer:'31.2',level:1},/至少定为 2 星/],
     [{level:1,minutes:3},/1 星/],
     [{level:1,minutes:1,type:'multipart',parts:['谁？','多少？'],answer:'1|2'},/1 星/],
     [{level:5,minutes:2},/5 星/],

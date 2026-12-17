@@ -160,8 +160,8 @@ function Lessons({db,act}){
   </Box>
 }
 
-export default function ParentBank({state:db,act}){
-  const [page,go]=useState('questions')
+export default function ParentBank({state:db,act,tab,setTab}){
+  const page=tab||'questions',go=setTab
   const [modal,show]=useState(null)
   const cat=useCatalog(db)
   const qs=cat.ids.length?db.questions.filter(q=>cat.ids.includes(q.id)):cat.visible

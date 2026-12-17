@@ -1,0 +1,61 @@
+.scratch.panel{padding:10px;display:flex;flex-direction:column;gap:9px;position:relative;container-type:inline-size;min-width:0;border-radius:20px}
+.scratch-tools,.scratch-colors,.scratch-options,.scratch-sync,.scratch-options label{display:flex;align-items:center;gap:4px}
+.scratch .scratch-tools{position:relative;flex-wrap:wrap}
+.scratch-tools button{padding:7px;min-width:44px;min-height:44px;justify-content:center;flex:none;box-shadow:none;border-radius:12px;border:1px solid transparent;background:none;color:var(--ink)}
+.scratch-tools button.selected,.scratch-tools button[aria-pressed=true]{color:var(--accent);background:var(--soft)}
+.scratch-tools button:not(:disabled):hover{transform:none;background:var(--soft);border-color:transparent}
+.scratch-tools button:disabled{opacity:.32}
+.scratch-divider{height:23px;width:1px;background:var(--line);margin:0 3px}
+.scratch-tools i{display:inline-grid;place-items:center;border-radius:100%;width:29px;height:29px;color:white}
+.scratch-tools button.swatch{position:relative}
+.scratch-tools .swatch i{width:23px;height:23px}
+.scratch-tools .swatch svg{background:var(--card);padding:1px;border-radius:5px;width:15px;height:15px;position:absolute;bottom:4px;right:2px}
+.scratch-sync{color:var(--green);font-size:.82rem;gap:6px;padding:0 6px}
+.scratch-sync.failed,.scratch>small{color:var(--red)}
+.scratch-options{position:absolute;z-index:2;top:calc(100% + 6px);left:0;max-width:100%;width:max-content;box-shadow:0 12px 34px #3622061c;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px;flex-wrap:wrap;animation:enter .16s ease-out}
+.scratch-options label{padding:0 10px;gap:10px;min-height:44px;font-size:.88rem;width:100%}
+.scratch-options label input{padding:0;flex:1;width:100px}
+.scratch-options:not(.shape-choices,.scratch-warning){width:260px}
+.scratch-options.shape-choices button{flex-direction:column;gap:3px;min-width:56px;font-size:.8rem}
+.scratch-warning{gap:10px;padding-left:16px}
+.scratch-warning button.primary{background:var(--accent);color:var(--on,white);padding-inline:16px}
+.scratch-surface{position:relative;border-radius:13px;background-color:#fffef8;background-image:radial-gradient(#dbd2c1 .8px,transparent 1px);background-size:19px 19px;box-shadow:inset 0 0 0 1px #eadfcd;height:clamp(360px,62dvh,850px);min-height:0}
+.scratch-surface canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.scratch-surface canvas[data-tool=preview]{cursor:default;touch-action:pan-y}
+.scratch-surface canvas[data-tool=erase]{cursor:cell}
+.scratch-prompt{font-size:1rem;font-weight:550;max-height:min(20dvh,120px);overflow:auto;padding:3px 10px;overscroll-behavior:contain}
+.scratch-full{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:0;border:none;color:var(--ink);background:var(--card);overflow:hidden}
+.scratch-full::backdrop{background:#27221980}
+.scratch-full[open]{animation:enter .2s ease-out}
+.scratch-full .scratch{height:100%;border:none;border-radius:0;padding:10px 14px 14px;gap:6px}
+.scratch-full .scratch-tools{justify-content:center;flex:none}
+.scratch-full .scratch-surface{flex:1;height:auto}
+.scratch.readonly .scratch-surface{height:min(55dvh,520px)}
+@container (max-width:475px){
+ .scratch-tools{gap:1px}
+ .scratch-divider{display:none}
+ .scratch:not(.readonly) .scratch-sync:not(.failed){display:none}
+}
+.scratch-tools .scratch-clear{display:flex}
+.scratch-tools .color-clear{display:none}
+@container (max-width:360px){
+ .scratch-tools .scratch-clear{display:none}
+ .scratch-tools .color-clear{display:flex;width:100%}
+}
+@container (max-width:410px){
+ .scratch-tools .grow{display:none}
+ .scratch-tools .scratch-sync.failed{flex-basis:100%}
+ .scratch-tools .scratch-clear button{width:44px}
+ .scratch-tools button{flex:1}
+ .scratch-tools .scratch-options button{flex:none}
+ .scratch:not(.readonly) .scratch-tools>button[aria-label="收起草稿纸"]{display:none}
+}
+@media(max-width:520px){
+ .scratch.panel{padding:7px}
+ .scratch-surface{height:56dvh}
+ .scratch-full .scratch-prompt{font-size:.94rem}
+}
+@media(max-height:500px){
+ .scratch-full .scratch-prompt{display:none}
+ .scratch-full .scratch{padding:4px 8px}
+}

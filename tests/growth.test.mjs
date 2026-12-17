@@ -19,17 +19,17 @@ for(const first of ['practice','quiz','unit','daily']){
  test('shared first submission via '+first,()=>{
    const {show,open,answer}=setup()
    const ids={daily:show().tasks[0].id,practice:open('practice'),quiz:open('quiz'),unit:open('unit')}
-   assert.equal(answer(ids[first]).points,5)
-   assert.equal(answer(ids[first]).points,5)
+   assert.equal(answer(ids[first]).points,10)
+   assert.equal(answer(ids[first]).points,10)
    for(const key in ids)if(key!==first)assert.equal(answer(ids[key]).points,0)
    assert.equal(answer(open('unit')).points,0)
-   assert.equal(show().wallet.total,5)
+   assert.equal(show().wallet.total,10)
  })
 }
 test('switching modes retains hint discount and failed first answers',()=>{
  const {open,act,answer}=setup()
  act('hint',{id:open('practice')})
- assert.equal(answer(open('quiz')).points,2)
+ assert.equal(answer(open('quiz')).points,5)
  const other=setup()
  const id=other.open('practice')
  other.answer(id,'3')
@@ -37,13 +37,13 @@ test('switching modes retains hint discount and failed first answers',()=>{
  assert.equal(other.answer(id,'2',2).points,0)
 })
 test('pending manual work reserves first attempt before grading',()=>{
- const {open,answer,db,show}=setup('steps')
+ const {open,answer,db,show}=setup('writing')
  const id=open('quiz'),second=open('practice')
  assert.ok(answer(id).pending)
  answer(second)
  for(const q of [second,id])run(db,{role:'parent',name:'P'},'grade',{id:q,correct:true})
- assert.equal(show().wallet.total,5)
- assert.equal(db.items.find(i=>i.id===id).points,5)
+ assert.equal(show().wallet.total,10)
+ assert.equal(db.items.find(i=>i.id===id).points,10)
 })
 test('48 unique achievements, historic milestones, focus time and perfect rounds',()=>{
  const {show,open,answer,act}=setup()
@@ -54,7 +54,10 @@ test('48 unique achievements, historic milestones, focus time and perfect rounds
  const cards=Object.values(achievements(s)).flat()
  assert.equal(new Set(cards.map(c=>c.name)).size,48)
  const get=name=>cards.find(c=>c.name===name)
- assert.equal(get('五分积累').value,1)
+ assert.equal(get('五分积累').value,0)
+ const discounted=setup(), one=discounted.open('practice')
+ discounted.act('hint',{id:one});discounted.answer(one)
+ assert.equal(achievements(discounted.show()).挑战[0].value,1)
  assert.equal(get('时间收藏家').value,60)
  assert.equal(get('满分收藏家').value,1)
  const steps=[100,200,500,1000,2000,5000]

@@ -68,7 +68,7 @@ test('daily and weekly challenge are separate, masked, idempotent and partially 
  assert.throws(()=>run(f,parent,'challenge',{},at))
 })
 test('multipart exam waits for grading and never awards retake twice',()=>{
- const f=db(),q=math.find(x=>x.parts?.length===3&&x.level===5),manual=math.find(x=>x.type==='steps')
+ const f=db(),q=math.find(x=>x.parts?.length===3&&x.level===5),manual=questions.find(x=>x.type==='writing')
  const day=show(f).today
  const id=run(f,parent,'exam',{questionIds:[q.id,manual.id],title:'分问测试',minutes:20,date:day},at).id
  run(f,child,'startExam',{id},at)

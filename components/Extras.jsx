@@ -2,7 +2,6 @@
 import {useId,useRef,useState} from 'react'
 import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Wind,Palette,History,RotateCcw} from 'lucide-react'
 import {Stars,Bar,uid,when,Speak,sound,defaults} from './common'
-import {achievements} from '../lib/achievements.mjs'
 import Pagination from './Pagination'
 import './Extras.css'
 
@@ -76,46 +75,19 @@ export function Rank({s,go}){
   </section>
 }
 
-const categoryIcons={足迹:Sprout,坚持:Flame,复习:NotebookPen,挑战:Star,测试:Award,学科:GraduationCap}
-function Medal({card,Icon}){
-  const {name,goal,value,stage,steps,unit}=card
-  const target=steps[stage]??steps.at(-1)
-  const max=stage===steps.length
-  return <div className={'zy-medal'+(stage?' active':'')}>
-    <span><Icon size={22}/></span>
-    <div className="zy-medal-body">
-      <div className="zy-split"><b>{name}</b><small>{max?'已达成':stage+' / '+steps.length+' 档'}</small></div>
-      <small>{goal}</small>
-      <Bar v={value*100/target}/>
-      {steps.length>1?<details>
-        <summary>{fmt(value)}{!max&&' / '+fmt(target)} {unit}<ChevronDown size={15}/></summary>
-        <div>{steps.map(n=><span key={n} className={value>=n?'lit':''}>{value>=n?'✓ ':''}{fmt(n)}</span>)}</div>
-      </details>:<small>{stage?'已点亮':'尚未点亮'}</small>}
-    </div>
-  </div>
-}
-
 function Growth({s}){
-  const [category,choose]=useState('足迹')
-  const groups=achievements(s)
-  const medals=Object.values(groups).flat()
-  return <>
-    <h3>段位之路</h3>
-    <div className="zy-tiers">{metals.map(([name,cost],i)=>
-      <div key={name} className={'zy-tier'+(i===s.rank.index?' active':'')}>
-        <Badge index={i}/><b>{name}</b><small>{fmt(cost)} 分 / 星</small>
-        <Stars n={i<s.rank.index?5:i===s.rank.index?s.rank.stars:0}/>
-      </div>)}</div>
-    <small className="muted">兑换不影响段位。</small>
-    <div className="zy-split"><h3>成就收藏</h3><small>{medals.filter(m=>m.stage).length} / {medals.length} 已点亮</small></div>
-    <div className="zy-tabs medal-tabs" role="group" aria-label="成就分类">
-      {Object.keys(groups).map(key=><button key={key} aria-pressed={category===key} onClick={()=>choose(key)}>{key}</button>)}
-    </div>
-    <div className="zy-medals">{groups[category].map(card=>
-      <Medal key={card.name} card={card} Icon={categoryIcons[category]}/>)}</div>
-  </>
+ const w=s.wallet
+ const rows=[['答题积分',w.total-(w.bonusTotal||0)],['成就奖励',w.bonusTotal||0],['累计积分',w.total]]
+ return <>
+   <div className="zy-split"><h3>段位之路</h3><small>兑换不影响段位</small></div>
+   <div className="zy-tiers">{metals.map(([name,cost],i)=>
+    <div key={name} className={'zy-tier'+(i===s.rank.index?' active':'')} data-locked={i>s.rank.index}>
+      <Badge index={i}/><b>{name}</b><small>{fmt(cost)} 分 / 星</small>
+      <Stars n={i<s.rank.index?5:i===s.rank.index?s.rank.stars:0}/>
+    </div>)}</div>
+   <div className="zy-sources">{rows.map(([title,value])=><div key={title}><small>{title}</small><strong>{fmt(value)}</strong></div>)}</div>
+ </>
 }
-
 
 const labels={approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
 function Ledger({rows,kind,account}){
@@ -135,8 +107,8 @@ function Ledger({rows,kind,account}){
   </Pagination>
 }
 
-export function Wallet({s,act,msg,go}){
-  const [page,setPage]=useState('growth'), [op,choose]=useState('')
+export function Wallet({s,act,msg,go,tab,setTab}){
+  const page=tab||'growth',setPage=setTab,[op,choose]=useState('')
   const [busy,lock]=useState(false), [amount,input]=useState(''), [reason,write]=useState('')
   const ticket=useRef()
   const {wallet:w,user}=s,child=user.role==='child'
@@ -216,7 +188,7 @@ export function Wallet({s,act,msg,go}){
     </section>}
     <section className="panel stack">
       <div className="zy-tabs">
-        {[['growth','成长记录',Award],['flow','积分明细',History],['requests','兑换记录',Gamepad2]].map(([value,name,Icon])=>
+        {[['growth','段位进度',Award],['flow','积分明细',History],['requests','兑换记录',Gamepad2]].map(([value,name,Icon])=>
           <button key={value} aria-pressed={page===value} onClick={()=>setPage(value)}><Icon size={17}/>{name}</button>)}
       </div>
       {page==='growth'?<Growth s={s}/>:<Ledger account={s.user.id} key={page} kind={page} rows={page==='flow'?w.ledger:w.requests}/>}
@@ -231,6 +203,7 @@ export function Wallet({s,act,msg,go}){
         <li>每日挑战 {daily/100} 倍，每周压轴 {weekly/100} 倍。最终得分向下取整。</li>
         <li>一题多问按答对比例计分，向下取整。每期挑战只能得分一次。</li>
         <li>交卷后统一结算考试积分。有主观题时，等待家长批改完毕再入账。</li>
+        <li>成就每档只奖励一次，自动计入余额和段位。累计答题积分只统计做题所得。</li>
         <li>按整分钟申请兑换，零头和未用积分会一直保留。家长拒绝或撤销申请后，冻结的积分会退回余额。</li>
       </ul>
     </details>

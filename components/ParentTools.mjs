@@ -1,11 +1,11 @@
 export const types = {
   multipart:'一题多问',single:'单选',multiple:'多选',judge:'判断',fill:'填空',blanks:'多空填空',sort:'排序',match:'连线',
   calculate:'计算',equation:'方程',application:'应用',geometry:'图形',dictation:'听写',spell:'拼写',
-  cloze:'完形填空',reading:'阅读组合',translation:'翻译',writing:'写作',speaking:'跟读',steps:'解题过程'
+  cloze:'完形填空',reading:'阅读组合',translation:'翻译',writing:'写作'
 }
 export const states={published:'已发布',draft:'草稿',archived:'回收站'}
 export const subjects={math:'数学',english:'英语'}
-export const manual=['translation','writing','speaking','steps']
+export const manual=['translation','writing']
 export const optionTypes=['single','multiple','sort','match']
 export const multiBlank=['blanks','cloze','reading']
 export const kindLabels={dailyChallenge:'每日挑战',weeklyChallenge:'每周挑战',daily:'今日任务',review:'复习',free:'自由练习',exam:'考试',test:'专项测试',diagnostic:'测评'}

@@ -76,9 +76,9 @@ test('roles, hidden material, server-only answer and hint, snapshot',()=>{
   act('hint',i)
   db.questions[0].answer='4'
   db.questions[0].version++
-  assert.equal(ans(i).points,2)
+  assert.equal(ans(i).points,5)
   assert.equal(show().tasks[0].question.answer,'0.5')
-  assert.equal(show().wallet.balance,2)
+  assert.equal(show().wallet.balance,5)
   assert.equal(show().tasks[0].hints[0],'看一看')
 })
 test('plan share, week overrides, no duplicates, durable draft and time, Shanghai day rollover',()=>{
@@ -92,14 +92,14 @@ test('plan share, week overrides, no duplicates, durable draft and time, Shangha
   assert.equal(new Set(tasks.map(i=>i.question.id)).size,60)
   assert.deepEqual(tasks.map(i=>i.id),show().tasks.map(i=>i.id))
   const id=tasks[0].id
-  act('draft',{id,draft:'3',sketch:'paper'})
+  act('draft',{id,draft:'3',sketch:JSON.stringify([{color:'#433a30',width:3,points:[[10,15]]}])})
   act('time',{id,seconds:52})
   admin('plan',{weekday:30,weekend:10,ratio:50,dates:{'2026-12-15':{minutes:0,goal:'休息'}}})
   assert.equal(show().tasks.length,10)
   assert.equal(show().tasks[0].id,id)
   assert.equal(show().tasks[0].seconds,52)
   assert.equal(show().tasks[0].draft,'3')
-  assert.equal(show().tasks[0].sketch,'paper')
+  assert.deepEqual(JSON.parse(show().tasks[0].sketch)[0].points,[[10,15]])
   assert.equal(show(1).tasks.length,30)
   assert.equal(show(2).tasks.length,0)
   assert.equal(show(2).history.length,1)
@@ -124,9 +124,9 @@ test('failed first answer cannot be washed away; third attempt terminal; daily r
   ans(j,'2',1,1)
   assert.equal(ans(j,'1/2',2,1).points,0)
   const k=show(2).tasks[0]
-  assert.equal(ans(k,'1/2',1,2).points,5)
-  assert.equal(ans(k,'1/2',1,2).points,5)
-  assert.equal(show(2).wallet.total,5)
+  assert.equal(ans(k,'1/2',1,2).points,10)
+  assert.equal(ans(k,'1/2',1,2).points,10)
+  assert.equal(show(2).wallet.total,10)
   assert.equal(show(2).wallet.ledger.length,1)
 })
 test('free practice cannot award or advance review; spaced recall, mastery & ledger survive week',()=>{
@@ -140,11 +140,11 @@ test('free practice cannot award or advance review; spaced recall, mastery & led
     const tasks=show(day).tasks
     assert.equal(tasks.length,2)
     assert.ok(tasks.every(i=>i.kind==='review'))
-    for(const i of tasks) assert.equal(ans(i,'0.5',1,day).points,5)
+    for(const i of tasks) assert.equal(ans(i,'0.5',1,day).points,10)
     assert.equal(show(day).mastery.math,100)
     assert.equal(show(day+1).tasks.length,0)
   }
-  assert.equal(show(56).wallet.balance,60)
+  assert.equal(show(56).wallet.balance,120)
 })
 test('free practice cannot reveal fresh daily answers for points',()=>{
   const {show,ans,act}=home()
@@ -162,24 +162,24 @@ test('frozen balance, duplicate payment protection, cancellation, and atomic app
   const request={minutes:7,mutationId:'abc'}
   const r=act('redeem',request)
   assert.equal(r.id,act('redeem',request).id)
-  assert.equal(show().wallet.balance,35)
+  assert.equal(show().wallet.balance,40)
   assert.equal(show().wallet.frozen,70)
-  assert.throws(()=>act('redeem',{minutes:4}))
+  assert.throws(()=>act('redeem',{minutes:5}))
   assert.throws(()=>act('redeem',{minutes:1.5}))
   assert.throws(()=>admin('adjust',{delta:-55,reason:'测试'}))
   act('approve',r,0,parent)
   assert.throws(()=>admin('approve',r))
   assert.throws(()=>act('cancel',r))
   assert.equal(show().wallet.frozen,0)
-  assert.equal(show().wallet.balance,35)
+  assert.equal(show().wallet.balance,40)
   const r2=act('redeem',{minutes:3})
   act('cancel',r2)
   const r3=act('redeem',{minutes:2})
   admin('reject',r3)
   admin('direct',{minutes:2,reason:'线下兑换'})
-  assert.equal(show(7).wallet.balance,15)
-  assert.equal(show(7).wallet.total,5)
-  assert.equal(show(7).wallet.ledger.reduce((sum,item)=>sum+item.delta,0),15)
+  assert.equal(show(7).wallet.balance,20)
+  assert.equal(show(7).wallet.total,10)
+  assert.equal(show(7).wallet.ledger.reduce((sum,item)=>sum+item.delta,0),20)
 })
 
 test('exam draft, submit once after manual approval, retake zero',()=>{
@@ -205,13 +205,13 @@ test('exam draft, submit once after manual approval, retake zero',()=>{
   act('submitExam',r)
   assert.equal(show().exams[0].status,'finished')
   assert.equal(show().exams[0].items[0].question.answer,'0.5')
-  assert.equal(show().wallet.balance,105)
+  assert.equal(show().wallet.balance,110)
   const again=act('retake',r)
   act('draft',{id:show().exams[0].items[0].id,draft:'0.5'})
   act('submitExam',again)
   assert.equal(show().exams[0].status,'finished')
   assert.equal(show().exams[0].points,0)
-  assert.equal(show().wallet.balance,105)
+  assert.equal(show().wallet.balance,110)
 })
 test('server clock expires exams and ignores edits after timeout',()=>{
   const {db,show,act,admin}=home()
@@ -221,7 +221,7 @@ test('server clock expires exams and ignores edits after timeout',()=>{
   const id=show(1).exams[0].items[0].id
   act('draft',{id,draft:'0.5'},1)
   run(db,child,'draft',{id,draft:'1.5'},start+day+60000)
-  assert.equal(show(2).wallet.total,5)
+  assert.equal(show(2).wallet.total,10)
   assert.equal(show(2).exams[0].status,'finished')
   assert.equal(show(2).exams[0].submittedAt,start+day+60000)
 })
@@ -262,14 +262,14 @@ test('a review backlog leaves room for new work, errors reset the interval',()=>
   ans(q,'4',1,1)
   assert.equal(show(1).reviews.find(r=>r.questionId===q.question.id).due,'2026-12-15')
 })
-test('weekly math weighting balances 15/25/30/10/20 over four short weekdays',()=>{
+test('weekly math weighting balances 24/36/25/10/5 over four short weekdays',()=>{
   const {show,admin}=home(family(Array.from({length:50},(_,k)=>({id:'q'+k,level:k%5+1}))))
   admin('plan',{weekday:5,weekend:0,ratio:100})
   const counts=[0,0,0,0,0]
   for(let d=1;d<=4;d++) {
     for(const i of show(d).tasks) counts[i.question.level-1]++
   }
-  assert.deepEqual(counts,[3,5,6,2,4])
+  assert.deepEqual(counts,[5,7,5,2,1])
 })
 test('replacing a published question refreshes only unstarted assignments',()=>{
   const {db,show,act}=home(family([{id:'2'}]))
@@ -285,20 +285,20 @@ test('replacing a published question refreshes only unstarted assignments',()=>{
 test('only admin can set rules, stale and invalid updates fail, started work stays fixed',()=>{
  const {show,act,admin,ans}=home(family([{id:'2'},{id:'3'}]))
  const {rules,tasks:[i,j,k]}=show()
- assert.deepEqual(rules.stars,[5,10,20,50,100])
+ assert.deepEqual(rules.stars,[10,20,30,60,100])
  const change={...rules,stars:[11,15,20,50,100],hint:80}
  assert.throws(()=>act('saveRules',change,0,parent))
  assert.throws(()=>act('saveRules',change))
  for(const bad of [{stars:[1]},{rate:0},{hint:101},{daily:0},{weekly:1.2}])assert.throws(()=>admin('saveRules',{...change,...bad}))
  act('hint',{id:i.id})
- assert.equal(ans(j).points,5)
+ assert.equal(ans(j).points,10)
  admin('saveRules',change)
  assert.throws(()=>admin('saveRules',change))
  assert.equal(show().rules.revision,1)
- assert.equal(ans(i).points,2)
+ assert.equal(ans(i).points,5)
  act('hint',{id:k.id})
  assert.equal(ans(k).points,8)
- assert.equal(show().wallet.total,15)
+ assert.equal(show().wallet.total,23)
 })
 test('previous exchange rate remains attached to frozen points',()=>{
  const {show,admin,act}=home()
@@ -325,5 +325,5 @@ test('exam locks rules at start and legacy draft keeps old price',()=>{
  admin('saveRules',{...show().rules,stars:[25,30,40,50,60]})
  act('draft',{id:show().exams[0].items[0].id,draft:'0.5'})
  act('submitExam',exam)
- assert.equal(show().exams[0].points,5)
+ assert.equal(show().exams[0].points,10)
 })
