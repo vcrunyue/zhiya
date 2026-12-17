@@ -45,14 +45,14 @@ test('pending manual work reserves first attempt before grading',()=>{
  assert.equal(show().wallet.total,10)
  assert.equal(db.items.find(i=>i.id===id).points,10)
 })
-test('48 unique achievements, historic milestones, focus time and perfect rounds',()=>{
+test('44 unique achievements, historic milestones, focus time and perfect rounds',()=>{
  const {show,open,answer,act}=setup()
  const id=open('quiz')
  act('time',{id,seconds:3600})
  answer(id)
  const s=show()
  const cards=Object.values(achievements(s)).flat()
- assert.equal(new Set(cards.map(c=>c.name)).size,48)
+ assert.equal(new Set(cards.map(c=>c.name)).size,44)
  assert.ok(cards.every(c=>c.steps.length<=5&&c.bonuses.every(Number.isInteger)))
  const get=name=>cards.find(c=>c.name===name)
  assert.equal(get('五分积累').value,0)

@@ -1,14 +1,14 @@
 import {useState,useRef,useEffect} from 'react'
-import {Award,BookOpen,BookMarked,CalendarCheck,CalendarDays,ChartNoAxesColumn,Check,ChevronDown,Clock3,Coins,Crown,Diamond,Feather,Flame,Footprints,Gamepad2,Gem,GraduationCap,Headphones,Hourglass,Languages,Leaf,Lightbulb,Map,Medal,Mountain,NotebookPen,Puzzle,RefreshCw,Repeat2,Shapes,ShieldCheck,Sparkles,Sprout,Star,Sun,Target,Timer,Trophy,Waypoints,Calculator,Compass,Infinity as InfinityIcon,SquareCheckBig,TrendingUp,X} from 'lucide-react'
+import {Award,BookOpen,BookMarked,CalendarCheck,CalendarDays,ChartNoAxesColumn,Check,ChevronDown,Clock3,Coins,Crown,Diamond,Flame,Footprints,Gamepad2,Gem,GraduationCap,Headphones,Hourglass,Languages,Leaf,Medal,Mountain,NotebookPen,Puzzle,RefreshCw,Repeat2,Shapes,ShieldCheck,Sparkles,Sprout,Star,Sun,Target,Timer,Trophy,Waypoints,Calculator,Compass,Infinity as InfinityIcon,SquareCheckBig,TrendingUp,X} from 'lucide-react'
 import {remainingMinutes} from '../lib/minutes.mjs'
 import {Badge} from './Extras'
 import {Stars,Bar,sound} from './common'
 import './Awards.css'
 
 const categories=[
- ['steps','足迹',Footprints,[Sprout,Footprints,TrendingUp,ShieldCheck,Compass,Map,Shapes,Coins]],
+ ['steps','足迹',Footprints,[Sprout,Footprints,TrendingUp,ShieldCheck,Compass,Coins]],
  ['habits','坚持',Flame,[Hourglass,CalendarDays,Flame,CalendarCheck,Timer,Clock3,Languages,Target]],
- ['review','复习',RefreshCw,[RefreshCw,BookOpen,ShieldCheck,CalendarCheck,Repeat2,Lightbulb,Feather,Sun]],
+ ['review','复习',RefreshCw,[RefreshCw,BookOpen,ShieldCheck,CalendarCheck,Repeat2,Sun]],
  ['challenge','挑战',Mountain,[Coins,Leaf,Star,Mountain,Diamond,Crown,Sun,Gem]],
  ['tests','测试',Award,[BookMarked,SquareCheckBig,NotebookPen,GraduationCap,Trophy,Medal,Award,Crown]],
  ['subjects','学科',GraduationCap,[Calculator,Languages,ChartNoAxesColumn,Puzzle,Waypoints,Shapes,InfinityIcon,Headphones]]

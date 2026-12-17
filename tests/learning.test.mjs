@@ -249,3 +249,21 @@ test('minutes are credited only on approval and spent once by an admin without c
  assert.throws(()=>admin('useTime',{minutes:16}))
  assert.equal(w.balance,before)
 })
+test('remove four awards once, preserve other badges, remaining minutes and seen position',()=>{
+ const {db,state}=setup()
+ state()
+ const w=db.wallet
+ const entries=['知识地图','第一片叶','多面手','再想一步','举一反三'].map((name,j)=>[name+':1',{name,points:[150,10,70,70,70][j]}])
+ Object.assign(w,{badgeEdition:3,badges:Object.fromEntries(entries),balance:1306,total:370,bonusTotal:370,rewardSeen:{count:3,total:230},requests:[{minutes:1,status:'approved'}]})
+ for(let i=0;i<2;i++){
+   const s=state()
+   assert.equal(w.balance,946)
+   assert.equal(w.total,10)
+   assert.equal(w.bonusTotal,10)
+   assert.equal(w.requests[0].minutes,1)
+   assert.deepEqual(Object.keys(w.badges),['第一片叶:1'])
+   assert.deepEqual(w.rewardSeen,{count:1,total:10})
+   assert.equal(w.ledger.filter(x=>x.delta===-360).length,1)
+   assert.equal(s.celebration,undefined)
+ }
+})
