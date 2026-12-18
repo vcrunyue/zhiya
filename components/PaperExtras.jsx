@@ -51,7 +51,7 @@ export function PrintPaper({rows,title,minutes}){
  <p>{rows.length} 题　{minutes} 分钟　{mode==='test'&&'姓名 ______________　日期 __________'}</p>
  {rows.map((q,i)=><section key={q.id}>
  <b>{i+1}. {types[q.type]}　</b>
- {mode==='key'?<><Rich text={q.answer.replaceAll('|',' ｜ ')}/><p><Rich text={q.explanation}/></p>{q.speak&&<p>朗读材料　{q.speak}</p>}</>:<>
+ {mode==='key'?<><Rich text={q.answer.replaceAll('|',' ｜ ')}/><p><Rich text={q.explanation}/></p></>:<>
  <Rich text={q.prompt}/><Diagram data={q.diagram}/><Parts q={q}/>
  {q.image&&<img src={q.image} alt="题目配图"/>}
  {q.options?.map((x,j)=><p key={j}>{String.fromCharCode(65+j)}. <Rich text={x}/></p>)}

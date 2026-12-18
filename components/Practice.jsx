@@ -84,7 +84,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {q.parts&&!i.done&&<small>共 {q.parts.length} 问 · 一起提交{i.eligible?'，分问计分':''}</small>}
  {q.image&&<img className="media" src={q.image} alt="题目配图"/>}
  {q.audio&&<audio controls src={q.audio} ref={el=>{if(el)el.volume=prefs.volume?prefs.speech/100:0}}/>}
- {q.speak&&<Speak prefs={prefs} text={q.speak} label="播放发音"/>}
+ {!i.done&&q.speak&&(q.type==='dictation'||q.lessonId==='e19'||/听音|听一听|听句子|听对话|听写|听录音|听短文|听单词|听力/.test(q.prompt))&&<Speak prefs={prefs} text={q.speak} label="播放听力"/>}
  {wrong&&<div className="feedback fail">再试一次吧 · 还剩 {3-i.attempts.length} 次机会</div>}
  {!exam&&i.hints.map((h,n)=><div key={n} className="note"><Lightbulb size={16}/> <Rich text={h}/></div>)}
  {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':i.partResults?'答对 '+i.partResults.filter(Boolean).length+' / '+i.partResults.length+' 问':'看看解题思路'}</b>{(i.points>0||i.eligible)&&!i.pending&&<strong>+{i.points} 分</strong>}</div>

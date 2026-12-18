@@ -20,7 +20,6 @@ export function Preview({q,compact=false}){
     <Diagram data={q.diagram}/><Parts q={q}/>
     {q.image&&<img src={q.image} alt="题目配图"/>}
     {q.audio&&<audio controls preload="none" src={q.audio}/>}
-    {q.speak&&<small>朗读文本 · {q.speak}</small>}
     {q.options?.map((x,i)=><div key={i}>{i+1}. <Rich text={x}/></div>)}
     {q.rights?.length>0 && <div>右列 · {q.rights.join(' ｜ ')}</div>}
     {q.hints?.map((h,i)=><small key={i}>提示 {i+1} · {h}</small>)}

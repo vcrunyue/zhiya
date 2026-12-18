@@ -108,21 +108,31 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
    setSelection(prev=>({...prev,lessonId:id,focus:c?.id,english:ls.find(l=>l.id===id)?.unit||ls[0]?.unit}))
    window.scrollTo(0,0)
  }
+ function completed(card){
+   const source=ls.find(l=>l.id===card.lesson)
+   if(!source||!card.ids.length)return false
+   const round=currentRound(s.history,qs(source),'practice')
+   return card.ids.every(id=>round.some(i=>i.done&&i.question.id===id))
+ }
  async function start(mode,card,index){
    if(busy)return
    setBusy(true)
    try{
-     const round=currentRound(s.history,qs(lesson),mode)
+     const source=card?ls.find(l=>l.id===card.lesson):lesson
+     if(card&&index==null&&completed(card)){
+       await free(card.ids.map(id=>s.questions.find(q=>q.id===id)))
+       return
+     }
+     const round=currentRound(s.history,qs(source),mode)
      const restart=!card&&(mode==='quiz'||repeat)&&round.length&&round.every(i=>i.done)?round[0].round:undefined
-     const session=await act('free',{lessonId:lesson.id,mode,restart,focus:card?.id})
+     const session=await act('free',{lessonId:source.id,mode,restart,focus:card?.id})
      play(index==null?session:{...session,start:index})
      window.scrollTo(0,0)
    }catch{}finally{setBusy(false)}
  }
  if(lesson){
    const questions=qs(lesson),part=focus?focus.ids.map(id=>questions.find(q=>q.id===id)).filter(Boolean):[]
-   const round=currentRound(s.history,questions,'practice')
-   const finished=part.length>0&&part.every(q=>round.some(i=>i.done&&i.question.id===q.id))
+   const finished=focus&&completed(focus)
    const next=all.slice(all.indexOf(focus)+1).find(c=>c.ids.length)
    return <div className="em stack">
    <div className="row"><button onClick={()=>select()}><ChevronLeft/>返回地图</button>{focus&&<button onClick={()=>select(lesson.id)}>全部知识卡</button>}</div>
@@ -131,12 +141,16 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
     <small>{groups[focus.branch].name} · 第 {cards.indexOf(focus)+1} / {cards.length} 张</small>
     <h2>{focus.title}</h2><p>{focus.note}</p>
     <div className="note stack"><h2 lang="en">{focus.example}</h2><p>{focus.meaning}</p><div><Speak prefs={prefs} text={focus.example}/></div></div>
-    <div className="row"><button className="primary" disabled={busy||!part.length} onClick={()=>finished?free(part):start('practice',focus)}>{finished?'再练一次 · 不计分':'开始练习 · '+part.length+' 题'}<ArrowRight/></button>
+    <div className="row"><button className="primary" disabled={busy||!part.length} onClick={()=>start('practice',focus)}>{finished?'再练一次 · 不计分':'开始练习 · '+part.length+' 题'}<ArrowRight/></button>
     {next&&<button onClick={()=>select(next.lesson,next)}>下一张<ChevronRight/></button>}</div>
     <div className="em-questions">{part.map((q,k)=><button key={q.id} disabled={busy} onClick={()=>start('practice',focus,k)} data-stage={status([q.id])}><b>{k+1}</b><span>{types[q.type]||'练习'} · {q.level} 星</span><ChevronRight/></button>)}</div>
    </section>:<>
-   <div className="em-grid">{cards.map(c=><button className="em-card" key={c.id} onClick={()=>select(lesson.id,c)}>
-     <small data-stage={c.state}>{states[c.state]} · {c.ids.length} 题</small><h3>{c.title}</h3><span>{c.example}</span><ChevronRight/></button>)}</div>
+   <div className="em-grid">{cards.map(c=><article className="em-tile" key={c.id}>
+     <button className="em-card" disabled={busy||!c.ids.length} onClick={()=>start('practice',c)}>
+     <small data-stage={c.state}>{states[c.state]} · {c.ids.length} 题</small><b>{c.title}</b><span>{c.example}</span>
+     <strong>{completed(c)?'再练一次 · 不计分':c.state?'继续练习':'开始练习'}<ArrowRight size={17}/></strong></button>
+     <button className="em-guide" aria-label={c.title+'讲解与选题'} onClick={()=>select(lesson.id,c)}>讲解与选题</button>
+   </article>)}</div>
    {!topic&&<section className="panel stack"><p>{lesson.note}</p><p>{lesson.example}</p></section>}
    <div className="row"><button disabled={busy||!questions.length} onClick={()=>start('practice')}>{repeat?'再练全课':'全课练习'} · {questions.length} 题</button><button disabled={busy||!questions.length} onClick={()=>start('quiz')}><Target/>知识点测试</button><button disabled={!questions.length} onClick={()=>free([...questions].sort(()=>Math.random()-.5).slice(0,12),'test')}>单元自测</button></div>
    </>}
@@ -144,7 +158,7 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
  }
  return <div className="em stack">
  <div className="row"><h1 className="grow">英语地图</h1><button onClick={()=>change('words')}><Headphones/>单词卡</button></div>
- <button className="em-next" onClick={()=>{const c=recommend||all[0];select(c.lesson,c)}}><span className="grow"><small>{recommend?'建议下一步':'全部掌握 · 回顾'}　{all.filter(c=>c.state===2).length} / {all.length}</small><b>{(recommend||all[0]).title}</b></span><ArrowRight/></button>
+ <button className="em-next" disabled={busy} onClick={()=>start('practice',recommend||all[0])}><span className="grow"><small>{recommend?'建议下一步':'全部掌握 · 回顾'}　{all.filter(c=>c.state===2).length} / {all.length}</small><b>{(recommend||all[0]).title}</b></span><ArrowRight/></button>
  <MapTree {...{storage,groups,select,recommend}}/>
  <div className="row"><button onClick={()=>free(diag,'diagnostic')}>起点测评</button><button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
  {ls.filter(l=>!topics[l.id]).map(l=><button key={l.id} onClick={()=>select(l.id)}>{l.title}</button>)}</div>

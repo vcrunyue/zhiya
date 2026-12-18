@@ -37,8 +37,13 @@
 .em-leaves button:after{left:-25px}
 .em-leaves button[data-stage="2"]{background:color-mix(in srgb,var(--green) 10%,var(--card))}
 .em-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
-.em .em-card{display:grid;grid-template-columns:1fr auto;gap:8px;padding:20px;border-radius:18px}
-.em-card svg{grid-column:2;grid-row:1/4}
+.em-tile{position:relative;min-width:0;container-type:inline-size}
+.em .em-card{display:grid;width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-items:start;justify-items:start;gap:8px;padding:18px 18px 10px;border-radius:18px}
+.em-card b{font-size:1.1rem}
+.em-card strong{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--accent);font-size:.9rem}
+.em .em-guide{position:absolute;bottom:10px;right:12px;border:none;background:transparent;min-height:44px;padding:6px;font-size:.86rem;color:var(--muted)}
+.em .em-guide:hover{background:var(--soft);color:var(--ink)}
+@container(max-width:16rem){.em .em-card{padding-bottom:53px}.em .em-guide{right:auto;left:12px}}
 .em-card span{font-weight:500;overflow-wrap:anywhere}
 .em-questions{display:grid;gap:8px}
 .em-questions button span{flex:1;overflow-wrap:anywhere}
