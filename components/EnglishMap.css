@@ -61,3 +61,9 @@
  .em-bar{justify-content:center;padding:9px}.em-key{gap:9px}
 }
 @media(prefers-reduced-motion:reduce){.em-fold,.em-main svg{transition:none}}
+.em .em-lesson-actions{justify-content:flex-start;flex-wrap:nowrap}
+.em .em-lesson-actions button{white-space:nowrap;min-height:44px}
+@media(max-width:420px){
+ .em .em-lesson-actions button{padding-inline:10px;gap:4px}
+ .em-lesson-actions button span{display:none}
+}
