@@ -1,7 +1,7 @@
 import {useState,useRef,useLayoutEffect} from 'react'
 import {ChevronDown,ChevronRight,ChevronLeft,Headphones,Minus,Plus,Target,ArrowRight} from 'lucide-react'
 import {branches,topics,progress} from '../lib/englishMap.mjs'
-import {items,Speak} from './common'
+import {items,Speak,types} from './common'
 import {currentRound} from '../lib/rounds.mjs'
 import './EnglishMap.css'
 
@@ -133,7 +133,7 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
     <div className="note stack"><h2 lang="en">{focus.example}</h2><p>{focus.meaning}</p><div><Speak prefs={prefs} text={focus.example}/></div></div>
     <div className="row"><button className="primary" disabled={busy||!part.length} onClick={()=>finished?free(part):start('practice',focus)}>{finished?'再练一次 · 不计分':'开始练习 · '+part.length+' 题'}<ArrowRight/></button>
     {next&&<button onClick={()=>select(next.lesson,next)}>下一张<ChevronRight/></button>}</div>
-    <div className="em-questions">{part.map((q,k)=><button key={q.id} disabled={busy} onClick={()=>start('practice',focus,k)} data-stage={status([q.id])}><b>{k+1}</b><span>{q.prompt}</span><ChevronRight/></button>)}</div>
+    <div className="em-questions">{part.map((q,k)=><button key={q.id} disabled={busy} onClick={()=>start('practice',focus,k)} data-stage={status([q.id])}><b>{k+1}</b><span>{types[q.type]||'练习'} · {q.level} 星</span><ChevronRight/></button>)}</div>
    </section>:<>
    <div className="em-grid">{cards.map(c=><button className="em-card" key={c.id} onClick={()=>select(lesson.id,c)}>
      <small data-stage={c.state}>{states[c.state]} · {c.ids.length} 题</small><h3>{c.title}</h3><span>{c.example}</span><ChevronRight/></button>)}</div>
