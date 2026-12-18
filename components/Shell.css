@@ -172,7 +172,7 @@
 .review-prompt{transition:height .32s ease}
 @supports selector(details::details-content) and (interpolate-size:allow-keywords){
  details:not(.course-more){interpolate-size:allow-keywords}
- details:not(.course-more)::details-content{block-size:0;overflow:clip;opacity:0;transition:block-size .32s cubic-bezier(.22,.8,.27,1),opacity .23s,content-visibility .32s allow-discrete}
+ details:not(.course-more)::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;opacity:0;transition:block-size .32s cubic-bezier(.22,.8,.27,1),opacity .23s,content-visibility .32s allow-discrete}
  details[open]:not(.course-more)::details-content{block-size:auto;opacity:1}
 }
 .paper summary::after{transition:transform .3s,margin .3s}

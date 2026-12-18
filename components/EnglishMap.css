@@ -13,7 +13,7 @@
 .em [data-stage]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--status);flex:none}
 .em-key span:before,.em-card small:before{margin-right:6px}
 .em-controls button{padding:6px;min-width:44px;min-height:44px;font-variant-numeric:tabular-nums}
-.em-window{max-height:clamp(320px,63dvh,760px);overflow:auto;touch-action:none;user-select:none;background:radial-gradient(var(--line) .85px,transparent 1px) 0 0/19px 19px}
+.em-window{scroll-padding:12px;max-height:clamp(320px,63dvh,760px);overflow:auto;touch-action:none;user-select:none;background:radial-gradient(var(--line) .85px,transparent 1px) 0 0/19px 19px}
 .em-chart{display:flex;align-items:center;padding:22px;min-width:42rem;max-width:60rem;margin:auto}
 .em-root{padding:16px 20px;border-radius:16px;background:var(--green);color:var(--card);position:relative;flex:none}
 .em-list{flex:1;margin-left:24px}
@@ -29,7 +29,8 @@
 .em-main[aria-expanded=true] svg{transform:rotate(180deg)}
 .em-fold{flex:1;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .22s}
 .em-main[aria-expanded=true]+.em-fold{grid-template-rows:1fr;opacity:1}
-.em-fold>div{overflow:hidden}
+/* Keep the folding clip outside the hover stroke and keyboard focus ring. */
+.em-fold>div{min-height:0;overflow:hidden;margin:-6px;padding:6px}
 .em-leaves{position:relative;margin-left:24px;padding-left:24px;display:grid;gap:8px}
 .em-leaves:before{content:'';position:absolute;left:0;top:26px;bottom:26px;border-left:2px solid var(--wire)}
 .em-leaves:after{content:'';position:absolute;top:50%;right:100%;width:24px;border-top:2px solid var(--wire)}

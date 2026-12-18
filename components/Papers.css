@@ -4,7 +4,7 @@
 .paper summary::after{content:"";height:8px;width:8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 8px 4px;flex:none}
 .paper details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .paper-picker{border:1px solid var(--line);padding:0 13px;border-radius:14px;align-self:start}
-.paper-picker>div{max-height:260px;overflow:auto;overscroll-behavior:contain}
+.paper-picker>div{max-height:260px;overflow:auto;scroll-padding:6px;padding-inline:6px;margin-inline:-6px;overscroll-behavior:contain}
 .paper-picker label{display:flex;gap:10px;align-items:center;cursor:pointer}
 .paper-filters,.paper-grid,.paper-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
 .paper-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,98px),1fr))}
