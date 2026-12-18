@@ -41,7 +41,7 @@ test('pending manual work reserves first attempt before grading',()=>{
  const id=open('quiz'),second=open('practice')
  assert.ok(answer(id).pending)
  answer(second)
- for(const q of [second,id])run(db,{role:'parent',name:'P'},'grade',{id:q,correct:true})
+ for(const q of [second,id])run(db,{role:'admin',name:'P'},'grade',{id:q,correct:true})
  assert.equal(show().wallet.total,10)
  assert.equal(db.items.find(i=>i.id===id).points,10)
 })

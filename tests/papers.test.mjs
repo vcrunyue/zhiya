@@ -41,7 +41,8 @@ test('private paper snapshot, review, optional collection and account-scoped tem
  const p={title:'专项',minutes:10,date,drafts:[draft],questionIds:[draft.id]}
  assert.throws(()=>run(d,parent,'exam',p))
  run(d,admin,'paperTemplate',{name:'A',settings:config})
- assert.equal(view(d,parent).templates.length,0)
+ assert.throws(()=>view(d,parent),/无权/)
+ assert.equal(view(d,child).templates.length,0)
  assert.equal(view(d,admin).templates.length,1)
  const {id}=run(d,admin,'exam',p)
  const i=d.exams[0].items[0]

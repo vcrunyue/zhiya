@@ -6,7 +6,7 @@ import {run,view,grade,adaptive} from '../lib/logic.mjs'
 import {upgradeMath} from '../lib/store.mjs'
 import {issue,normalize} from '../components/ParentTools.mjs'
 const math=questions.filter(q=>q.lessonId.startsWith('m'))
-const child={role:'child',id:'kid'},parent={role:'parent',id:'parent'}
+const child={role:'child',id:'kid'},admin={role:'admin',id:'admin'}
 const db=()=>structuredClone({questions,lessons,words,versions:[]})
 const at=Date.parse('2026-12-14T02:00:00Z')
 const show=f=>view(f,child,at)
@@ -65,12 +65,12 @@ test('daily and weekly challenge are separate, masked, idempotent and partially 
  assert.equal(f.wallet.balance,expected)
  assert.equal(item.partResults[0],false)
  assert.equal(item.done,true)
- assert.throws(()=>run(f,parent,'challenge',{},at))
+ assert.throws(()=>run(f,admin,'challenge',{},at))
 })
 test('multipart exam waits for grading and never awards retake twice',()=>{
  const f=db(),q=math.find(x=>x.parts?.length===3&&x.level===5),manual=questions.find(x=>x.type==='writing')
  const day=show(f).today
- const id=run(f,parent,'exam',{questionIds:[q.id,manual.id],title:'分问测试',minutes:20,date:day},at).id
+ const id=run(f,admin,'exam',{questionIds:[q.id,manual.id],title:'分问测试',minutes:20,date:day},at).id
  run(f,child,'startExam',{id},at)
  const [i,j]=f.exams[0].items
  run(f,child,'draft',{id:i.id,draft:q.answer.split('|').slice(0,2).join('|')},at)
@@ -78,7 +78,7 @@ test('multipart exam waits for grading and never awards retake twice',()=>{
  run(f,child,'submitExam',{id},at)
  assert.equal(show(f).exams[0].items[0].partResults,undefined)
  assert.equal(f.wallet.balance,0)
- run(f,parent,'grade',{id:j.id,correct:false},at)
+ run(f,admin,'grade',{id:j.id,correct:false},at)
  assert.equal(f.wallet.balance,66)
  const again=run(f,child,'retake',{id},at).id
  run(f,child,'draft',{id:f.exams[0].items[0].id,draft:q.answer},at)

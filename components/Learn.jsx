@@ -217,7 +217,7 @@ export default function Learn(props){
  if(page==='home')return <Home {...props}/>
  if(page==='review')return <Review {...props} free={free}/>
  if(page==='exams')return <div className="stack">
- {!s.exams.length&&<div className="panel">暂时没有试卷，家长可以在试卷管理中创建。</div>}
+ {!s.exams.length&&<div className="panel">暂时没有试卷，管理员可以在试卷管理中创建。</div>}
  {s.exams.map(e=><div className="row panel" key={e.id}><ClipboardList/><div className="grow"><h3>{e.title}{e.retake?' · 重考':''}</h3><small>{e.date}　{e.minutes} 分钟　{e.items.length} 题</small></div>
  {e.status==='pending'?'待批改':e.status==='finished'?<><b>+{e.points} 分</b><button onClick={()=>start(play,e.items)}>查看试卷</button><button onClick={async()=>play({examId:(await act('retake',{id:e.id})).id})}>重考 · 不计分</button></>:<button disabled={s.today<e.date} className="primary" onClick={async()=>{if(e.status==='ready'){if(!confirm('考试限时 '+e.minutes+' 分钟，离开页面仍会计时。确定开考？'))return;await act('startExam',{id:e.id})}play({examId:e.id})}}>{e.status==='ready'?'开始考试':'继续考试'}</button>}</div>)}</div>
  return <Course key={page} {...props} free={free}/>

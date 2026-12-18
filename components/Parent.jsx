@@ -1,7 +1,7 @@
 'use client'
 import Select from './Select'
 import {useState} from 'react'
-import {CalendarPlus, UserPlus, X, User, ChevronRight} from 'lucide-react'
+import {CalendarPlus, X, User, ChevronRight} from 'lucide-react'
 import {Box, Modal, Field, LessonOptions} from './ParentCommon'
 import ParentBank from './ParentBank'
 import {Overview, History, Grading, Papers} from './ParentStudy'
@@ -73,25 +73,21 @@ function Accounts({state,act}){
       set(null)
     }catch(ex){warn(ex.message)}
   }
-  const remove=u=>{
-    if(confirm('移除家长账号“'+u.name+'”？该账号将无法继续登录。'))act('removeUser',{id:u.id}).catch(()=>{})
-  }
-  return <Box title="家庭成员" action={<button className="p-main" onClick={()=>open({})}><UserPlus size={16}/>新增家长</button>}>
+  return <Box title="账号管理">
 
     <div className="p-list">{state.users.map(u=><div className="p-item p-row member-line" key={u.id}>
       <User size={21}/>
-      <div className="p-grow"><h4>{u.name} <span className="p-tag">{{admin:'管理员',parent:'家长',child:'学生'}[u.role]}</span></h4>
+      <div className="p-grow"><h4>{u.name} <span className="p-tag">{{admin:'管理员',child:'学生'}[u.role]}</span></h4>
         <small>{u.login}{u.id===state.user.id?' · 当前账号':''}</small>
       </div>
-      <div className="p-row member-tools"><button onClick={()=>open(u)}>编辑</button>
-      {u.role==='parent'&&<button onClick={()=>remove(u)}>移除</button>}</div>
+      <div className="p-row member-tools"><button onClick={()=>open(u)}>编辑</button></div>
     </div>)}</div>
-    {editing&&<Modal title={editing.id?'编辑账号':'新增家长'} close={()=>set(null)}>
+    {editing&&<Modal title="编辑账号" close={()=>set(null)}>
       <form onSubmit={save} className="p-stack" autoComplete="off">
         <Field title="显示名称"><input name="name" required maxLength={24} defaultValue={editing.name}/></Field>
         <Field title="登录账号"><input name="login" required minLength={2} maxLength={50} defaultValue={editing.login}/></Field>
-        <Field title={'密码（8 至 128 位'+(editing.id?'，留空保留当前密码':'')+'）'}><input name="password" autoComplete="new-password" type="password" required={!editing.id} minLength={8} maxLength={128}/></Field>
-        {editing.id&&<small>修改密码后，该账号需要重新登录。</small>}
+        <Field title="密码（8 至 128 位，留空保留当前密码）"><input name="password" autoComplete="new-password" type="password" minLength={8} maxLength={128}/></Field>
+        <small>修改密码后，该账号需要重新登录。</small>
         {error&&<p role="alert" className="p-bad">{error}</p>}
         <button className="p-main">保存账号</button>
       </form>

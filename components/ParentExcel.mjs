@@ -29,7 +29,7 @@ export async function exportBank(db,qs,kind){
   const tips=wb.addWorksheet('填写说明')
   tips.columns=[{header:'题型',width:22},{header:'说明',width:88}]
   for(const [type,name] of Object.entries(types))tips.addRow([name,
-    manual.includes(type)?'在参考答案中写明评分要点，由家长批改。':
+    manual.includes(type)?'在参考答案中写明评分要点，由管理员批改。':
     multiBlank.includes(type)?'题干用三个下划线 ___ 代表每个空。答案按顺序用半角 | 分隔。':
     type==='match'?'选项填左列文字。答案填对应的右列文字。各项用半角 | 分隔。':
     type==='sort'?'选项和答案均用半角 | 分隔，答案填写正确顺序。':

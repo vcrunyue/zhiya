@@ -14,10 +14,10 @@ import {AchievementHall,Celebration,Balance} from '../components/Awards'
 import Practice from '../components/Practice'
 import '../components/Shell.css'
 const RewardRules=dynamic(()=>import('../components/RewardRules'))
-const Parent=dynamic(()=>import('../components/Parent'),{loading:()=> <p>正在打开管理台…</p>})
+const Admin=dynamic(()=>import('../components/Parent'),{loading:()=> <p>正在打开管理台…</p>})
 const study=[['home','学习首页',House],['math','数学',Calculator],['english','英语',Languages],['review','复习与错题',BookOpenCheck],['exams','考试中心',ClipboardList],['wallet','段位与积分',Coins],['achievements','成就馆',Trophy]]
-const adult=[['overview','学习概览',ChartNoAxesCombined],['history','学习记录',History],['plans','学习计划',CalendarDays],['grading','作业批改',CheckCheck],['papers','试卷管理',NotebookPen],['wallet','积分管理',Coins],['achievements','成就馆',Trophy],['bank','课程与题库',FolderOpen],['rules','积分规则',Award],['accounts','家庭成员',Users]]
-const linksFor=s=>[...(s?.user.role==='child'?study:adult.filter(([id])=>s?.user.role==='admin'||!['accounts','bank','rules'].includes(id))),['settings','设置',Settings]]
+const adult=[['overview','学习概览',ChartNoAxesCombined],['history','学习记录',History],['plans','学习计划',CalendarDays],['grading','作业批改',CheckCheck],['papers','试卷管理',NotebookPen],['wallet','积分管理',Coins],['achievements','成就馆',Trophy],['bank','课程与题库',FolderOpen],['rules','积分规则',Award],['accounts','账号管理',Users]]
+const linksFor=s=>[...(s?.user.role==='child'?study:s?.user.role==='admin'?adult:[]),['settings','设置',Settings]]
 function Brand(){return <div className="brand"><img width="41" src="/leaf.svg" alt=""/>知芽<span>ZHIYA</span></div>}
 function Login({act,demo}){
  const [show,setShow]=useState(false),[busy,setBusy]=useState(false)
@@ -115,7 +115,7 @@ export default function App(){
  <Balance s={s} go={go}/>
  <button className="link account" aria-label="个人设置" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span><span className="display-name">{s.user.name}</span></button></header>
  <div className="inner" key={active}>{demo&&<small>预览环境 · 仅使用模拟数据</small>}
- {active==='rules'&&s.user.role==='admin'?<RewardRules {...shared}/>:active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:active==='achievements'?<AchievementHall {...shared}/>:child?<Learn {...shared}/>:<Parent {...shared}/>}</div>
+ {active==='rules'&&s.user.role==='admin'?<RewardRules {...shared}/>:active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:active==='achievements'?<AchievementHall {...shared}/>:child?<Learn {...shared}/>:<Admin {...shared}/>}</div>
  </main>
  <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{({review:'复习',grading:'批改'})[id]||label.replace(/^学习/,'')}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
  {toast&&<div className="toast" role="status">{toast}</div>}

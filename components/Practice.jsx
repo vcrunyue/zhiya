@@ -30,7 +30,7 @@ function Input({q,value,onChange,math}){
  const n=q.prompt.match(/_{2,}/g)?.length||q.blankCount||2
  return <div className="stack">{Array.from({length:n},(_,i)=><input key={i} inputMode={math?'decimal':'text'} aria-label={'第 '+(i+1)+' 空'} placeholder={'第 '+(i+1)+' 空'} value={a[i]||''} onChange={e=>update(i,e.target.value,n)}/>)}</div>
  }
- if(['writing','steps','translation'].includes(q.type))return <textarea value={value} rows="5" placeholder="写下你的答案，提交后由家长批改" onChange={e=>onChange(e.target.value)}/>
+ if(['writing','steps','translation'].includes(q.type))return <textarea value={value} rows="5" placeholder="写下你的答案，提交后由管理员批改" onChange={e=>onChange(e.target.value)}/>
  return <Entry {...{value,onChange,math}}/>
 }
 function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){

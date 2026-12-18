@@ -47,7 +47,7 @@ export function QuestionForm({db,source,close,save,paper=false}){
       {source.dynamic&&<small>编辑保存后将固定为当前参数。</small>}
       {raw.diagram&&<button onClick={()=>set({...raw,diagram:null})}>移除图示</button>}
       {optionTypes.includes(type)&&<Field title={type==='match'?'左列选项，用 | 分隔':'选项请用 | 分隔'}><textarea {...bind('options')}/></Field>}
-      <Field title={manual.includes(type)?'评分要点 · 交家长批改':helper[type]||'正确答案'+(multiBlank.includes(type)?'，按顺序用 | 分隔':'')}>
+      <Field title={manual.includes(type)?'评分要点 · 交管理员批改':helper[type]||'正确答案'+(multiBlank.includes(type)?'，按顺序用 | 分隔':'')}>
         {type==='judge'?<Select {...bind('answer')}><option value="">请选择</option><option>正确</option><option>错误</option></Select>:<input {...bind('answer')}/>}
       </Field>
       {(!optionTypes.includes(type)&&!manual.includes(type)&&type!=='judge')&&<label className="p-row">
