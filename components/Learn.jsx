@@ -1,3 +1,4 @@
+import EnglishMap from './EnglishMap'
 import {currentRound,quizSize} from '../lib/rounds.mjs'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
@@ -94,6 +95,7 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
    document.addEventListener('pointerdown',close);document.addEventListener('keydown',close)
    return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close)}
  },[])
+ if(eng&&mode==='course')return <EnglishMap {...{s,prefs,selection,setSelection,act,play,free,diag,ls,qs,change}}/>
  if(l)return <div className="stack"><div><button onClick={()=>select(null)}><ChevronLeft/>返回目录</button></div><section className="panel stack lesson-page">
  <small>{l.unit} {l.page&&' · 教材第 '+l.page+' 页'}</small><h1>{l.title}</h1><p><Rich text={l.note}/></p>
  <div className="note"><h3>看个例子</h3><Rich text={l.example}/></div>
@@ -116,7 +118,7 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
  <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>
  <div className="course-actions">
  {eng&&<button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'返回课程':'单词卡'}</button>}
- {mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}><Target/>单元自测</button>}
+ {!eng&&mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}><Target/>单元自测</button>}
  {eng?<details ref={extra} className="course-more">
    <summary aria-label="更多练习" title="更多练习"><Ellipsis/></summary>
    <div className="panel stack">
