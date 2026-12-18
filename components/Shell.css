@@ -12,10 +12,9 @@
 .shell nav button[aria-current] svg,.dock button.selected svg{animation:nav-touch .27s ease-out}
 .shell nav button:not([aria-current]):hover{background:var(--bg)}
 .shell>.content{min-width:0}
-.shell .top .balance{max-width:none;padding:5px;display:flex;flex:none;gap:6px;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px #5a361205;min-height:46px;border-radius:30px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.balance span,.balance b{display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.3}
-.balance span{color:var(--green);font-size:.93rem;padding:0 8px 0 12px}
-.balance b{color:var(--accent);font-size:1.04rem;background:var(--soft);padding:7px 14px;border-radius:22px;animation:score-in .38s ease-out}
+.shell .top .wallet-link :is(span,b){display:flex;align-items:center;justify-content:center;line-height:1.3;border-radius:14px}
+.shell .top .wallet-link b{color:var(--accent);background:var(--soft);animation:score-in .38s ease-out}
+.shell .top .wallet-link span{color:var(--green)}
 .account.link{padding:4px;min-width:44px}
 .task{transition:background-color .2s}
 .task>svg:last-child,.course-actions svg,.tile,.choice>b,.primary svg:last-child{transition:transform .2s,background-color .2s,color .2s}
@@ -25,7 +24,7 @@
 .choice.selected{outline:1px solid var(--accent);outline-offset:-1px}
 .unit-lessons,.lesson-page,.question,.scratch.panel,.keys,.feedback strong,.course-more .panel{animation:enter .24s ease-out}
 .catalog .units{position:relative;max-height:calc(100dvh - 205px);min-height:200px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.catalog .units button{min-height:48px}
+.catalog .units button{min-height:48px;padding-inline:10px;font-size:clamp(15px,.94rem,17px)}
 .unit-lessons .task{min-height:65px}
 .unit-lessons .task:not(:last-child){padding-bottom:16px}
 .unit-lessons{gap:6px}
@@ -93,11 +92,6 @@
 @media(max-width:720px){
  .shell .inner,.shell .top{padding-inline:14px}
  .shell .top{height:68px;gap:5px}
- .shell .top .balance{gap:3px;padding:4px;min-height:44px}
- .balance span{font-size:13px;gap:3px;padding:0 4px}
- .balance b{font-size:14px;padding:7px 9px;gap:4px}
- .balance span svg{display:none}
- .top .balance b svg.lucide{width:16px;height:16px}
  .shell .top .link.account{padding:0}
  .top .avatar{width:34px;height:34px}
  .top>b{overflow:hidden;text-overflow:ellipsis;flex-shrink:1}
@@ -127,8 +121,6 @@
  .lesson-page .lesson-actions .lesson-mode{min-width:0}
 }
 @media(max-width:470px){
- .top .balance b svg.lucide{display:none}
- .shell .top .balance{gap:2px}
  .shell .top .link[aria-label="刷新数据"]{display:none}
  .shell .top>b{max-width:6em}
 }
@@ -142,18 +134,11 @@
 @keyframes nav-touch{0%{transform:scale(.86)}65%{transform:scale(1.07)}}
 @keyframes score-in{0%{opacity:.6;transform:translateY(3px)}60%{transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){*::before,*::after{animation:none!important;transition:none!important}}
-.balance .played{color:var(--ink)}
 @media(max-width:950px){
- .shell .top .balance{display:grid;grid-template-columns:auto auto;gap:1px 6px;border-radius:17px;min-width:0;flex-shrink:1}
- .top .balance span{font-size:12px;justify-content:flex-start;line-height:1.4;padding:0 4px}
- .top .balance b{grid-column:2;grid-row:1/3;max-width:30vw;white-space:normal;overflow-wrap:anywhere;font-size:14px}
- .top .balance span svg{display:none}
  .shell .top>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
 @media(max-width:440px){
  .shell .top{padding-inline:8px;gap:3px}
- .shell .top .balance{flex-shrink:0;gap:1px}
- .shell .top .balance b{padding-inline:6px}
  .shell .top>b{font-size:14px}
 }
 .review-space{container-type:inline-size}
@@ -195,12 +180,27 @@
 [data-motion=off] details::details-content{transition:none!important}
 @media(prefers-reduced-motion:reduce){details::details-content{transition:none!important}}
 /* Header balances share one wallet destination. */
-.shell .top button.wallet-link{display:flex;align-items:center;padding:0;background:none;box-shadow:none;border:none;gap:8px}
+.shell .top button.wallet-link{display:flex;align-items:center;padding:0;background:none;box-shadow:none;border:none;gap:8px;min-height:44px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .shell .top .wallet-link :is(b,span){display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:10px 13px;font-weight:650;font-size:1rem;line-height:1.3;max-width:none;white-space:nowrap}
 .shell .top .wallet-link span{background:color-mix(in srgb,var(--green) 11%,var(--card))}
 .shell .top .wallet-link :is(b,span) svg.lucide{display:block;width:19px;height:19px;flex:none}
-.shell :is(button,summary,.fund-rate,.review-caption small,.zy-wallet small,.honor-body small){font-weight:550}
-.shell :is(h1,h2,h3,strong,b,button.primary,button.selected,.review-prompt){font-weight:650}
+.shell :is(.review-caption,.zy-wallet,.honor-body) small{font-weight:500}
+.shell .word-turn{display:grid;grid-template-columns:1fr auto 1fr}
+.word-turn b{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.word-turn button{padding-inline:8px;width:fit-content}
+.word-turn button:last-child{justify-self:end}
+@media(max-width:440px){
+ .word-turn{gap:4px}
+ .word-turn button{gap:2px;padding-inline:4px;font-size:min(16px,.94rem)}
+ .word-turn b{font-size:min(16px,.9rem)}
+ .word-turn button svg.lucide{width:16px;height:16px}
+ .review-filters .select-box>select{font-size:16px;padding-inline:10px 34px}
+ .review-filters .select-box>svg{right:11px}
+ .select-box.unitSelect select{font-size:clamp(16px,4.9vw,1rem);padding-inline:12px 42px}
+}
+@media(max-width:350px){.word-turn svg{display:none}}
+
+.shell :where(h1,h2,h3,strong,b,.review-prompt),button:is(.primary,.selected){font-weight:650}
 .study-agenda{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
 .study-agenda .agenda-now{grid-column:1/-1;border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .study-agenda :is(summary,section>div:not(.row),details>div){display:flex;align-items:center;gap:10px;justify-content:space-between}

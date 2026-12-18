@@ -60,7 +60,7 @@ function Words({s,prefs,index=0,set}){
  const w=s.words[index]
  if(!w)return <p>暂无单词</p>
  const next=n=>{set((index+n+s.words.length)%s.words.length);flip(false)}
- return <div className="panel stack"><div className="row"><button onClick={()=>next(-1)}><ChevronLeft/>上一个</button><b className="grow">{index+1} / {s.words.length}</b><button onClick={()=>next(1)}>下一个<ChevronRight/></button></div>
+ return <div className="panel stack"><div className="row word-turn"><button onClick={()=>next(-1)}><ChevronLeft/>上一个</button><b className="grow">{index+1} / {s.words.length}</b><button onClick={()=>next(1)}>下一个<ChevronRight/></button></div>
  <div className="word" key={index}><h1>{w.word}</h1><p>{w.ipa}</p><Speak text={w.word} prefs={prefs}/></div>
  <button onClick={()=>flip(!show)}>{show?'隐藏释义':'看看意思'}</button>
  {show&&<><h2>{w.meaning}</h2><p>{w.forms}</p><b>常用搭配　{w.phrase}</b><p>{w.example}</p><Speak prefs={prefs} text={w.example} label="朗读例句"/></>}

@@ -133,7 +133,7 @@ function Lessons({db,act}){
   }
   const [filter,select]=useState('math')
   return <Box title="课程与知识点" action={<button className="p-main" onClick={()=>{set({subject:filter});warn('')}}><Plus size={16}/>新增课时</button>}>
-    <div className="p-row p-split"><Tabs items={subjects} value={filter} onChange={select}/><input aria-label="搜索课程" type="search" placeholder="查找课程" value={term} onChange={e=>search(e.target.value)}/></div>
+    <div className="p-row p-split"><Tabs items={subjects} value={filter} onChange={select}/><input className="course-search" aria-label="搜索课程" type="search" placeholder="查找课程" value={term} onChange={e=>search(e.target.value)}/></div>
     <Pages account={db.user.id} scope="courses" key={term+filter} rows={db.lessons.filter(l=>l.subject===filter&&(l.title+l.unit).includes(term.trim()))}>{l=>
       <div key={l.id} className="p-row p-split p-item">
         <div className="p-grow"><h4>{l.title} {l.hidden&&<span className="p-tag">已隐藏</span>}</h4>
@@ -177,12 +177,12 @@ export default function ParentBank({state:db,act,tab,setTab}){
   const first=cat.f.l||db.lessons.find(l=>(!cat.f.s||l.subject===cat.f.s)&&(!cat.f.u||l.unit===cat.f.u))?.id
   return <div className="p-stack">
     <Tabs items={{questions:'题库',lessons:'课程管理'}} value={page} onChange={go}/>
-    {page==='lessons'?<Lessons db={db} act={act}/>:<Box title="全部题目" action={<div className="p-row">
+    {page==='lessons'?<Lessons db={db} act={act}/>:<Box title="全部题目" action={<div className="p-row bank-add">
       <button onClick={()=>show({type:'upload'})}><FileUp size={17}/>批量导入</button>
       <button className="p-main" onClick={()=>show({type:'form',q:{lessonId:first,type:'single',level:1,minutes:1,status:'draft'}})}><Plus size={17}/>新增题目</button>
     </div>}>
       {cat.fields}
-      <div className="p-row p-split">{cat.toolbar}
+      <div className="p-row p-split bank-toolbar">{cat.toolbar}
         <div className="p-row">
           {!!cat.ids.length&&<button onClick={()=>show({type:'batch'})}>批量修改</button>}
           <button disabled={!qs.length} onClick={()=>exportBank(db,qs,'xlsx').catch(e=>say(e.message))}><FileDown size={16}/>导出 Excel</button>
@@ -190,7 +190,7 @@ export default function ParentBank({state:db,act,tab,setTab}){
         </div>
       </div>
       {message&&<div role="status" className="p-sub p-row p-split">{message}<button onClick={()=>say('')}>知道了</button></div>}
-      <Pages account={db.user.id} scope="bank" unit="题" rows={cat.visible.slice().reverse()} key={cat.key} empty="没有匹配的题目">{item=><div className="p-item p-row p-split" key={item.id}>
+      <Pages account={db.user.id} scope="bank" unit="题" rows={cat.visible.slice().reverse()} key={cat.key} empty="没有匹配的题目">{item=><div className="p-item p-row p-split bank-entry" key={item.id}>
         {cat.row(item)}
         <div className="p-row bank-actions">
           {[['preview','预览',Eye],['form','编辑',Pencil],['copy','复制',Copy],['history','历史版本',History]].map(([k,title,Icon])=>

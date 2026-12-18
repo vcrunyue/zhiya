@@ -1,9 +1,9 @@
-.pz{color:var(--ink);font-size:15px;line-height:1.6;min-width:0;overflow-wrap:anywhere}
+.pz{color:var(--ink);font-size:clamp(15px,.95rem,18px);line-height:1.6;min-width:0;overflow-wrap:anywhere}
 .pz :is(h2,h3,h4,p){margin:0;line-height:1.5}
-.pz h2{font-size:clamp(22px,2.2vw,29px);font-weight:750}
-.pz h3{font-size:17px;font-weight:700}
-.pz h4{font-size:15px;font-weight:650}
-.pz small,.pz .p-muted{font-size:13px;color:var(--muted)}
+.pz h2{font-size:clamp(22px,2.2vw,29px);font-weight:650}
+.pz h3{font-size:1.08rem;font-weight:650}
+.pz h4{font-size:.98rem;font-weight:650}
+.pz small,.pz .p-muted{font-size:clamp(13px,.84rem,16px);color:var(--muted)}
 .pz .p-text{white-space:pre-wrap}
 .pz .p-bad{color:var(--red)}
 .pz .p-ok{color:var(--green)}
@@ -25,21 +25,29 @@
 .pz .p-metric svg{color:var(--accent)}
 .pz .p-metric:first-child{background:var(--soft);border-color:transparent}
 .pz .p-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:4px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:15px;width:fit-content;max-width:100%}
-.pz :is(button,.p-button){font-size:14px;line-height:1.35;font-weight:550;cursor:pointer;min-height:40px;padding:9px 13px;display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit}
+.pz :is(button,.p-button){font-size:clamp(14px,.9rem,17px);line-height:1.4;font-weight:550;cursor:pointer;min-height:44px;padding:9px 13px;display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit}
 .pz button svg{flex-shrink:0}
-.pz .p-tabs button{background:transparent;border-color:transparent;min-height:36px;padding:7px 12px;color:var(--muted)}
-.pz .p-tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 6px #6542240d;color:inherit}
+.pz .p-tabs button{background:transparent;border-color:transparent;min-height:40px;padding:7px 12px;color:var(--muted)}
+.pz .p-tabs button[aria-pressed=true]{font-weight:650;background:var(--card);box-shadow:0 2px 6px #6542240d;color:inherit}
 .pz :is(button,.p-button):hover:not(:disabled){background:var(--soft)}
-.pz button.p-main{background:var(--accent);color:var(--on,#fff);border-color:transparent}
+.pz button.p-main{font-weight:650;background:var(--accent);color:var(--on,#fff);border-color:transparent}
 .pz button.p-main:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 90%,#402a14)}
 .pz button.p-plain{border:0;padding:5px 8px;color:var(--accent);background:transparent}
 .pz button:disabled{opacity:.45;cursor:not-allowed}
-.pz :is(input,textarea,select){min-width:0;width:auto;max-width:100%;font-size:15px;line-height:1.5;color:inherit;min-height:43px;accent-color:var(--accent)}
+.pz :is(input,textarea,select){min-width:0;width:auto;max-width:100%;font-size:max(16px,1rem);line-height:1.4;color:inherit;min-height:48px;accent-color:var(--accent)}
 .pz input[type=checkbox]{min-width:19px;width:19px;min-height:19px;height:19px;cursor:pointer;margin:0}
 .pz input[type=range]{padding:0;width:100%}
 .pz textarea{resize:vertical;min-height:84px}
 .pz :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.pz .p-field{display:grid;gap:5px;min-width:0;align-content:start;font-size:14px}
+.pz .p-field{display:grid;gap:7px;min-width:0;align-content:start;font-size:clamp(14px,.9rem,17px)}
+.pz .p-field>span:first-child{font-weight:600}
+.pz .p-field :is(input,select,textarea){font-weight:400}
+.pz .p-field :is(input,select){min-height:48px}
+.pz .p-dialog{scroll-padding-block:82px 100px}
+.pz .p-dialog-head button{padding:0;min-width:44px}
+.pz .p-dialog-head h3{flex:1}
+.pz .p-metric span{font-weight:550}
+.pz .p-metric strong{font-weight:650}
 .pz .p-field :is(input,textarea,select){width:100%}
 .pz .p-sub{background:var(--soft);padding:14px;border-radius:14px}
 .pz .p-tag{font-size:12px;display:inline-flex;align-items:center;background:var(--soft);padding:3px 8px;border-radius:8px}
@@ -64,7 +72,7 @@
 .pz progress::-webkit-progress-bar{background:transparent}
 .pz progress::-webkit-progress-value{background:var(--accent);border-radius:10px}
 .pz .p-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.pz .p-cal button{padding:0;min-height:36px;position:relative;border:0}
+.pz .p-cal button{padding:0;min-height:44px;position:relative;border:0}
 .pz .p-cal button[data-count=true]{background:var(--soft)}
 .pz .p-cal button[data-count=true]:after{content:'';position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;background:var(--accent);border-radius:50%}
 .pz .p-cal button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
@@ -79,4 +87,68 @@
 .pz .p-dialog-content{padding:14px}
 .pz .p-tabs button{padding:7px 9px}
 .pz .p-item .p-grow{flex-basis:120px}
+}
+/* Keep the question and its controls together at each width. */
+.pz .bank-entry>label.p-row{align-items:start;display:grid;grid-template-columns:19px minmax(0,1fr);gap:12px;line-height:1.6}
+.pz .bank-entry>label input{margin-top:3px}
+.pz .bank-entry>label small{margin-top:5px}
+.pz .bank-entry>.bank-actions{gap:6px}
+.pz .bank-toolbar{border-bottom:1px solid var(--line);padding-bottom:12px}
+.pz .bank-toolbar .p-row{gap:8px}
+.pz .plan-form{max-width:1000px;margin-inline:auto}
+.pz .plan-date-add input,.pz .plan-date-add button{min-height:48px}
+.pz .p-row.plan-date{display:grid;grid-template-columns:auto auto minmax(0,1fr) 48px;gap:12px}
+.pz .plan-date :is(button,input){min-height:48px}
+.pz .plan-date button{padding:0}
+.pz .plan-date label{flex-wrap:nowrap;white-space:nowrap}
+.pz .plan-form .p-duo+small{margin-top:-6px}
+.pz .p-dialog-content>.p-sticky{margin-inline:-2px;padding-inline:2px}
+.pz .p-dialog .p-dialog-content>.p-sticky button{min-height:48px}
+.pz .p-dialog-content>.p-sticky .p-bad{max-height:22dvh;overflow:auto}
+.pz .p-dialog-head button,.pz .p-dialog-content button{min-height:44px}
+.pz .p-dialog :is(input,select,textarea,button){scroll-margin-block:8px}
+.pz .p-dialog-content>.p-field>textarea{line-height:1.6}
+@media(max-width:720px){
+ .pz .p-row.plan-date{grid-template-columns:minmax(0,1fr) 44px;gap:10px}
+ .pz .plan-date strong{grid-column:1/-1}
+ .pz .plan-date label{grid-row:2;grid-column:1}
+ .pz .plan-date button{grid-row:2;grid-column:2}
+ .pz .plan-date input.p-grow{grid-column:1/-1;width:100%}
+ .pz .plan-date-add{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%}
+ .pz .plan-date-add :is(input,button){padding-inline:8px}
+ .pz .plan-save .p-main,.pz input.course-search{width:100%}
+ .pz .plan-save [role=status]:empty{display:none}
+ .pz .p-row.bank-toolbar>.p-row{width:100%}
+ .pz .bank-toolbar>.p-row:last-child button{flex:1 1 auto;padding-inline:6px}
+ .pz .bank-entry .bank-actions button{flex:1 1 auto}
+ .pz .p-field :is(input,select),.pz .p-dialog .p-dialog-content>.p-sticky button{min-height:52px}
+ .pz .p-dialog-content>.p-sticky{margin-bottom:-14px;padding-bottom:14px}
+}
+@media(max-width:460px){
+ .pz .p-row.bank-add{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .pz .p-row.bank-add button{padding-inline:5px}
+ .pz .p-metric span{font-size:.84rem}
+ .pz .p-metric strong{font-size:1.18rem}
+ .pz .p-box .p-row.catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pz .catalog-filters .select-box>select{font-size:15px;padding-inline:10px 34px}
+ .pz .catalog-filters .select-box>svg{right:11px}
+}
+@media(max-width:335px){
+ .pz .p-box .p-row.catalog-filters{grid-template-columns:minmax(0,1fr)}
+ .pz .p-row.plan-date-add{grid-template-columns:minmax(0,1fr)}
+}
+.pz .report-period{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;font-variant-numeric:tabular-nums}
+.pz .report-period button{padding:0;min-height:44px}
+.pz .member-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.pz .member-line>.member-tools{flex-wrap:nowrap}
+@media(max-width:520px){
+ .pz .report-period{width:100%;font-size:clamp(14px,4.4vw,16px)}
+ .pz .member-line>.member-tools button{padding-inline:9px;font-size:14px}
+ .pz .member-line h4{font-size:16px}
+ .pz .member-line small{font-size:13px}
+}
+@media(max-width:370px){
+ .pz .member-line:has(.member-tools button+button){grid-template-columns:auto minmax(0,1fr)}
+ .pz .member-line .member-tools:has(button+button){grid-column:1/-1}
+ .pz .member-tools:has(button+button) button{flex:1}
 }

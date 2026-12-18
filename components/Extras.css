@@ -27,7 +27,8 @@
 .zy-settings,.zy-wallet{font-variant-numeric:tabular-nums}
 .zy-wallet .zy-tabs{align-self:start}
 .zy-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:16px;background:var(--bg);max-width:100%;width:fit-content}
-.zy-tabs button{min-height:38px;padding:7px 14px;color:var(--muted);font-size:.9rem;border:0;background:transparent;box-shadow:none}
+.zy-tabs button{min-height:44px;padding:7px 14px;color:var(--muted);font-size:.9rem;border:0;background:transparent;box-shadow:none}
+.zy-tabs button[aria-pressed=true]{font-weight:650}
 .zy-tabs button[aria-pressed=true],.zy-tabs button:hover{background:var(--card);color:var(--ink);box-shadow:0 1px 5px #6048230d}
 .zy-redeem button[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
 .zy-redeem input[type=number]{max-width:100%;width:11rem}

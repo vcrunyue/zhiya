@@ -209,7 +209,7 @@ export function Overview({state:db,go,tab,setTab}){
   return <div className="p-stack">
     <div className="p-row p-split">
       <Tabs items={{day:'今日',week:'学习周报',month:'学习月报'}} value={period} onChange={k=>{setDate(db.today);select(k)}}/>
-      {period!=='day'&&<div className="p-row">
+      {period!=='day'&&<div className="p-row report-period">
         <button aria-label="上一期" onClick={()=>setDate(shift(start,-1))}><ArrowLeft size={15}/></button>
         <strong>{start} 至 {end.slice(5)}</strong>
         <button aria-label="下一期" disabled={end>=db.today} onClick={()=>setDate(shift(end,1))}><ArrowRight size={15}/></button>

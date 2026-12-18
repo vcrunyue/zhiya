@@ -59,7 +59,7 @@ export function useCatalog(db, exam=false){
     {!exam&&<Select aria-label="题目状态" {...bind('status')}><option value="">全部状态</option>{Object.entries(states).map(([v,k])=><option key={v} value={v}>{k}</option>)}</Select>}
   </div>
   const clear=()=>setIds([])
-  const toolbar=<div className="p-row"><small>共 {visible.length} 题 · 已选 {ids.length} 题</small>
+  const toolbar=<div className="p-row"><small>已选 {ids.length} 题</small>
     <button type="button" className="p-plain" onClick={()=>setIds([...new Set([...ids,...visible.map(q=>q.id)])])}>选中筛选结果</button>
     {!!ids.length&&<button type="button" onClick={clear}>清空选择</button>}
   </div>
