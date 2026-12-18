@@ -40,7 +40,7 @@ export default function RewardRules({s,act,msg}){
    </div>
    <div className="reward-grid">
     <b>难度</b><b>首答正确</b><b>提示后</b>
-    {draft.stars.map((value,j)=><div className="reward-tier" key={j}>
+    {draft.stars.map((value,j)=><div className="score-rule-row" key={j}>
       <label htmlFor={'points-'+j}><Star size={17} fill="currentColor"/>{j+1} 星</label>
       <input id={'points-'+j} aria-label={(j+1)+' 星分值'} type="number" inputMode="numeric" min="1" max="10000" required disabled={busy} value={value} onChange={e=>set({...draft,stars:draft.stars.map((x,k)=>j===k?e.target.value:x)})}/>
       <span>{preview(j+1,'daily',true)} 分</span>

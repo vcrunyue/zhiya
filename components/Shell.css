@@ -201,7 +201,7 @@
 .shell .top .wallet-link :is(b,span) svg.lucide{display:block;width:19px;height:19px;flex:none}
 .shell :is(button,summary,.fund-rate,.review-caption small,.zy-wallet small,.honor-body small){font-weight:550}
 .shell :is(h1,h2,h3,strong,b,button.primary,button.selected,.review-prompt){font-weight:650}
-.study-agenda{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.study-agenda{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
 .study-agenda .agenda-now{grid-column:1/-1;border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
 .study-agenda :is(summary,section>div:not(.row),details>div){display:flex;align-items:center;gap:10px;justify-content:space-between}
 .study-agenda summary{list-style:none;font-weight:650}
@@ -212,7 +212,7 @@
 .study-agenda :is(section>div:not(.row),details>div){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .study-agenda :is(p,small){display:block;margin:12px 0 0;color:var(--muted)}
 .study-agenda b{white-space:nowrap;color:var(--green)}
-@container(max-width:720px){.study-agenda{grid-template-columns:1fr}.study-agenda .primary{width:100%}}
+@container(max-width:720px){.study-agenda .primary{width:100%}}
 @media(max-width:800px){
  .shell .top button.wallet-link{gap:5px}
  .shell .top .wallet-link :is(b,span){font-size:13px;gap:4px;padding:8px;border-radius:11px}

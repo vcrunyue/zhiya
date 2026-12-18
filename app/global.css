@@ -199,8 +199,12 @@ body:has(dialog[open]){overflow:hidden}
 .rewards-form{max-width:860px;margin:auto;font-variant-numeric:tabular-nums}
 .reward-grid{display:grid;grid-template-columns:1fr minmax(88px,1.25fr) 1fr;align-items:center;gap:12px;text-align:center}
 .reward-grid>b{font-size:.9rem;color:var(--muted);font-weight:500}
-.reward-tier{display:contents}
-.reward-tier label{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-weight:650;white-space:nowrap}
+.reward-grid>.score-rule-row{display:contents}
+.score-rule-row>span{white-space:nowrap;font-weight:600}
+.score-rule-row>input{justify-self:center;max-width:220px}
+.score-rule-row>input::-webkit-inner-spin-button{appearance:none}
+.score-rule-row>input[type=number]{appearance:textfield}
+.score-rule-row label{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-weight:650;white-space:nowrap}
 .rewards-form input{width:100%;text-align:center;min-height:46px;padding-inline:6px;font-size:1rem}
 .reward-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
 .reward-options label{display:grid;gap:7px}
@@ -210,7 +214,7 @@ body:has(dialog[open]){overflow:hidden}
  .reward-options{grid-template-columns:1fr;gap:12px}
  .reward-options label{grid-template-columns:1fr minmax(110px,40%);align-items:center}
  .reward-grid{gap:10px 5px}
- .reward-tier label{gap:3px}
+ .score-rule-row label{gap:3px}
  .rewards-form .primary{padding-inline:8px}
 }
 
