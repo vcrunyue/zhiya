@@ -73,7 +73,7 @@ function Accounts({state,act}){
       set(null)
     }catch(ex){warn(ex.message)}
   }
-  return <Box title="账号管理">
+  return <Box>
 
     <div className="p-list">{state.users.map(u=><div className="p-item p-row member-line" key={u.id}>
       <User size={21}/>
