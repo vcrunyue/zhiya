@@ -2,7 +2,7 @@ import {cards} from '../lib/englishMap.mjs'
 import {score} from '../lib/rewards.mjs'
 import {Diagram,Guide,Parts} from './MathGuide'
 import Select from './Select'
-import {useState,useEffect,useRef} from 'react'
+import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {ArrowLeft,ArrowRight,NotebookPen,Lightbulb,Keyboard,ChevronLeft,ChevronRight,Clock,Delete} from 'lucide-react'
 import {Rich,Stars,items,types,lesson,Speak} from './common'
 import {Scratchpad} from './Scratchpad'
@@ -41,6 +41,35 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const [writing,show]=useState(!!i.hasSketch),[busy,wait]=useState(false)
  const draft=useDraft(i,act,writing),{value:v,change,flush:sync,dirty}=draft
  const seen=useRef(false),root=useRef(),advance=useRef(),nextRef=useRef(next)
+ const previous=useRef(null)
+ function togglePad(open){
+   previous.current=root.current.querySelector('.question').getBoundingClientRect()
+   show(open)
+ }
+ useLayoutEffect(()=>{
+   const from=previous.current
+   previous.current=null
+   if(!from||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const card=root.current.querySelector('.question'),pad=root.current.querySelector('.scratch')
+   if(!card.animate)return
+   const timing={duration:380,easing:'cubic-bezier(.22,.72,.22,1)'}
+   const animations=[]
+   if(matchMedia('(min-width:930px)').matches){
+     const to=card.getBoundingClientRect()
+     animations.push(card.animate([
+       {transform:'translateX('+(from.left-to.left)+'px)',width:from.width+'px',zIndex:1,position:'relative'},
+       {transform:'translateX(0)',width:to.width+'px',zIndex:1,position:'relative'}
+     ],timing))
+     if(pad){
+       const box=pad.getBoundingClientRect()
+       const start=from.left+(from.width-box.width)/2-box.left
+       animations.push(pad.animate([{transform:'translateX('+start+'px)',opacity:0},{transform:'translateX(0)',opacity:1}],timing))
+     }
+   }else if(pad){
+     animations.push(pad.animate([{transform:'translateX(-24px)',opacity:0},{transform:'translateX(0)',opacity:1}],timing))
+   }
+   return ()=>animations.forEach(a=>a.cancel())
+ },[writing])
  nextRef.current=next
  useEffect(()=>{
    if(draft.lines.length&&!seen.current)show(true)
@@ -80,7 +109,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const wrong=!i.done&&i.attempts.length>0
  return <div ref={root} className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
  <div className="row question-meta"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+(i.sharedHint||i.hints.length?' 积分 · 已用提示':' 积分'):i.mode||i.kind==='daily'||i.kind==='test'?'已作答 · 不重复计分':'本题不计分'}</small>
- {(!locked||i.hasSketch||draft.lines.length>0)&&<button className={writing?'selected':''} title="草稿纸" aria-label="草稿纸" aria-pressed={writing} onClick={()=>show(!writing)}><NotebookPen/><span>草稿纸</span></button>}</div>
+ {(!locked||i.hasSketch||draft.lines.length>0)&&<button className={writing?'selected':''} title="草稿纸" aria-label="草稿纸" aria-pressed={writing} onClick={()=>togglePad(!writing)}><NotebookPen/><span>草稿纸</span></button>}</div>
  {(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
  {guide&&<details className="note english-guide" key={q.id}>
  <summary>知识讲解 · {guide.title}</summary>
@@ -103,7 +132,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id,version:q.version}).catch(()=>{})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&!writing&&<small>{draft.error||'保存中…'}</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
- </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={locked} close={()=>show(false)}/>}</div>
+ </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={locked} close={()=>togglePad(false)}/>}</div>
 }
 
 function numberState(item,prior){

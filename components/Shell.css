@@ -29,7 +29,7 @@
 .task:hover .tile{transform:rotate(-3deg)}
 .choice.selected>b{background:var(--accent);color:var(--on,white);animation:nav-touch .23s}
 .choice.selected{outline:1px solid var(--accent);outline-offset:-1px}
-.question,.scratch.panel,.keys,.feedback strong{animation:enter .24s ease-out}
+.question,.keys,.feedback strong{animation:enter .24s ease-out}
 .catalog .units{position:relative;max-height:calc(100dvh - 205px);min-height:200px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .catalog .units button{min-height:48px;padding-inline:10px;font-size:clamp(15px,.94rem,17px)}
 .unit-lessons .task{min-height:65px}
@@ -131,6 +131,7 @@
  .shell .top>b{font-size:14px}
 }
 .review-space{container-type:inline-size}
+.review-pane{animation:enter .26s ease-out}
 .review-top,.review-caption,.review-intro{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .review-tabs{background:var(--line);display:flex;gap:3px;padding:4px;border-radius:16px}
 .review-tabs button{background:none;border:0;font-weight:600;color:var(--muted);padding:8px 15px}
@@ -138,7 +139,7 @@
 .review-intro{font-size:.88rem;color:var(--muted)}
 .review-intro b{font-weight:400}
 .review-cards{display:grid;align-items:start;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.review-card{min-width:0;perspective:1150px;height:15.5rem}
+.review-card{min-width:0;perspective:1150px;height:14rem}
 .review-turn{position:relative;height:100%;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.35,.08,.2,1)}
 .review-card[data-back=true] .review-turn{transform:rotateY(180deg)}
 .review-front,.review-back{position:absolute;inset:0;display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);gap:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:21px;padding:15px 18px}

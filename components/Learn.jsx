@@ -4,7 +4,7 @@ import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
 import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
-import {items,lesson,Bar,Rich,when} from './common'
+import {items,lesson,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
 const subject={math:'数学',english:'英语',review:'到期复习'}
@@ -38,7 +38,6 @@ function Home({s,go,play,act}){
  <button className="primary" onClick={()=>done===t?go('math'):start(play,s.tasks)}>{done===t?'探索课程':done?'继续学习':'开始学习'}<ArrowRight/></button></div></section>
  <div className="dashboard"><div className="stack home-tasks">
  <section className="panel stack"><div className="row"><h2 className="grow">今日任务</h2><span className="muted">完成 {done} / {t} 题</span></div>
- <Bar v={t?done*100/t:0}/>
  {['review','math','english'].map((id,k)=>{
  const list=s.tasks.filter(i=>i.kind==='review'?id==='review':lesson(s,i.question).subject===id)
  if(!list.length)return null
@@ -142,6 +141,7 @@ function Review({s,free,play,tab:section,setTab}){
  <div className="row review-top"><div className="review-tabs">{['错题本','复习计划'].map((t,i)=><button aria-pressed={tab===i} className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
  </div>
  <div className="row review-filters"><input className="grow" placeholder="搜索题目或知识点" value={search} onChange={e=>filter(e.target.value)}/><Select aria-label="筛选学科" value={sub} onChange={e=>subjectFilter(e.target.value)}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select><Select aria-label="筛选难度" value={level} onChange={e=>setLevel(+e.target.value)}>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n?n+' 星':'全部难度'}</option>)}</Select></div>
+ <div className="stack review-pane" key={tab}>
  {tab===1?<div className="study-agenda">
    <section className="agenda-now panel">
      <div className="row"><CalendarDays/><h2 className="grow">今日复习</h2>
@@ -162,7 +162,7 @@ function Review({s,free,play,tab:section,setTab}){
  return <MistakeCard key={i.id} i={i} l={l} status={status} date={when(time(i))} free={free}/>
  })}</div>
  {rows.length>limit&&<button onClick={()=>show(n=>n+18)}>加载更多</button>}
- {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':'还没有错题'}</p>}</>}</div>
+ {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':'还没有错题'}</p>}</>}</div></div>
 }
 export default function Learn(props){
  const {page,s,act,play,msg}=props
