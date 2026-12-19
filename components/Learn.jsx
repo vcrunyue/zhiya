@@ -1,3 +1,4 @@
+import MathPath from './MathPath'
 import EnglishMap from './EnglishMap'
 import {currentRound,quizSize} from '../lib/rounds.mjs'
 import {Guide,Parts} from './MathGuide'
@@ -71,31 +72,28 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
  const l=s.lessons.find(x=>x.subject===page&&x.id===selection.lessonId)
  const select=value=>setSelection(prev=>({...prev,lessonId:value?.id}))
  const mode=tab||'course',change=setTab,[opening,setOpening]=useState(false)
- async function openRound(mode,restart){
+ async function openRound(mode,restart,questionId){
    if(opening)return
    setOpening(true)
    try{
-     const result=await act('free',{mode,lessonId:l.id,restart})
+     const result=await act('free',{mode,lessonId:l.id,restart,questionId,byLevel:!eng})
      play(result);window.scrollTo(0,0)
    }catch{}finally{setOpening(false)}
  }
  const eng=page==='english',ls=s.lessons.filter(i=>i.subject===page),units=[...new Set(ls.map(i=>i.unit))]
- const unit=Math.max(0,units.indexOf(selection[page]))
- const setUnit=i=>setSelection(prev=>({...prev,[page]:units[i]}))
- const qs=l=>s.questions.filter(q=>q.lessonId===l.id)
+ const qs=l=>{
+   const list=s.questions.filter(q=>q.lessonId===l.id)
+   return eng?list:list.sort((a,b)=>a.level-b.level)
+ }
  const diag=ls.map(l=>qs(l).find(q=>!['speaking','steps','translation','writing'].includes(q.type))).filter(Boolean)
- const tests=s.history.filter(i=>i.kind==='diagnostic'&&i.done)
- const selectedUnit=useRef(),extra=useRef()
- useEffect(()=>{
-   const row=selectedUnit.current
-   if(row)row.parentElement.scrollTop=Math.max(0,row.offsetTop-row.parentElement.offsetTop-10)
- },[unit,l?.id,mode])
+ const extra=useRef()
  useEffect(()=>{
    const close=e=>{if(extra.current&&(e.key==='Escape'||e.type==='pointerdown'&&!extra.current.contains(e.target)))extra.current.open=false}
    document.addEventListener('pointerdown',close);document.addEventListener('keydown',close)
    return ()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',close)}
  },[])
  if(eng&&mode==='course')return <EnglishMap {...{s,prefs,selection,setSelection,act,play,free,diag,ls,qs,change}}/>
+ if(!eng&&!l)return <MathPath {...{s,ls,qs,units,select,act,play,free,selection}}/>
  if(l)return <div className="stack"><div><button onClick={()=>select(null)}><ChevronLeft/>返回目录</button></div><section className="panel stack lesson-page">
  <small>{l.unit} {l.page&&' · 教材第 '+l.page+' 页'}</small><h1>{l.title}</h1><p><Rich text={l.note}/></p>
  <div className="note"><h3>看个例子</h3><Rich text={l.example}/></div>
@@ -112,13 +110,16 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
  {finished?<button className="link" disabled={opening} onClick={()=>openRound(mode,round[0].round)}>{quiz?'重新测试':'再练一轮'}</button>:<small>{quiz?'抽题独立作答 · 每题一次':'全课练习 · 可用提示'}</small>}
  </div>
  })}</div>
+ {!eng&&<div className="row question-numbers">{qs(l).map((q,k)=>{
+ const item=currentRound(s.history,qs(l),'practice').find(i=>i.question.id===q.id)
+ return <button key={q.id} disabled={opening} className={item?.done?'selected':''} onClick={()=>openRound('practice',undefined,q.id)}>{k+1}</button>
+ })}</div>}
  <small>同一题首次答对得分，换入口不重复计分。</small>
  </section></div>
  return <div className="stack">
  <div className="course-heading"><h1>{eng?'英语基础课':'五年级数学 · 上册'}</h1>
  <div className="course-actions">
  {eng&&<button onClick={()=>change(mode==='words'?'course':'words')}><Headphones/>{mode==='words'?'返回课程':'单词卡'}</button>}
- {!eng&&mode==='course'&&<button className="unit-test" onClick={()=>free(ls.filter(l=>l.unit===units[unit]).flatMap(qs).sort(()=>Math.random()-.5).slice(0,12),'test')}><Target/>单元自测</button>}
  {eng?<details ref={extra} className="course-more">
    <summary aria-label="更多练习" title="更多练习"><Ellipsis/></summary>
    <div className="panel stack">
@@ -127,15 +128,7 @@ function Course({s,page,prefs,free,selection,setSelection,act,play,go,tab,setTab
    </div>
  </details>:<button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>}
  </div></div>
- {mode==='words'?<Words s={s} prefs={prefs} index={selection.word} set={word=>setSelection(prev=>({...prev,word}),true)}/>:<>
- <div className="catalog"><div className="stack units">{units.map((name,i)=><button key={name} ref={unit===i?selectedUnit:null} aria-pressed={unit===i} className={unit===i?'selected':''} onClick={()=>setUnit(i)}>{String(i+1).padStart(2,'0')}　{name}{tests.findLast(t=>lesson(s,t.question).unit===name)?.correct&&<CheckCircle2/>}</button>)}</div>
- <section key={units[unit]} className="panel stack unit-lessons">
- <div className="row unitTitle"><h2 className="grow">{units[unit]}</h2>
- <Select className="unitSelect" aria-label={eng?'切换英语模块':'切换数学单元'} value={unit} onChange={e=>setUnit(+e.target.value)}>{units.map((u,i)=><option key={u} value={i}>{String(i+1).padStart(2,'0')}　{u}</option>)}</Select>
- </div>
- {ls.filter(l=>l.unit===units[unit]).map(l=><button key={l.id} className="task" onClick={()=>{select(l);window.scrollTo(0,0)}}><span className={'tile '+page}><GraduationCap/></span><span className="grow"><b>{l.title}</b><small>{qs(l).length} 题{s.mastery[l.id]==null?'':' · 掌握度 '+s.mastery[l.id]+'%'} {tests.findLast(t=>t.question.lessonId===l.id)?.correct?' · 测评通过':''}</small></span><ChevronRight/></button>)}
- {eng&&<div className="note"><b>本课要点</b><p>{ls.find(l=>l.unit===units[unit])?.note}</p></div>}
- </section></div></>}
+ <Words s={s} prefs={prefs} index={selection.word} set={word=>setSelection(prev=>({...prev,word}),true)}/>
  </div>
 }
 function Review({s,free,play,tab:section,setTab}){
