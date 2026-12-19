@@ -34,6 +34,56 @@ function Input({q,value,onChange,math}){
  if(['writing','steps','translation'].includes(q.type))return <textarea value={value} rows="5" placeholder="写下你的答案，提交后由管理员批改" onChange={e=>onChange(e.target.value)}/>
  return <Entry {...{value,onChange,math}}/>
 }
+function PadDivider(){
+ const ref=useRef(null),drag=useRef(null)
+ const key='zhiya.scratchSplit'
+ function resize(value,save=true){
+   const el=ref.current,work=el.parentElement,w=work.clientWidth-el.offsetWidth
+   if(!el.offsetWidth)return
+   const min=360/w,max=1-410/w
+   const ratio=Math.min(max,Math.max(min,value))
+   work.style.setProperty('--split',ratio)
+   for(const [name,n] of Object.entries({min,max,now:ratio}))el.setAttribute('aria-value'+name,Math.round(n*100))
+   if(save)try{localStorage.setItem(key,ratio)}catch{}
+ }
+ useLayoutEffect(()=>{
+   const el=ref.current,work=el.parentElement
+   const restore=()=>{
+     let ratio=.42
+     try{ratio=Number(localStorage.getItem(key))||ratio}catch{}
+     resize(ratio,false)
+   }
+   restore()
+   let width=work.clientWidth
+   const observer=new ResizeObserver(()=>{
+     if(width!==work.clientWidth){width=work.clientWidth;restore()}
+   })
+   observer.observe(work)
+   return ()=>observer.disconnect()
+ },[])
+ return <div className="pad-divider" ref={ref} role="separator" tabIndex={0} aria-label="调整题目与草稿纸宽度" aria-orientation="vertical"
+   onPointerDown={e=>{
+     if(e.button!==0||!e.isPrimary)return
+     const el=e.currentTarget
+     el.setPointerCapture(e.pointerId)
+     drag.current={id:e.pointerId,start:e.clientX,left:el.getBoundingClientRect().left-el.parentElement.getBoundingClientRect().left}
+   }}
+   onPointerMove={e=>{
+     const d=drag.current,el=e.currentTarget
+     if(d?.id===e.pointerId)resize((d.left+e.clientX-d.start)/(el.parentElement.clientWidth-el.offsetWidth),false)
+   }}
+   onLostPointerCapture={e=>{
+     if(drag.current?.id!==e.pointerId)return
+     drag.current=null
+     resize(Number(e.currentTarget.parentElement.style.getPropertyValue('--split'))||.42)
+   }}
+   onDoubleClick={()=>resize(.42)}
+   onKeyDown={e=>{
+     const ratio=Number(e.currentTarget.parentElement.style.getPropertyValue('--split'))||.42
+     const value={ArrowLeft:ratio-.02,ArrowRight:ratio+.02,Home:0,End:1,Enter:.42}[e.key]
+     if(typeof value==='number'){e.preventDefault();resize(value)}
+   }}/>
+}
 function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const q=i.question,math=lesson(s,q).subject==='math'
  const guide=!math&&!exam&&i.kind!=='exam'&&cards.find(c=>c.ids.includes(q.id))
@@ -132,7 +182,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id,version:q.version}).catch(()=>{})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&!writing&&<small>{draft.error||'保存中…'}</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
- </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={locked} close={()=>togglePad(false)}/>}</div>
+ </section>{writing&&<PadDivider/>}{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={locked} close={()=>togglePad(false)}/>}</div>
 }
 
 function numberState(item,prior){
