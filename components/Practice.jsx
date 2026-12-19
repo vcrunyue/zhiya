@@ -1,3 +1,4 @@
+import {cards} from '../lib/englishMap.mjs'
 import {score} from '../lib/rewards.mjs'
 import {Diagram,Guide,Parts} from './MathGuide'
 import Select from './Select'
@@ -35,6 +36,7 @@ function Input({q,value,onChange,math}){
 }
 function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const q=i.question,math=lesson(s,q).subject==='math'
+ const guide=!math&&!exam&&i.kind!=='exam'&&cards.find(c=>c.ids.includes(q.id))
  const [writing,show]=useState(!!i.hasSketch),[busy,wait]=useState(false)
  const draft=useDraft(i,act,writing),{value:v,change,flush:sync,dirty}=draft
  const seen=useRef(false),root=useRef(),advance=useRef(),nextRef=useRef(next)
@@ -78,7 +80,12 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  return <div ref={root} className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
  <div className="row question-meta"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+(i.sharedHint||i.hints.length?' 积分 · 已用提示':' 积分'):i.mode||i.kind==='daily'||i.kind==='test'?'已作答 · 不重复计分':'本题不计分'}</small>
  {(!i.done||i.hasSketch||draft.lines.length>0)&&<button className={writing?'selected':''} title="草稿纸" aria-label="草稿纸" aria-pressed={writing} onClick={()=>show(!writing)}><NotebookPen/><span>草稿纸</span></button>}</div>
- {i.mode!=='quiz'&&(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
+ {(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
+ {guide&&<details className="note english-guide" key={q.id}>
+ <summary>知识讲解 · {guide.title}</summary>
+ <div className="stack"><p>{guide.note}</p><b lang="en">{guide.example}</b><p>{guide.meaning}</p>
+ <div><Speak prefs={prefs} text={guide.example}/></div></div>
+ </details>}
  <h2><Rich text={q.prompt}/></h2>
  {(!i.done||!math)&&<Diagram data={q.diagram}/>}
  {q.parts&&!i.done&&<small>共 {q.parts.length} 问 · 一起提交{i.eligible?'，分问计分':''}</small>}
@@ -92,7 +99,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
  <Input q={q} value={v} math={math} onChange={draft=>change({draft})}/>
  <div className="row answer-actions">
- {!exam&&i.mode!=='quiz'&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id,version:q.version}).catch(()=>{})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · '+score(i,s.rules,true)+' 分':''}</button>}
+ {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id,version:q.version}).catch(()=>{})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&!writing&&<small>{draft.error||'保存中…'}</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
  </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={i.done} close={()=>show(false)}/>}</div>
@@ -119,6 +126,17 @@ export default function Practice(props){
  const index=session.start||0,[now,set]=useState(Date.now()),summary=session.summary
  const i=list[index],last=index===list.length-1,progress=list.filter(x=>x.done).length
  const left=exam?Math.max(0,Math.ceil((exam.startedAt+exam.minutes*60000-now)/1000)):0
+ useEffect(()=>{
+   if(!i||i.mode!=='practice')return
+   if(lesson(s,i.question).subject==='math'){
+     const key='zhiya.math.path.'+s.user.id
+     try{localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),last:i.question.lessonId,item:i.id}))}catch{}
+     return
+   }
+   if(!cards.some(c=>c.ids.includes(i.question.id)))return
+   const key='zhiya.english.map.1.'+s.user.id
+   try{localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)||'{}'),at:Date.now(),question:i.question.id}))}catch{}
+ },[i?.id,s.user.id])
  function move(j){play({...session,start:j,summary:false})}
  function advance(){
    const direction=s.adaptive?.[i.question.lessonId]
@@ -151,7 +169,7 @@ export default function Practice(props){
  if(!i||summary)return <div className="inner panel stack"><h1>学习小结</h1><p>完成 {progress} / {list.length} 题　答对 {list.filter(x=>x.correct).length} 题{list.some(x=>x.points>0||x.eligible)&&'　获得 '+list.reduce((a,i)=>a+i.points,0)+' 分'}</p>
  {list.map(x=><div key={x.id}>{x.pending?'待批':x.correct?'✓':x.done?'再练':'未做'}　{lesson(s,x.question).title}</div>)}
  {progress<list.length&&<button onClick={()=>{move(list.findIndex(x=>!x.done))}}>继续未完成的题</button>}<button className="primary" onClick={leave}>返回</button></div>
- return <main className="inner stack practice"><div className="row practice-header"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='quiz'?'知识点测试 · ':session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
+ return <main className="inner stack practice"><div className="row practice-header"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
  {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
  <small>第 {index+1} / {list.length} 题{session.mode&&<span> · 已完成 {progress} 题</span>}</small></div>
  <Bar v={100*(exam?index+1:progress)/list.length}/>

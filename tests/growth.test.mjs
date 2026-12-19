@@ -15,10 +15,10 @@ function setup(type='calculate'){
  const answer=(id,answer='2',attempt=1)=>act('answer',{id,answer,attempt})
  return {db,act,show,open,answer}
 }
-for(const first of ['practice','quiz','unit','daily']){
+for(const first of ['practice','unit','daily']){
  test('shared first submission via '+first,()=>{
    const {show,open,answer}=setup()
-   const ids={daily:show().tasks[0].id,practice:open('practice'),quiz:open('quiz'),unit:open('unit')}
+   const ids={daily:show().tasks[0].id,practice:open('practice'),unit:open('unit')}
    assert.equal(answer(ids[first]).points,10)
    assert.equal(answer(ids[first]).points,10)
    for(const key in ids)if(key!==first)assert.equal(answer(ids[key]).points,0)
@@ -29,7 +29,7 @@ for(const first of ['practice','quiz','unit','daily']){
 test('switching modes retains hint discount and failed first answers',()=>{
  const {open,act,answer}=setup()
  act('hint',{id:open('practice')})
- assert.equal(answer(open('quiz')).points,5)
+ assert.equal(answer(open('unit')).points,5)
  const other=setup()
  const id=other.open('practice')
  other.answer(id,'3')
@@ -38,21 +38,21 @@ test('switching modes retains hint discount and failed first answers',()=>{
 })
 test('pending manual work reserves first attempt before grading',()=>{
  const {open,answer,db,show}=setup('writing')
- const id=open('quiz'),second=open('practice')
+ const id=open('unit'),second=open('practice')
  assert.ok(answer(id).pending)
  answer(second)
  for(const q of [second,id])run(db,{role:'admin',name:'P'},'grade',{id:q,correct:true})
  assert.equal(show().wallet.total,10)
  assert.equal(db.items.find(i=>i.id===id).points,10)
 })
-test('44 unique achievements, historic milestones, focus time and perfect rounds',()=>{
+test('42 unique achievements, historic milestones, focus time and perfect rounds',()=>{
  const {show,open,answer,act}=setup()
- const id=open('quiz')
+ const id=open('unit')
  act('time',{id,seconds:3600})
  answer(id)
  const s=show()
  const cards=Object.values(achievements(s)).flat()
- assert.equal(new Set(cards.map(c=>c.name)).size,44)
+ assert.equal(new Set(cards.map(c=>c.name)).size,42)
  assert.ok(cards.every(c=>c.steps.length<=5&&c.bonuses.every(Number.isInteger)))
  const get=name=>cards.find(c=>c.name===name)
  assert.equal(get('五分积累').value,0)

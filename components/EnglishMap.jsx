@@ -1,7 +1,8 @@
+import {LessonMeter} from './MathPath'
 import {useState,useRef,useLayoutEffect} from 'react'
-import {ChevronDown,ChevronRight,ChevronLeft,Headphones,Minus,Plus,ArrowRight} from 'lucide-react'
+import {ChevronDown,ChevronRight,ChevronLeft,Shuffle,Minus,Plus,ArrowRight} from 'lucide-react'
 import {branches,topics,progress} from '../lib/englishMap.mjs'
-import {items,Speak,types} from './common'
+import {items} from './common'
 import {currentRound} from '../lib/rounds.mjs'
 import './EnglishMap.css'
 
@@ -82,7 +83,7 @@ function MapTree({storage,groups,select,recommend}){
  })}
  </div></div></div></div>
 }
-export default function EnglishMap({s,prefs,selection,setSelection,act,play,free,diag,ls,qs,change}){
+export default function EnglishMap({s,selection,setSelection,act,play,free,ls,qs}){
  const [busy,setBusy]=useState(false)
  const storage='zhiya.english.map.1.'+s.user.id
  const status=progress(items(s)),available=new Set(s.questions.map(q=>q.id))
@@ -102,10 +103,14 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
  const whole=lesson&&currentRound(s.history,qs(lesson),'practice')
  const repeat=whole?.length&&whole.length===qs(lesson).length&&whole.every(i=>i.done)
  const topic=topics[lesson?.id]
- const cards=all.filter(c=>c.lesson===lesson?.id),focus=cards.find(c=>c.id===selection.focus)
- function select(id,c){
-   if(c)save(storage,{open:c.branch})
-   setSelection(prev=>({...prev,lessonId:id,focus:c?.id,english:ls.find(l=>l.id===id)?.unit||ls[0]?.unit}))
+ const cards=all.filter(c=>c.lesson===lesson?.id)
+ const finished=new Set(items(s).filter(i=>i.done&&!i.pending).map(i=>i.question.id))
+ const saved=read(storage)
+ const recent=s.history.filter(i=>i.mode==='practice'&&topics[i.question.lessonId]&&i.attempts.length).sort((a,b)=>b.attempts.at(-1).at-a.attempts.at(-1).at)[0]
+ const resume=all.find(c=>c.ids.includes(recent&&recent.attempts.at(-1).at>saved.at?recent.question.id:saved.question))||all.find(c=>c.ids.includes(recent?.question.id))
+ const next=resume&&!completed(resume)?resume:all.find(c=>c.ids.length&&!completed(c))||recommend||all[0]
+ function select(id){
+   setSelection(prev=>({...prev,lessonId:id,focus:undefined,english:ls.find(l=>l.id===id)?.unit||ls[0]?.unit}))
    window.scrollTo(0,0)
  }
  function completed(card){
@@ -114,55 +119,53 @@ export default function EnglishMap({s,prefs,selection,setSelection,act,play,free
    const round=currentRound(s.history,qs(source),'practice')
    return card.ids.every(id=>round.some(i=>i.done&&i.question.id===id))
  }
- async function start(card,index){
+ async function start(card,continueHere=false){
    if(busy)return
    setBusy(true)
    try{
      const source=card?ls.find(l=>l.id===card.lesson):lesson
-     if(card&&index==null&&completed(card)){
+     if(card&&completed(card)){
        await free(card.ids.map(id=>s.questions.find(q=>q.id===id)))
        return
      }
      const restart=!card&&repeat?whole[0].round:undefined
      const session=await act('free',{lessonId:source.id,mode:'practice',restart,focus:card?.id})
-     play(index==null?session:{...session,start:index})
+     const position=continueHere&&card===resume?session.ids.findIndex(id=>s.history.some(i=>i.id===id&&i.question.id===saved.question&&!i.done)):-1
+     play(position<0?session:{...session,start:position})
      window.scrollTo(0,0)
    }catch{}finally{setBusy(false)}
  }
  if(lesson){
-   const questions=qs(lesson),part=focus?focus.ids.map(id=>questions.find(q=>q.id===id)).filter(Boolean):[]
-   const finished=focus&&completed(focus)
-   const next=all.slice(all.indexOf(focus)+1).find(c=>c.ids.length)
+   const questions=qs(lesson)
    return <div className="em stack">
    <div className="row em-lesson-actions">
      <button onClick={()=>select()}><ChevronLeft/>返回地图</button>
-     {focus?<button onClick={()=>select(lesson.id)}>全部知识卡</button>:
-       <button disabled={busy||!questions.length} onClick={()=>start()}>{repeat?'再练全课':'全课练习'}<span>· {questions.length} 题</span></button>}
+     <button disabled={busy||!questions.length} onClick={()=>start()}>{repeat?'再练全课':'全课练习'}<span>· {questions.length} 题</span></button>
    </div>
    <h1>{topic?.name||lesson.title}</h1>
-   {focus?<section className="stack panel">
-    <small>{groups[focus.branch].name} · 第 {cards.indexOf(focus)+1} / {cards.length} 张</small>
-    <h2>{focus.title}</h2><p>{focus.note}</p>
-    <div className="note stack"><h2 lang="en">{focus.example}</h2><p>{focus.meaning}</p><div><Speak prefs={prefs} text={focus.example}/></div></div>
-    <div className="row"><button className="primary" disabled={busy||!part.length} onClick={()=>start(focus)}>{finished?'再练一次 · 不计分':'开始练习 · '+part.length+' 题'}<ArrowRight/></button>
-    {next&&<button onClick={()=>select(next.lesson,next)}>下一张<ChevronRight/></button>}</div>
-    <div className="em-questions">{part.map((q,k)=><button key={q.id} disabled={busy} onClick={()=>start(focus,k)} data-stage={status([q.id])}><b>{k+1}</b><span>{types[q.type]||'练习'} · {q.level} 星</span><ChevronRight/></button>)}</div>
-   </section>:<>
-   <div className="em-grid">{cards.map(c=><article className="em-tile" key={c.id}>
-     <button className="em-card" disabled={busy||!c.ids.length} onClick={()=>start(c)}>
-     <small data-stage={c.state}>{states[c.state]} · {c.ids.length} 题</small><b>{c.title}</b><span>{c.example}</span>
-     <strong>{completed(c)?'再练一次 · 不计分':c.state?'继续练习':'开始练习'}<ArrowRight size={17}/></strong></button>
-     <button className="em-guide" aria-label={c.title+'讲解与选题'} onClick={()=>select(lesson.id,c)}>讲解与选题</button>
-   </article>)}</div>
+   <div className="em-grid">{cards.map(c=>
+     <button key={c.id} className="em-card" disabled={busy||!c.ids.length} onClick={()=>start(c)}>
+     <small data-stage={c.state}>{c.state?'已学习':'未学习'}</small><b>{c.title}</b>
+     <LessonMeter percent={Math.floor(100*c.ids.filter(id=>finished.has(id)).length/(c.ids.length||1))}/>
+     </button>)}</div>
    {!topic&&<section className="panel stack"><p>{lesson.note}</p><p>{lesson.example}</p></section>}
-   </>}
    </div>
  }
- return <div className="em stack">
- <div className="row"><h1 className="grow">英语地图</h1><button onClick={()=>change('words')}><Headphones/>单词卡</button></div>
- <button className="em-next" disabled={busy} onClick={()=>start(recommend||all[0])}><span className="grow"><small>{recommend?'建议下一步':'全部掌握 · 回顾'}　{all.filter(c=>c.state===2).length} / {all.length}</small><b>{(recommend||all[0]).title}</b></span><ArrowRight/></button>
+ return <div className="em mp">
+ <div className="mp-header"><h1>英语地图</h1><button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}><Shuffle/>自由练习</button></div>
+ {next&&<section className="mp-intro">
+ <div><small>继续学习　·　{groups[next.branch].name}</small><h2>{next.title}</h2>
+ <button className="primary" disabled={busy} onClick={()=>start(next,true)}>{next===resume?'继续练习':'开始练习'}<ArrowRight/></button></div>
+ <svg className="mp-art" viewBox="0 0 310 152" aria-hidden="true">
+ <ellipse cx="154" cy="110" rx="131" ry="29" fill="#9ac49e" opacity=".25"/>
+ <g transform="rotate(-9 116 80)" stroke="#496e5a" strokeWidth="2.5" strokeLinejoin="round">
+ <path d="M59 38 Q105 24 149 49 Q190 24 239 38 V125 Q192 112 149 135 Q103 112 59 125Z" fill="#86bca9"/>
+ <path d="M66 29 Q108 18 149 42 Q190 18 232 29 V114 Q190 103 149 126 Q108 103 66 114Z" fill="#fff9e6"/>
+ <path d="M149 42V126M165 65H214M165 78H212M165 91H199" fill="none"/>
+ <text x="80" y="89" fontFamily="Georgia,serif" fontSize="40" fill="#496e5a" stroke="none">Aa</text>
+ <path d="M191 26V55L201 48 211 55V24Z" stroke="#a56a43" fill="#ffc17b"/></g></svg>
+ </section>}
  <MapTree {...{storage,groups,select,recommend}}/>
- <div className="row"><button onClick={()=>free(diag,'diagnostic')}>起点测评</button><button onClick={()=>free(ls.flatMap(qs).sort(()=>Math.random()-.5).slice(0,10))}>自由练习 · 不计分</button>
- {ls.filter(l=>!topics[l.id]).map(l=><button key={l.id} onClick={()=>select(l.id)}>{l.title}</button>)}</div>
+ {ls.filter(l=>!topics[l.id]).map(l=><button key={l.id} onClick={()=>select(l.id)}>{l.title}</button>)}
  </div>
 }

@@ -1,8 +1,7 @@
 .em{min-width:0;--wire:color-mix(in srgb,var(--muted) 40%,var(--card))}
 .em button{white-space:normal;text-align:left}
-.em .em-next,.em .em-main{background:color-mix(in srgb,var(--branch,var(--green)) 17%,var(--card));border-color:transparent;gap:12px;padding:13px 18px;border-radius:17px}
-.em .em-next small,.em .em-main small{color:var(--ink);font-size:.82rem}
-.em .em-next b{font-size:1.17rem}
+.em .em-main{background:color-mix(in srgb,var(--branch,var(--green)) 17%,var(--card));border-color:transparent;gap:12px;padding:13px 18px;border-radius:17px}
+.em .em-main small{color:var(--ink);font-size:.82rem}
 .em-board{min-width:0;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;container-type:inline-size}
 .em-bar,.em-controls,.em-key{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .em-bar{justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
@@ -38,17 +37,8 @@
 .em-leaves button:after{left:-25px}
 .em-leaves button[data-stage="2"]{background:color-mix(in srgb,var(--green) 10%,var(--card))}
 .em-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
-.em-tile{position:relative;min-width:0;container-type:inline-size}
-.em .em-card{display:grid;width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-items:start;justify-items:start;gap:8px;padding:18px 18px 10px;border-radius:18px}
-.em-card b{font-size:1.1rem}
-.em-card strong{display:flex;align-items:center;gap:5px;min-height:44px;color:var(--accent);font-size:.9rem}
-.em .em-guide{position:absolute;bottom:10px;right:12px;border:none;background:transparent;min-height:44px;padding:6px;font-size:.86rem;color:var(--muted)}
-.em .em-guide:hover{background:var(--soft);color:var(--ink)}
-@container(max-width:16rem){.em .em-card{padding-bottom:53px}.em .em-guide{right:auto;left:12px}}
-.em-card span{font-weight:500;overflow-wrap:anywhere}
-.em-questions{display:grid;gap:8px}
-.em-questions button span{flex:1;overflow-wrap:anywhere}
-.em h2[lang]{overflow-wrap:anywhere}
+.em-grid{--unit:var(--green)}
+.em .em-card small{justify-content:flex-start}
 @container(max-width: 45rem){
  .em-chart{display:block;padding:12px;min-width:15rem}
  .em-root{display:none}.em-list{margin-left:0}

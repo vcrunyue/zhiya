@@ -61,7 +61,7 @@ aside nav button:hover{background:var(--bg)}button.logout{margin-top:auto}
 .course{padding:21px;border-radius:20px;border:0}.course small{color:inherit}
 .ring{width:90px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--pct),var(--line) 0)}.ring b{background:var(--card);width:74px;aspect-ratio:1;border-radius:50%;display:grid;text-align:center;align-content:center;font-size:1.25rem}.ring small{font-weight:400;font-size:.7rem}
 .catalog{grid-template-columns: minmax(210px,28%) minmax(0,1fr);align-items:start}.units{gap:5px;max-height:70vh;overflow:auto;padding:5px;margin:-5px;scroll-padding:5px}.units button{justify-content:start;text-align:left}
-.word,.note,.feedback{padding:20px;border-radius:16px;background:var(--soft);line-height:1.9}.word{text-align:center;padding:44px}.word p{margin:12px}
+.note,.feedback{padding:20px;border-radius:16px;background:var(--soft);line-height:1.9}
 details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
 .question-numbers{--number-size:max(44px,2.5rem);gap:10px}
 .question-numbers button{flex:0 0 var(--number-size);height:var(--number-size);padding:0;font-variant-numeric:tabular-nums}
@@ -129,7 +129,7 @@ details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}s
 .review-results>details~.empty-review{display:none}
 .empty-review{text-align:center;padding:24px 0;color:var(--muted)}
 .match-row .select-box{flex:1.4}
-.grow,.choice,.feedback,.hero h1,.display-name,.word{overflow-wrap:anywhere}
+.grow,.choice,.feedback,.hero h1,.display-name{overflow-wrap:anywhere}
 .toast{pointer-events:none}
 .pz .p-row.catalog-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .pz .p-row.catalog-filters input{grid-column:1/-1;width:100%}
@@ -158,7 +158,7 @@ body:has(dialog[open]){overflow:hidden}
   .top .account{padding:0}
   .hero>div{max-width:86%}
   .panel.question{padding:16px;gap:16px}
-  .word{padding:24px 12px}
+
   .review-filters,.pz .p-row.catalog-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .review-filters input{grid-column:1/-1;width:100%}
   .pz .p-row.catalog-filters .select-box:nth-child(even):last-child{grid-column:1/-1}
@@ -192,8 +192,6 @@ body:has(dialog[open]){overflow:hidden}
 .challenge-row button{display:grid;text-align:left;justify-content:start;align-content:center;padding:16px;background:var(--soft);border:0;color:var(--accent);font-size:1rem;border-radius:17px}
 .challenge-row button+button{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green)}
 .challenge-row button span{font-size:.86rem}
-@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) .math-trace{animation:trace 1.3s ease-out}}
 @media(max-width:460px){.math-guide{padding:9px}.math-guide .row{gap:5px}.math-guide button svg{width:16px;height:16px}.challenge-row button{padding:12px}}
 .rewards-form{max-width:860px;margin:auto;font-variant-numeric:tabular-nums}
 .reward-grid{display:grid;grid-template-columns:1fr minmax(88px,1.25fr) 1fr;align-items:center;gap:12px;text-align:center}
@@ -220,17 +218,12 @@ body:has(dialog[open]){overflow:hidden}
  .rewards-form .primary{padding-inline:8px}
 }
 
-.lesson-actions{display:flex;gap:1rem 1.6rem;flex-wrap:wrap;align-items:flex-start}
-.lesson-mode{display:grid;gap:6px;text-align:center}
-.lesson-mode small{font-size:.85rem}
-.lesson-mode button{min-height:44px}
 .question-numbers button{position:relative}
 .question-numbers button[data-state=right]{--mark:var(--green)}
 .question-numbers button[data-state=miss]{--mark:var(--red)}
 .question-numbers button:is([data-state=right],[data-state=miss]):not([aria-current]){color:color-mix(in srgb,var(--mark) 80%,var(--ink));background:color-mix(in srgb,var(--mark) 13%,var(--card));border-color:transparent}
 .question-numbers button[aria-current=step]{background:color-mix(in srgb,var(--accent) 55%,#301812);color:white}
 
-@media(max-width:540px){.lesson-actions{display:grid;grid-template-columns:minmax(0,1fr)}.lesson-mode{grid-template-columns:minmax(0,1fr)}}
 .hero>div{position:relative;pointer-events:none}.hero>div button{pointer-events:auto}
 .hero .cover-art{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(90deg,transparent 38%,var(--sky) 78%);border:0;padding:0;display:flex;justify-content:flex-end;align-items:end;transform:none;box-shadow:none}
 .hero .cover-art:is(:hover,:active):not(:disabled){transform:none}

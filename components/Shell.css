@@ -19,7 +19,8 @@
 .shell nav button:not([aria-current]):hover{background:var(--bg)}
 .shell>.content{min-width:0}
 .shell .top .wallet-link :is(span,b){display:flex;align-items:center;justify-content:center;line-height:1.3;border-radius:14px}
-.shell .top .wallet-link b{color:var(--accent);background:var(--soft);animation:score-in .38s ease-out}
+.shell .top .wallet-link b{color:var(--accent);background:var(--soft)}
+.shell .top .wallet-link :is(b,span){animation:score-in .38s ease-out}
 .shell .top .wallet-link span{color:var(--green)}
 .account.link{padding:4px;min-width:44px}
 .task{transition:background-color .2s}
@@ -28,25 +29,12 @@
 .task:hover .tile{transform:rotate(-3deg)}
 .choice.selected>b{background:var(--accent);color:var(--on,white);animation:nav-touch .23s}
 .choice.selected{outline:1px solid var(--accent);outline-offset:-1px}
-.unit-lessons,.lesson-page,.question,.scratch.panel,.keys,.feedback strong,.course-more .panel{animation:enter .24s ease-out}
+.question,.scratch.panel,.keys,.feedback strong{animation:enter .24s ease-out}
 .catalog .units{position:relative;max-height:calc(100dvh - 205px);min-height:200px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .catalog .units button{min-height:48px;padding-inline:10px;font-size:clamp(15px,.94rem,17px)}
 .unit-lessons .task{min-height:65px}
 .unit-lessons .task:not(:last-child){padding-bottom:16px}
 .unit-lessons{gap:6px}
-.lesson-page{padding:clamp(20px,3vw,42px);gap:20px}
-.lesson-page h1{margin-top:-7px}
-.lesson-page p{max-width:75em}
-.lesson-page .note{padding:18px 22px}
-.lesson-page .lesson-actions{gap:12px}
-.lesson-page .lesson-mode{min-width:165px}
-.course-more{position:relative;z-index:3;border:none;padding:0}
-.course-more>summary{display:grid;list-style:none;place-items:center;width:48px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:14px}
-.course-more>summary::-webkit-details-marker{display:none}
-.course-more[open] summary{background:var(--soft);color:var(--accent)}
-.course-more .panel{position:absolute;width:202px;right:0;top:calc(100% + 8px);box-shadow:0 12px 32px #38200616;gap:3px;padding:9px;border-radius:16px}
-.course-more .panel button{border:0;justify-content:flex-start}
-.course-more .panel button:hover{background:var(--soft)}
 .practice.inner{width:100%;max-width:1250px;padding:16px clamp(16px,3vw,40px) 30px;gap:14px}
 .practice:has(.drawing){max-width:none;padding-inline:clamp(12px,2vw,34px)}
 .practice-header b{min-width:min(170px,100%);line-height:1.45}
@@ -119,7 +107,6 @@
  .answer-actions>small{flex-basis:100%;order:1}
  .practice .question-numbers{justify-content:center;gap:9px}
  .practice .choice{gap:12px;padding:12px;min-height:50px}
- .lesson-page .lesson-actions .lesson-mode{min-width:0}
 }
 @media(max-width:470px){
  .shell .top .link[aria-label="刷新数据"]{display:none}
@@ -172,9 +159,9 @@
 .review-card[open] .review-prompt{height:auto;max-height:none;display:block}
 .review-prompt{transition:height .32s ease}
 @supports selector(details::details-content) and (interpolate-size:allow-keywords){
- details:not(.course-more){interpolate-size:allow-keywords}
- details:not(.course-more)::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;opacity:0;transition:block-size .32s cubic-bezier(.22,.8,.27,1),opacity .23s,content-visibility .32s allow-discrete}
- details[open]:not(.course-more)::details-content{block-size:auto;opacity:1}
+ details{interpolate-size:allow-keywords}
+ details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;opacity:0;transition:block-size .32s cubic-bezier(.22,.8,.27,1),opacity .23s,content-visibility .32s allow-discrete}
+ details[open]::details-content{block-size:auto;opacity:1}
 }
 .paper summary::after{transition:transform .3s,margin .3s}
 .pq-panel{transition:grid-template-rows .32s cubic-bezier(.22,.8,.27,1),opacity .25s}

@@ -19,7 +19,7 @@ export function Balance({s,go}){
  const remaining=remainingMinutes(s.wallet),points=s.wallet.balance
  return <button className="balance wallet-link" aria-label={'可用积分 '+points+' 分，可玩 '+remaining+' 分钟，打开积分管理'} onClick={()=>go('wallet')}>
    <b key={points}><Coins/>{fmt(points)} 分</b>
-   <span><Gamepad2/>{fmt(remaining)} 分钟</span>
+   <span key={"time-"+remaining}><Gamepad2/>{fmt(remaining)} 分钟</span>
  </button>
 }
 function tokenIcon(s,award){

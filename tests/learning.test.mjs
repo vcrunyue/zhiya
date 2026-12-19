@@ -125,7 +125,7 @@ test('a refresh can restore lesson, unit, session, index, summary, but cannot en
  assert.equal(readRoute('#/bank',s,links).page,'home')
  assert.equal(readRoute('#/math/unknown?q=missing',s,links).practice,null)
  assert.equal(readRoute('#/math/m1?q='+p.ids[0],s,links).practice,null)
- assert.equal(routeHash(readRoute('#/english?tab=words&word=4',s,links)),'#/english?tab=words&word=4')
+ assert.equal(routeHash(readRoute('#/english?tab=words&word=4',s,links)),'#/english')
  assert.equal(routeHash(readRoute('#/math?unit=7',s,links)),'#/math?unit=7')
 })
 const stroke=(id,tool='pen')=>({id,tool,color:'#433a30',width:5,points:[[12,10],[34,22]]})
