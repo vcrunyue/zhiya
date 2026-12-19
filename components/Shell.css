@@ -138,33 +138,30 @@
 .review-intro{font-size:.88rem;color:var(--muted)}
 .review-intro b{font-weight:400}
 .review-cards{display:grid;align-items:start;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.review-card{overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:21px;padding:0;min-width:0;transition:border-color .25s,box-shadow .25s}
-.review-card:hover,.review-card[open]{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 5px 20px #3a211008}
-.review-card summary{display:grid;gap:15px;padding:20px;list-style:none;font-weight:500}
-.review-card summary::-webkit-details-marker{display:none}
-.review-caption b{font-size:.89rem;color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
-.review-caption em{font-style:normal;color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card));padding:3px 10px;border-radius:20px;font-size:.79rem;flex:none}
-.review-caption em[data-warm=true]{color:var(--accent);background:var(--soft)}
-.review-prompt{font-size:1.03rem;font-weight:600;line-height:1.65;height:4.95em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
-.review-caption small{color:var(--muted);font-weight:400}
-.review-caption svg{transition:transform .32s}
-.review-card[open] .review-caption svg{transform:rotate(180deg)}
-.review-detail{margin:0 18px 18px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:12px;font-size:.94rem}
-.review-detail>*{min-width:0;max-width:100%}
-.review-detail p:empty{display:none}
-@media(prefers-reduced-motion:no-preference){
- :root:not([data-motion=off]) .review-card[open] .review-detail>button:last-child{animation:review-action .14s .31s both}
-}
-@keyframes review-action{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.review-card{min-width:0;perspective:1150px;height:15.5rem}
+.review-turn{position:relative;height:100%;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.35,.08,.2,1)}
+.review-card[data-back=true] .review-turn{transform:rotateY(180deg)}
+.review-front,.review-back{position:absolute;inset:0;display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);gap:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:21px;padding:15px 18px}
+.review-back{transform:rotateY(180deg);background:#49443e;color:#fff9f1;border-color:#49443e;color-scheme:dark;--ink:#fff9f1;--muted:#e0d4c7;--accent:#ffbe90;--card:#49443e;--soft:#59534c;--line:#786e64;--green:#ade4c6;--red:#ffb09a}
+.review-caption b{font-size:.9rem;color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.review-card .review-caption button{color:var(--accent);background:var(--soft);border:0;min-height:40px;padding:6px 13px;border-radius:24px;font-size:.84rem;flex:none}
+.review-prompt,.review-detail{overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+.review-prompt{font-size:1.03rem;font-weight:600;line-height:1.65}
+.review-front small{color:var(--muted);font-weight:500}
+.review-detail{font-size:.92rem;line-height:1.65;padding-right:4px}
+.review-detail>*+*{margin-top:6px}
+.review-detail b{color:var(--accent)}
+.review-back .review-retry{background:#ffe6cf;color:#57361f;border:0;min-height:42px;padding:7px}
+.review-back .math-guide{background:var(--soft);padding:8px 10px}
+.review-back audio{max-width:100%}
+@media(prefers-reduced-motion:reduce){.review-turn{transition:none}}
 @container(max-width:990px){.review-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:635px){
  .review-cards{grid-template-columns:1fr;gap:12px}.review-tabs,.review-top>button{width:100%}.review-tabs button{flex:1;padding-inline:3px;font-size:.9rem}
- .review-card summary{gap:10px;padding:16px}.review-prompt{height:auto;max-height:4.95em}
+ .review-front,.review-back{padding:12px 15px}
 }
-.review-card[open] .review-prompt{height:auto;max-height:none;display:block}
-.review-prompt{transition:height .32s ease}
 @supports selector(details::details-content) and (interpolate-size:allow-keywords){
- .review-card::details-content{overflow-clip-margin:0}
+
  details{interpolate-size:allow-keywords}
  details::details-content{block-size:0;overflow:clip;overflow-clip-margin:6px;opacity:0;transition:block-size .32s cubic-bezier(.22,.8,.27,1),opacity .23s,content-visibility .32s allow-discrete}
  details[open]::details-content{block-size:auto;opacity:1}

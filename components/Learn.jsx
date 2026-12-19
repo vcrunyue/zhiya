@@ -2,7 +2,7 @@ import MathPath from './MathPath'
 import EnglishMap from './EnglishMap'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,Clock,CalendarDays,CheckCircle2,Sparkles,ClipboardList} from 'lucide-react'
 import {items,lesson,Bar,Rich,when} from './common'
 import Cover from './Cover'
@@ -62,6 +62,41 @@ function Course({s,page,free,selection,setSelection,act,play}){
  const props={s,selection,act,play,free,ls,qs}
  if(page==='english')return <EnglishMap {...props} setSelection={setSelection}/>
  return <MathPath {...props} units={[...new Set(ls.map(l=>l.unit))]}/>
+}
+function MistakeCard({i,l,status,date,free}){
+ const [back,flip]=useState(false)
+ const frontButton=useRef(null),returnButton=useRef(null),body=useRef(null)
+ const q=i.question
+ function turn(value){
+   flip(value)
+   requestAnimationFrame(()=>{
+     if(value&&body.current)body.current.scrollTop=0
+     ;(value?returnButton:frontButton).current?.focus({preventScroll:true})
+   })
+ }
+ return <article className="review-card" data-back={back} onKeyDown={e=>{if(back&&e.key==='Escape')turn(false)}}>
+  <div className="review-turn">
+   <section className="review-front" inert={back}>
+    <div className="review-caption"><b>{l.title}</b>
+     <button ref={frontButton} aria-label={status+'，查看错题解析'} onClick={()=>turn(true)}>{status}</button>
+    </div>
+    <div className="review-prompt" tabIndex={0}><Rich text={q.prompt}/></div>
+    <small>{subject[l.subject]} · {q.level} 星　{date}</small>
+   </section>
+   <section className="review-back" inert={!back}>
+    <div className="review-caption"><b>{l.title}</b><button ref={returnButton} onClick={()=>turn(false)}>看题目</button></div>
+    <div ref={body} className="review-detail" tabIndex={0} aria-label="错题解析">
+     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>
+     {i.done&&!i.pending&&<>
+       {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={q.answer}/></p>}
+       {l.subject==='math'?<Guide q={q}/>:<Rich text={q.explanation}/>}
+     </>}
+     {i.comment&&<p>{i.comment}</p>}
+    </div>
+    <button className="review-retry" onClick={()=>free([q])}>重新练习 · 不计分</button>
+   </section>
+  </div>
+ </article>
 }
 function Review({s,free,play,tab:section,setTab}){
  const names=['mistakes','due'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
@@ -123,12 +158,7 @@ function Review({s,free,play,tab:section,setTab}){
  {rows.slice(0,limit).map(i=>{
  const q=i.question,l=lesson(s,q),r=byId.get(q.id)
  const status='错 '+(r?.wrong||1)+' 次'
- return <details className="review-card" key={i.id}><summary>
- <span className="review-caption"><b>{l.title}</b><em data-warm="true">{status}</em></span>
- <span className="review-prompt"><Rich text={q.prompt}/></span>
- <span className="review-caption"><small>{subject[l.subject]} · {q.level} 星　{when(time(i))}</small><ChevronDown size={18}/></span></summary>
- <div className="review-detail">
- {i.done&&l.subject==='math'&&!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{q.parts?<Parts q={q} item={i}/>:<p>我的作答　{q.type==="speaking"?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{i.done&&l.subject==='math'?<Guide q={q}/>:i.done&&<p>参考答案　<Rich text={q.answer}/>　<Rich text={q.explanation}/></p>}<p>{i.comment}</p><button onClick={()=>free([q])}>重新练习 · 不计分</button></div></details>
+ return <MistakeCard key={i.id} i={i} l={l} status={status} date={when(time(i))} free={free}/>
  })}</div>
  {rows.length>limit&&<button onClick={()=>show(n=>n+18)}>加载更多</button>}
  {!rows.length&&<p className="empty-review">{search||level||sub?'没有匹配的题目':'还没有错题'}</p>}</>}</div>
