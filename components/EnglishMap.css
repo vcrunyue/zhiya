@@ -6,7 +6,7 @@
 .em-bar,.em-controls,.em-key{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .em-bar{justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
 .em-key{font-size:.83rem;gap:16px}
-.em [data-stage]{--status:var(--wire)}
+.em [data-stage]{--status:color-mix(in srgb,var(--muted) 40%,var(--card))}
 .em [data-stage="1"]{--status:var(--accent)}
 .em [data-stage="2"]{--status:var(--green)}
 .em [data-stage]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--status);flex:none}
@@ -17,25 +17,39 @@
 .em-root{padding:16px 20px;border-radius:16px;background:var(--green);color:var(--card);position:relative;flex:none}
 .em-list{flex:1;margin-left:24px}
 .em-branch{display:flex;position:relative;align-items:center;padding:6px 0 6px 24px}
-.em-branch:before,.em-root:after,.em-leaves button:after{content:'';position:absolute;width:24px;left:0;top:50%;border-top:2px solid var(--wire)}
+.em-branch:before,.em-root:after{content:'';position:absolute;width:24px;left:0;top:calc(50% - 1px);border-top:2px solid var(--wire)}
 .em-root:after{left:100%}
 .em-branch:after{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--wire)}
-.em-branch:first-child:after{top:50%}
-.em-branch:last-child:after{bottom:50%}
+.em-branch:first-child:after{top:calc(50% - 1px)}
+.em-branch:last-child:after{bottom:calc(50% - 1px)}
 .em .em-main{width:15rem;flex:none;background:color-mix(in srgb,var(--branch) 22%,var(--card))}
 .em-main b{font:italic bold 1.35rem Georgia}
 .em-main svg{transition:transform .28s}
 .em-main[aria-expanded=true] svg{transform:rotate(180deg)}
-.em-fold{flex:1;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .22s}
+.em-fold{min-width:0;flex:1;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s ease,opacity .22s}
 .em-main[aria-expanded=true]+.em-fold{grid-template-rows:1fr;opacity:1}
 /* Keep the folding clip outside the hover stroke and keyboard focus ring. */
 .em-fold>div{min-height:0;overflow:hidden;margin:-6px;padding:6px}
-.em-leaves{position:relative;margin-left:24px;padding-left:24px;display:grid;gap:8px}
-.em-leaves:before{content:'';position:absolute;left:0;top:26px;bottom:26px;border-left:2px solid var(--wire)}
-.em-leaves:after{content:'';position:absolute;top:50%;right:100%;width:24px;border-top:2px solid var(--wire)}
-.em-leaves button{position:relative;min-height:52px;gap:9px;padding:8px 12px}
-.em-leaves button:after{left:-25px}
-.em-leaves button[data-stage="2"]{background:color-mix(in srgb,var(--green) 10%,var(--card))}
+.em-leaves{--arm:24px;--gap:10px;--wire:color-mix(in srgb,var(--branch) 42%,var(--card));position:relative;margin-left:var(--arm);padding-left:var(--arm);display:grid;gap:var(--gap)}
+.em-leaves:after{content:"";position:absolute;top:calc(50% - 1px);right:100%;width:var(--arm);height:2px;background:var(--wire)}
+.em-leaf{position:relative;container:leaf / inline-size;min-width:0}
+.em-leaf:before,.em-leaf:after{content:"";position:absolute;pointer-events:none;background:var(--wire);left:calc(-1 * var(--arm))}
+.em-leaf:before{width:var(--arm);height:2px;top:calc(50% - 1px)}
+.em-leaf:after{width:2px;top:calc(-1 * var(--gap));bottom:0}
+.em-leaf:first-child:after{top:calc(50% - 1px)}
+.em-leaf:last-child:after{bottom:calc(50% - 1px)}
+.em .em-leaf button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 33% minmax(0,1fr);min-height:54px;gap:10px;padding:9px 12px}
+.em .em-leaf button:not(:disabled):is(:hover,:active),.em .em-main:not(:disabled):is(:hover,:active){transform:none}
+.em-name,.em-count{display:flex;align-items:center;gap:8px;min-width:0}
+.em-count{justify-self:end;font-variant-numeric:tabular-nums}
+.em-progress{--unit:var(--green);min-width:0}
+.em-progress .lesson-meter{font-weight:600}
+.em-leaf button:has([data-stage="2"]){background:color-mix(in srgb,var(--green) 10%,var(--card))}
+@container leaf (width < 27rem){
+ .em .em-leaf button{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .em-progress{grid-column:1/-1;grid-row:2}
+ .em-progress .lesson-meter{gap:8px}
+}
 .em-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
 .em-grid{--unit:var(--green)}
 .em .em-card small{justify-content:flex-start}
@@ -45,10 +59,8 @@
  .em-branch{display:block;padding:5px 0}
  .em-branch:after,.em-branch:before,.em-leaves:after{display:none}
  .em .em-main{width:100%;padding:11px;gap:8px}
- .em-leaves{margin:0 0 0 14px;padding:9px 0 0 14px}
- .em-leaves:before{top:0}
- .em-leaves button{gap:6px;padding:7px}
- .em-leaves button:after{left:-15px;width:14px}
+ .em-leaves{--arm:14px;padding-top:12px}
+ .em-leaf:first-child:after{top:-12px}
  .em-bar{justify-content:center;padding:9px}.em-key{gap:9px}
 }
 @media(prefers-reduced-motion:reduce){.em-fold,.em-main svg{transition:none}}

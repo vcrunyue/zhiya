@@ -78,7 +78,13 @@ function MapTree({storage,groups,select,recommend}){
      if(next>=0)setTimeout(()=>{if(el?.isConnected)el.scrollTo({top:el.querySelectorAll('.em-branch')[i].getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-12,behavior:'smooth'})},310)
    }}><b>0{i+1}</b><span className="grow">{name}<small>{i<4?'基础':'应用'} · {done} / {all.length}</small></span><ChevronDown/></button>
    <div className="em-fold" inert={open!==i}><div><div className="em-leaves">
-   {lessons.map(l=><button key={l.id} onClick={()=>{remember();select(l.id)}} data-stage={l.done===l.cards.length?2:l.cards.some(c=>c.state)?1:0}><span className="grow">{l.name}</span><small>{l.done}/{l.cards.length}</small><ChevronRight/></button>)}
+   {lessons.map(l=><div key={l.id} className="em-leaf">
+     <button onClick={()=>{remember();select(l.id)}}>
+       <span className="em-name" data-stage={l.done===l.cards.length?2:l.cards.some(c=>c.state)?1:0}>{l.name}</span>
+       <span className="em-progress" title={'已完成 '+l.count+' / '+l.total+' 题'}><LessonMeter percent={l.percent}/></span>
+       <span className="em-count"><small title="已掌握的知识点">{l.done}/{l.cards.length}</small><ChevronRight/></span>
+     </button>
+   </div>)}
    </div></div></div></div>
  })}
  </div></div></div></div>
@@ -86,7 +92,9 @@ function MapTree({storage,groups,select,recommend}){
 export default function EnglishMap({s,selection,setSelection,act,play,free,ls,qs}){
  const [busy,setBusy]=useState(false)
  const storage='zhiya.english.map.1.'+s.user.id
- const status=progress(items(s)),available=new Set(s.questions.map(q=>q.id))
+ const history=items(s)
+ const finished=new Set(history.filter(i=>i.done&&!i.pending).map(i=>i.question.id))
+ const status=progress(history),available=new Set(s.questions.map(q=>q.id))
  const groups=branches.map(([name,nums],branch)=>{
    const lessons=nums.map(n=>{
      const topic=topics['e'+n]
@@ -94,7 +102,10 @@ export default function EnglishMap({s,selection,setSelection,act,play,free,ls,qs
        const ids=c.ids.filter(id=>available.has(id))
        return {...c,ids,branch,lesson:topic.id,state:status(ids)}
      })
-     return {...topic,cards,done:cards.filter(c=>c.state===2).length}
+     const ids=[...new Set(cards.flatMap(c=>c.ids))]
+     const count=ids.filter(id=>finished.has(id)).length
+     const percent=Math.floor(100*count/(ids.length||1))
+     return {...topic,cards,count,total:ids.length,percent,done:cards.filter(c=>c.state===2).length}
    })
    return {name,lessons,all:lessons.flatMap(l=>l.cards)}
  })
@@ -104,7 +115,6 @@ export default function EnglishMap({s,selection,setSelection,act,play,free,ls,qs
  const repeat=whole?.length&&whole.length===qs(lesson).length&&whole.every(i=>i.done)
  const topic=topics[lesson?.id]
  const cards=all.filter(c=>c.lesson===lesson?.id)
- const finished=new Set(items(s).filter(i=>i.done&&!i.pending).map(i=>i.question.id))
  const saved=read(storage)
  const recent=s.history.filter(i=>i.mode==='practice'&&topics[i.question.lessonId]&&i.attempts.length).sort((a,b)=>b.attempts.at(-1).at-a.attempts.at(-1).at)[0]
  const resume=all.find(c=>c.ids.includes(recent&&recent.attempts.at(-1).at>saved.at?recent.question.id:saved.question))||all.find(c=>c.ids.includes(recent?.question.id))

@@ -58,7 +58,7 @@
 @media(min-width:930px){
  .practice .work.drawing{grid-template-columns:minmax(360px,.84fr) minmax(0,1.16fr)}
  .practice .work.drawing{align-items:stretch}
- .practice .work.drawing>.scratch>.scratch-surface{height:auto;flex:1;min-height:280px}
+ .practice .work.drawing>.scratch>.scratch-surface{height:auto;flex:1;min-height:clamp(400px,52dvh,600px)}
  .practice .work.drawing>.question{align-content:start}
  .practice .work.drawing>.question>.primary:last-child{margin-top:auto}
  .work.drawing .question{padding:clamp(19px,2.1vw,30px);gap:17px}
