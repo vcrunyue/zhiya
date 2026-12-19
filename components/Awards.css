@@ -105,7 +105,6 @@
 }
 @media(max-width:380px){.honor-feature .honor-token{display:none}.honor-grid button.honor-card{gap:13px;padding:16px}.honor-card .honor-token{--diam:45px}}
 @media(max-height:630px){.reward-emblem{height:102px}.reward-emblem .honor-token{--diam:76px}.reward-emblem .zy-badge{width:102px}.reward-halo{width:118px;height:118px}.reward-dialog section{padding-block:19px}}
-[data-motion=off] .reward-dialog::backdrop{animation:none}
 @media(prefers-reduced-motion:reduce){.reward-dialog::backdrop{animation:none}}
 .honor-steps [data-tier="4"],.reward-dialog[data-tier="4"]{--laurel:#de8655}
 .honor-steps [data-tier="5"],.reward-dialog[data-tier="5"]{--laurel:#dba02c}

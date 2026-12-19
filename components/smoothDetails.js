@@ -5,7 +5,7 @@ export function smoothDetails(){
  function toggle(e){
   const summary=e.target.closest('summary'),el=summary?.parentElement
   if(!el?.matches('details:not(.course-more)')||e.defaultPrevented||e.target.closest('a,button,input,select,textarea'))return
-  if(!el.animate||document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+  if(!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return
   e.preventDefault()
   const last=pending.get(el),opening=!(last?.opening??el.open)
   const from=el.offsetHeight

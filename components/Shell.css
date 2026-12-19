@@ -168,7 +168,6 @@
 }
 .paper summary::after{transition:transform .3s,margin .3s}
 .pq-panel{transition:grid-template-rows .32s cubic-bezier(.22,.8,.27,1),opacity .25s}
-[data-motion=off] details::details-content{transition:none!important}
 @media(prefers-reduced-motion:reduce){details::details-content{transition:none!important}}
 /* Header balances share one wallet destination. */
 .shell .top button.wallet-link{display:flex;align-items:center;padding:0;background:none;box-shadow:none;border:none;gap:8px;min-height:44px;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}

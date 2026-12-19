@@ -91,7 +91,7 @@ export default function App(){
  window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh)
  return ()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh)}},[])
  useEffect(()=>{const t=setInterval(()=>{if(last.current&&!document.hidden&&!practice)act('state').catch(()=>{})},60000);return()=>clearInterval(t)},[practice])
- useEffect(()=>{const root=document.documentElement;root.dataset.theme=prefs.theme;root.dataset.mode=prefs.mode;root.dataset.motion=prefs.motion;root.style.fontSize=prefs.size+'px'},[prefs.theme,prefs.mode,prefs.motion,prefs.size])
+ useEffect(()=>{const root=document.documentElement;root.dataset.theme=prefs.theme;root.dataset.mode=prefs.mode;root.dataset.motion='full';root.style.fontSize=prefs.size+'px'},[prefs.theme,prefs.mode,prefs.size])
  useEffect(()=>{
    if(!open)return
    const close=e=>{if(e.key==='Escape')menu(false)}

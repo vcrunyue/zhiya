@@ -1,6 +1,6 @@
 'use client'
 import {useId,useRef,useState} from 'react'
-import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Wind,Palette,History,RotateCcw} from 'lucide-react'
+import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Sliders,Palette,History,RotateCcw} from 'lucide-react'
 import {Stars,Bar,uid,when,Speak,sound,defaults} from './common'
 import Pagination from './Pagination'
 import './Extras.css'
@@ -274,11 +274,13 @@ export function SettingsPage({s,prefs,act,go}){
             {name}
           </button>)}
       </div>
+      <div className="zy-appearance">
       <div className="zy-split">明暗模式
         {options('mode',[['light','浅色',Sun],['dark','深色',Moon],['auto','跟随系统',Monitor]])}
       </div>
       <div className="zy-split">文字大小
         {options('size',[[16,'标准'],[18,'较大'],[20,'大字']])}
+      </div>
       </div>
     </section>
     <div className="zy-preferences">
@@ -296,8 +298,7 @@ export function SettingsPage({s,prefs,act,go}){
       </section>
       <div className="stack">
         <section className="panel stack">
-          <h3 className="row"><Wind size={20}/>动画</h3>
-          {options('motion',[['full','完整'],['light','轻量'],['off','关闭']])}
+          <h3 className="row"><Sliders size={20}/>练习偏好</h3>
           {toggle('celebrate','庆祝特效')}{toggle('autoNext','答对后自动下一题')}
         </section>
         <section className="panel stack">

@@ -118,7 +118,7 @@ function RewardDialog({notice,s,close,prefs,view}){
      <span className="reward-halo"/>
      {featured?.stage>=4&&<div className="reward-wreath" aria-hidden="true">{[0,1].map(side=><span key={side}>{[0,1,2,3,4].map(n=><i key={n} style={{'--leaf':n}}/>)}</span>)}</div>}
      {starUp?<Badge index={rank.index}/>:<Token stage={featured?.stage||5} Icon={featured?tokenIcon(s,featured):CalendarCheck}/>}
-     {Array.from({length:prefs.motion==='full'?28:14},(_,n)=>
+     {Array.from({length:28},(_,n)=>
        <i className="glint" key={n} style={{'--turn':n*137.5+'deg','--delay':(n%4)*.07+'s','--reach':98+(n%5)*12+'px'}}/>)}
     </div>
     <h1 id="win-title">{title}</h1>

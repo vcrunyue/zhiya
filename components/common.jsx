@@ -6,7 +6,7 @@ export async function upload(file){
  const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':file.type.split(';')[0]},body:file})
  const data=await r.json();if(!data.url)throw Error(data.error||'上传失败');return data.url
 }
-export const defaults={theme:0,mode:'auto',motion:'light',volume:50,speech:90,rate:0.9,size:16,tap:true,result:true,prize:true,celebrate:true}
+export const defaults={theme:0,mode:'auto',volume:50,speech:90,rate:0.9,size:16,tap:true,result:true,prize:true,celebrate:true}
 let ac
 export function sound(prefs,kind){
  const p={...defaults,...prefs}
