@@ -55,7 +55,23 @@ test('a second screen and a read-only adult wake on committed drawings and submi
  await answer
  assert.ok(read().done)
  assert.ok(act('draft',draw).result.expired)
- assert.equal(waitForDraft(child,{id,rev:read().rev}),undefined)
+ const before=act('state').state
+ const original=before.history.find(i=>i.id===id)
+ const correction={...draw,rev:read().rev,afterSubmit:true,version:original.question.version,attempts:1,
+   ops:[{add:[{...stroke,id:'two'}]}],batch:'pen-b'}
+ for(const bad of [{draft:'override'},{attempts:0},{sketch:'[]'},{afterSubmit:false}]){
+   assert.ok(act('draft',{...correction,...bad}).result.expired)
+ }
+ assert.throws(()=>processAction(adult,'draft',correction),/无权/)
+ const listening=watch(child,{id,rev:read().rev})
+ act('draft',correction)
+ await listening
+ act('draft',correction)
+ assert.deepEqual(JSON.parse(read().sketch).map(l=>l.id),['one','two'])
+ const after=act('state').state
+ const updated=after.history.find(i=>i.id===id)
+ for(const key of ['draft','attempts','correct','points','done'])assert.deepEqual(updated[key],original[key])
+ assert.equal(after.wallet.balance,before.wallet.balance)
  const refresh=processAction(adult,'state',{},state.bankTag,state.historyTag).state
  assert.ok(refresh.history&&refresh.questions&&refresh.versions)
  assert.equal(refresh.celebration,undefined)

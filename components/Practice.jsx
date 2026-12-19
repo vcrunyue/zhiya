@@ -37,6 +37,7 @@ function Input({q,value,onChange,math}){
 function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const q=i.question,math=lesson(s,q).subject==='math'
  const guide=!math&&!exam&&i.kind!=='exam'&&cards.find(c=>c.ids.includes(q.id))
+ const locked=i.done&&i.kind==='exam'
  const [writing,show]=useState(!!i.hasSketch),[busy,wait]=useState(false)
  const draft=useDraft(i,act,writing),{value:v,change,flush:sync,dirty}=draft
  const seen=useRef(false),root=useRef(),advance=useRef(),nextRef=useRef(next)
@@ -79,7 +80,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  const wrong=!i.done&&i.attempts.length>0
  return <div ref={root} className={writing?'work drawing':'work'}><section className="panel stack question" key={i.attempts.length}>
  <div className="row question-meta"><span className="pill">{types[q.type]}</span><Stars n={q.level}/><div className="grow"/><small>{exam?'交卷后结算':i.done?'已提交':i.eligible&&!i.attempts.length?score(i,s.rules)+(i.sharedHint||i.hints.length?' 积分 · 已用提示':' 积分'):i.mode||i.kind==='daily'||i.kind==='test'?'已作答 · 不重复计分':'本题不计分'}</small>
- {(!i.done||i.hasSketch||draft.lines.length>0)&&<button className={writing?'selected':''} title="草稿纸" aria-label="草稿纸" aria-pressed={writing} onClick={()=>show(!writing)}><NotebookPen/><span>草稿纸</span></button>}</div>
+ {(!locked||i.hasSketch||draft.lines.length>0)&&<button className={writing?'selected':''} title="草稿纸" aria-label="草稿纸" aria-pressed={writing} onClick={()=>show(!writing)}><NotebookPen/><span>草稿纸</span></button>}</div>
  {(i.coaching||s.adaptive?.[q.lessonId]?.step<0)&&!exam&&!i.done&&math&&<details open className="note"><summary>先复习一下</summary><Rich text={lesson(s,q).note}/></details>}
  {guide&&<details className="note english-guide" key={q.id}>
  <summary>知识讲解 · {guide.title}</summary>
@@ -102,7 +103,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {!exam&&<button disabled={busy||i.hints.length>=q.hintCount} onClick={()=>act('hint',{id:i.id,version:q.version}).catch(()=>{})}><Lightbulb/>提示{i.eligible&&!i.attempts.length&&!i.hints.length?' · '+score(i,s.rules,true)+' 分':''}</button>}
  <div className="grow"/>{dirty&&!writing&&<small>{draft.error||'保存中…'}</small>}
  {exam?<button className="primary" disabled={busy} onClick={async()=>{wait(true);try{await sync();if(root.current)last?await finish():next()}catch{msg("暂未同步，请联网后重试")}finally{wait(false)}}}>{last?'交卷':'下一题'}</button>:<button disabled={busy} className="primary" onClick={submit}>提交答案<ArrowRight/></button>}</div></>}
- </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={i.done} close={()=>show(false)}/>}</div>
+ </section>{writing&&<Scratchpad {...draft} prompt={[q.prompt,...q.parts||[]].join('　')} readOnly={locked} close={()=>show(false)}/>}</div>
 }
 
 function numberState(item,prior){

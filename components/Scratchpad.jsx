@@ -214,7 +214,7 @@ export function WatchSketch({item}){
        if(r.expired){update({lines:[],error:'未找到草稿'});active=false;return}
        rev=r.rev
        update(prev=>({lines:r.same?prev.lines:readStrokes(r.sketch),ready:true}))
-       if(r.done)active=false
+       if(r.done&&item.kind==='exam')active=false
       }catch{if(active&&!pending.signal.aborted){delay=2700;update(prev=>({...prev,error:'连接中断，正在重试'}))}}
      finally{pending=null;if(active&&!document.hidden)timer=setTimeout(load,delay)}
    }

@@ -32,14 +32,15 @@ export const pollDelay=delay=>Date.now()<shortUntil?delay:35
 const channels=new Map()
 function createChannel(item,act){
  let mounted=false,listener,writing,reading,saveTimer,pollTimer,evict,retry=0,expired=false
- let pending=item.done?null:queuedDraft(item.id)
+ let pending=queuedDraft(item.id)
+ if(item.done&&!pending?.afterSubmit)pending=null
  if(pending&&(pending.version&&pending.version!==item.question.version||pending.attempts!=null&&pending.attempts!==item.attempts.length))pending=null
  if(pending?.sketch!==undefined){
    // Upgrade a tab left open with an unsent legacy full-board save.
    const old=readStrokes(pending.sketch).map(line=>({...line,id:uid()}))
    pending={id:item.id,draft:pending.draft,ops:old.length?[{add:old}]:[]}
  }
- let rev=-1,base=[],text=item.draft||'',ready=!item.hasSketch,error='',fast=!!item.hasSketch
+ let rev=-1,base=[],text=item.draft||'',ready=!item.hasSketch,error='',fast=false
  let snapshot={}
  function publish(){
    snapshot={lines:mergeStrokes(base,pending?.ops||[]),value:pending?.draft??text,ready,dirty:!!pending,error}
@@ -48,7 +49,7 @@ function createChannel(item,act){
  publish()
  function nextRead(ms){
    clearTimeout(pollTimer)
-   if(mounted&&!expired&&!document.hidden&&(!item.done||rev<0))pollTimer=setTimeout(pull,ms)
+   if(mounted&&!expired&&!document.hidden&&(!item.done||rev<0||fast&&item.kind!=='exam'))pollTimer=setTimeout(pull,ms)
  }
  function invalid(){
    if(expired)return
@@ -76,9 +77,10 @@ function createChannel(item,act){
    if(!saveTimer)saveTimer=setTimeout(()=>flush().catch(()=>{}),ms)
  }
  function change(delta){
-   if(item.done||expired)return
+   if(expired||item.done&&(!delta.op||item.kind==='exam'))return
    const op={...pending,id:item.id,version:item.question.version,attempts:item.attempts.length}
-   if(delta.draft!==undefined)op.draft=delta.draft
+   if(item.done)op.afterSubmit=true
+   else if(delta.draft!==undefined)op.draft=delta.draft
    if(delta.op)op.ops=[...op.ops||[],delta.op]
    op.batch=uid()
    pending=op
@@ -89,7 +91,7 @@ function createChannel(item,act){
  async function flush(){
    clearTimeout(saveTimer);saveTimer=null
    if(writing){await writing;return flush()}
-   if(!pending||item.done||expired)return
+   if(!pending||expired)return
    const sent=pending
    writing=(async()=>{
      try{
@@ -164,7 +166,7 @@ function channelFor(item,act){
  return ch
 }
 // A learner can leave the page or turn to another question while offline.
-// Only replay this tab's unsent changes to the same unfinished item/attempt.
+// Only replay this tab's unsent changes to the same item and attempt.
 export function resumeDrafts(state,act){
  let keys
  try{keys=Object.keys(sessionStorage).filter(k=>k.startsWith('draft:'))}catch{return}
@@ -174,7 +176,7 @@ export function resumeDrafts(state,act){
    const id=name.slice(6),item=byId.get(id)
    if(!item)continue
    const p=queuedDraft(id)
-   if(!p||p.id!==id||item.done||p.version&&p.version!==item.question.version||p.attempts!=null&&p.attempts!==item.attempts.length){
+   if(!p||p.id!==id||item.done&&!p.afterSubmit||p.version&&p.version!==item.question.version||p.attempts!=null&&p.attempts!==item.attempts.length){
      remember(id,null);continue
    }
    channelFor(item,act).retryDetached()
