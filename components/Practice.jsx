@@ -4,7 +4,7 @@ import {Diagram,Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
 import {ArrowLeft,ArrowRight,NotebookPen,Lightbulb,Keyboard,ChevronLeft,ChevronRight,Clock,Delete} from 'lucide-react'
-import {Rich,Stars,items,types,lesson,Speak,Bar} from './common'
+import {Rich,Stars,items,types,lesson,Speak} from './common'
 import {Scratchpad} from './Scratchpad'
 import {useDraft,flushPaper,queuedDraft} from './useDraft'
 function Entry({value,onChange,math}){
@@ -173,7 +173,6 @@ export default function Practice(props){
  return <main className="inner stack practice"><div className="row practice-header"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
  {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
  <small>第 {index+1} / {list.length} 题{session.mode&&<span> · 已完成 {progress} 题</span>}</small></div>
- <Bar v={100*(exam?index+1:progress)/list.length}/>
  <Exercise {...props} i={i} key={i.id} exam={exam} next={advance} last={last} finish={finish}/>
  {list.length>1&&<><div className="row question-nav"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/>{!i.done&&!last&&!exam&&<button className="link" onClick={()=>move(index+1)}>暂时跳过<ChevronRight/></button>}</div>
  <div className="row question-numbers" role="group" aria-label="跳转到题目">{list.map((x,j)=>{

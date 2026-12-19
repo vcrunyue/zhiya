@@ -2,7 +2,7 @@
 .em button{white-space:normal;text-align:left}
 .em .em-main{background:color-mix(in srgb,var(--branch,var(--green)) 17%,var(--card));border-color:transparent;gap:12px;padding:13px 18px;border-radius:17px}
 .em .em-main small{color:var(--ink);font-size:.82rem}
-.em-board{min-width:0;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;container-type:inline-size}
+.em-board{min-width:0;border:1px solid var(--line);background:var(--card);border-radius:22px;overflow:hidden;container:english-board / inline-size}
 .em-bar,.em-controls,.em-key{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .em-bar{justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
 .em-key{font-size:.83rem;gap:16px}
@@ -53,7 +53,7 @@
 .em-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
 .em-grid{--unit:var(--green)}
 .em .em-card small{justify-content:flex-start}
-@container(max-width: 45rem){
+@container english-board (max-width: 45rem){
  .em-chart{display:block;padding:12px;min-width:15rem}
  .em-root{display:none}.em-list{margin-left:0}
  .em-branch{display:block;padding:5px 0}
