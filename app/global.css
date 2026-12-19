@@ -59,7 +59,14 @@ aside nav button:hover{background:var(--bg)}button.logout{margin-top:auto}
 .tile{display:grid;place-items:center;width:52px;height:52px;border-radius:17px}.tile svg.lucide,.course svg.lucide{width:26px;height:26px}
 .math{background:#fce5cc;color:#aa5129}.english{background:#dcebdd;color:#406b52}.review{background:#e4e9fc;color:#54618c}
 .course{padding:21px;border-radius:20px;border:0}.course small{color:inherit}
- .study-time{display:grid;gap:24px;container-type:inline-size}
+.home-tasks{grid-template-rows:1fr auto}
+.home-tasks>.panel:first-child{gap:10px}
+.home-tasks .task{padding-block:8px}
+.home-stats{grid-template-rows:minmax(min-content,1.7fr) minmax(min-content,1fr)}
+.home-stats .zy-rank{gap:14px}
+.study-time{display:grid;grid-template-rows:auto 1fr;gap:24px;container-type:inline-size}
+.study-time .ring{align-self:center}
+@media(max-width:720px){.home-stats{grid-template-rows:auto auto}}
 .study-time .ring{width:min(88%,244px);justify-self:center;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--pct),var(--line) 0)}
 .study-time .ring b{background:var(--card);width:87%;aspect-ratio:1;border-radius:50%;display:grid;text-align:center;align-content:center;font-size:clamp(24px,11cqi,36px);font-variant-numeric:tabular-nums}
 .study-time .ring small{font-weight:500;font-size:.95rem}
@@ -85,7 +92,7 @@ details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}s
 .hero .scene{height:105%}
 @media(max-width:1100px){.hero .scene{height:auto}}
 @media(min-width:941px) and (min-aspect-ratio: 17/10){.login section .scene{height:100%;width:auto;left:50%;translate:-50% 0;min-width:100%}.slogan{top:6%}}
-[data-motion=full] .task,[data-motion=full] .course,[data-motion=full] .feedback strong{animation:enter .5s ease-out}
+[data-motion=full] .task:not(.home-tasks .task),[data-motion=full] .course,[data-motion=full] .feedback strong{animation:enter .5s ease-out}
 [data-motion=full] .feedback strong{animation:rise .6s ease-out}
 @keyframes rise{0%{scale:.55;translate:0 14px}70%{scale:1.15}100%{scale:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -190,10 +197,10 @@ body:has(dialog[open]){overflow:hidden}
 .math-parts li{margin:10px 0;color:var(--ink)}
 .math-parts input{display:block;margin-top:8px;width:100%}
 .math-parts .right{color:var(--green)}.math-parts .wrong{color:var(--red)}
-.challenge-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.challenge-row button{display:grid;text-align:left;justify-content:start;align-content:center;padding:16px;background:var(--soft);border:0;color:var(--accent);font-size:1rem;border-radius:17px}
+.challenge-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:10px}
+.challenge-row button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:12px;background:var(--soft);border:0;color:var(--accent);font-size:1rem;border-radius:17px}
 .challenge-row button+button{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--green)}
-.challenge-row button span{font-size:.86rem}
+.challenge-row button span{margin-left:auto;border-radius:11px;padding:6px 9px;background:color-mix(in srgb,var(--card) 76%,transparent);font-size:.84rem}
 @media(max-width:460px){.math-guide{padding:9px}.math-guide .row{gap:5px}.math-guide button svg{width:16px;height:16px}.challenge-row button{padding:12px}}
 .rewards-form{max-width:860px;margin:auto;font-variant-numeric:tabular-nums}
 .reward-grid{display:grid;grid-template-columns:1fr minmax(88px,1.25fr) 1fr;align-items:center;gap:12px;text-align:center}

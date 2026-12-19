@@ -21,7 +21,7 @@ function Challenges({s,act,play}){
  <h2>数学挑战</h2>
  <div className="challenge-row">{['day','week'].map((key,j)=>{
   const item=rows.find(i=>i.kind===(j?'weeklyChallenge':'dailyChallenge')&&i.period===(j?s.week:s.today))
-  return <button key={key} disabled={busy} onClick={()=>open(key)}><b>{j?'每周压轴':'每日一题'}</b><span>{item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战':'开始挑战 →'}</span></button>
+  return <button key={key} disabled={busy} onClick={()=>open(key)}><b>{j?'每周压轴':'每日一题'}</b><span>{item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战':'开始挑战'}</span></button>
  })}</div>
  {rows.some(i=>i.done)&&<details><summary>挑战记录</summary>{rows.filter(i=>i.done).map(i=><button key={i.id} className="task" onClick={()=>start(play,[i])}>{i.date} · {i.kind==='weeklyChallenge'?'周挑战':'日挑战'} · {i.points} 分<ChevronRight/></button>)}</details>}
  </section>
@@ -36,7 +36,7 @@ function Home({s,go,play,act}){
  <section className="hero"><Cover s={s} act={act}/><div><span className="row"><CalendarDays size={17}/>{day}</span>
  <h1>你好，{s.user.name}！</h1><p>{goal||(done===t?(t?'今天的任务全部完成啦！':'今天可以自由探索喜欢的课程。'):'今天也一起进步一点点吧。')}</p>
  <button className="primary" onClick={()=>done===t?go('math'):start(play,s.tasks)}>{done===t?'探索课程':done?'继续学习':'开始学习'}<ArrowRight/></button></div></section>
- <div className="dashboard"><div className="stack">
+ <div className="dashboard"><div className="stack home-tasks">
  <section className="panel stack"><div className="row"><h2 className="grow">今日任务</h2><span className="muted">完成 {done} / {t} 题</span></div>
  <Bar v={t?done*100/t:0}/>
  {['review','math','english'].map((id,k)=>{
@@ -49,7 +49,7 @@ function Home({s,go,play,act}){
  </section>
  <Challenges s={s} act={act} play={play}/>
  </div>
- <div className="stack"><section className="panel study-time">
+ <div className="stack home-stats"><section className="panel study-time">
  <h2>学习时长</h2>
  <div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}/{s.target}<small>分钟</small></b></div>
  </section>

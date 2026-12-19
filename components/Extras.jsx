@@ -1,6 +1,6 @@
 'use client'
 import {useId,useRef,useState} from 'react'
-import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Sliders,Palette,History,RotateCcw} from 'lucide-react'
+import {Check,ChevronDown,ChevronRight,Coins,Gamepad2,Sun,Moon,Monitor,Volume2,VolumeX,Star,Flame,Sprout,NotebookPen,GraduationCap,Award,Timer,CalendarCheck,SlidersHorizontal,Sliders,Palette,History} from 'lucide-react'
 import {Stars,Bar,uid,when,Speak,sound,defaults} from './common'
 import Pagination from './Pagination'
 import './Extras.css'
@@ -88,8 +88,7 @@ function Growth({s}){
 const labels={used:'已使用',approved:'已兑换',rejected:'已拒绝',cancelled:'已撤销',pending:'待审核'}
 function Ledger({rows,kind,account}){
   if(!rows.length)return <small className="muted">{kind==='flow'?'暂无积分记录':'还没有兑换记录。'}</small>
-  return <Pagination account={account} scope={kind} rows={rows}>
-    {r=><div key={r.id} className="zy-movement">
+  const renderRow=r=><div key={r.id} className="zy-movement">
       <span className="zy-icon">{kind==='flow'?<Coins/>:<Gamepad2/>}</span>
       <div className="grow">
         <b>{kind==='flow'?r.reason:r.status==='used'?'− '+clock(r.minutes):clock(r.minutes)+' · '+fmt(r.points)+' 分'}</b>
@@ -97,10 +96,11 @@ function Ledger({rows,kind,account}){
       </div>
       {kind==='flow'?<div className="zy-numeric">
         <b style={{color:r.delta>0?'var(--green)':'var(--ink)'}}>{r.delta>0?'+':''}{fmt(r.delta)}</b>
-        <small>余 {fmt(r.balance)}</small>
+        {r.balance!=null&&<small>余 {fmt(r.balance)}</small>}
       </div>:<b>{labels[r.status]}</b>}
-    </div>}
-  </Pagination>
+    </div>
+  if(kind==='requests')return <div className="p-list">{rows.map(renderRow)}</div>
+  return <Pagination account={account} scope={kind} rows={rows}>{renderRow}</Pagination>
 }
 
 import {remainingMinutes} from '../lib/minutes.mjs'
@@ -254,16 +254,9 @@ export function SettingsPage({s,prefs,act,go}){
       {Icon&&<Icon size={16}/>}{name}
     </button>)}</div>
   return <div className="stack zy-settings">
-    <div className="zy-split">
-      <b>{s.user.name}</b>
-      <div className="row">
-        <small role="status" className="muted">{status}</small>
-        <button className="link" onClick={()=>update(defaults)}><RotateCcw size={16}/>恢复默认</button>
-      </div>
-    </div>
     {s.user.role==='admin'&&<button className="task" onClick={()=>go('rules')}><SlidersHorizontal/><span className="grow">积分规则</span><ChevronRight/></button>}
     <section className="panel stack">
-      <h3 className="row"><Palette size={20}/>外观</h3>
+      <h3 className="row"><Palette size={20}/>外观<small className="muted" role="status">{status}</small></h3>
       <div className="zy-palettes">
         {palettes.map(([name,main,b,c],theme)=>
           <button key={name} aria-pressed={p.theme===theme} onClick={()=>update({theme})}>
