@@ -76,8 +76,6 @@ export function Rank({s,go}){
 }
 
 function Growth({s}){
- const w=s.wallet
- const rows=[['答题积分',w.total-(w.bonusTotal||0)-(w.rankAdjustment||0)],['成就奖励',w.bonusTotal||0],...(w.rankAdjustment?[['管理调整',w.rankAdjustment]]:[]),['段位积分',w.total]]
  return <>
    <div className="zy-split"><h3>段位之路</h3><small>兑换不影响段位</small></div>
    <div className="zy-tiers">{metals.map(([name,cost],i)=>
@@ -85,7 +83,6 @@ function Growth({s}){
       <Badge index={i}/><b>{name}</b><small>{fmt(cost)} 分 / 星</small>
       <Stars n={i<s.rank.index?5:i===s.rank.index?s.rank.stars:0}/>
     </div>)}</div>
-   <div className="zy-sources">{rows.map(([title,value])=><div key={title}><small>{title}</small><strong>{fmt(value)}</strong></div>)}</div>
  </>
 }
 
@@ -192,8 +189,8 @@ export function Wallet({s,act,msg,go,tab,setTab}){
       {page==='growth'?<Growth s={s}/>:<Ledger account={s.user.id} key={page} kind={page} rows={page==='flow'?w.ledger:w.requests}/>}
     </section>
     {user.role==='admin'&&<button onClick={()=>go('rules')}><SlidersHorizontal/>积分规则<ChevronRight/></button>}
-    <details className="panel zy-rules">
-      <summary>积分是怎样计算的？</summary>
+    <section className="panel zy-rules">
+      <h3>积分是怎样计算的？</h3>
       <ul>
         <li>专项练习、单元自测和每日任务共享首次答题机会。换入口也会保留提示记录。自由练习不计分，做过的题不再算新题。</li>
         <li>数学挑战、到期复习和正式考试单独结算，重考不计分。</li>
@@ -204,7 +201,7 @@ export function Wallet({s,act,msg,go,tab,setTab}){
         <li>成就每档只奖励一次，自动计入余额和段位。累计答题积分只统计做题所得。</li>
         <li>按整分钟申请兑换，零头和未用积分会一直保留。管理员拒绝或撤销申请后，冻结的积分会退回余额。</li>
       </ul>
-    </details>
+    </section>
   </div>
 }
 
@@ -286,10 +283,7 @@ export function SettingsPage({s,prefs,act,go}){
     </section>
     <div className="zy-preferences">
       <section className="panel stack">
-        <div className="zy-split">
-          <h3 className="row">{p.volume?<Volume2 size={20}/>:<VolumeX size={20}/>}声音</h3>
-          <div className="row">静音<Switch label="静音" value={p.volume===0} onChange={mute=>update(mute?{lastVolume:p.volume,volume:0}:{volume:p.lastVolume||50})}/></div>
-        </div>
+        <h3 className="row">{p.volume?<Volume2 size={20}/>:<VolumeX size={20}/>}声音</h3>
         <Range label="音效音量" value={p.volume} onChange={volume=>update({volume})}/>
         {[['tap','操作音效','tap'],['result','答题音效','yes'],['prize','奖励音效','star']].map(([key,label,kind])=>
           <div className="zy-split" key={key}>
@@ -299,7 +293,6 @@ export function SettingsPage({s,prefs,act,go}){
               <Switch label={label} value={p[key]} onChange={v=>update({[key]:v})}/>
             </div>
           </div>)}
-        <small className="muted">静音会同时关闭朗读。</small>
       </section>
       <div className="stack">
         <section className="panel stack">
@@ -316,10 +309,7 @@ export function SettingsPage({s,prefs,act,go}){
         </section>
       </div>
     </div>
-    <div className="zy-split">
-      {s.user.role==='admin'&&<button onClick={()=>go('accounts')}>管理家庭账号 <ChevronRight size={16}/></button>}
-      <button onClick={()=>act('logout').catch(()=>{})}>退出登录</button>
-    </div>
+    {s.user.role==='admin'&&<button onClick={()=>go('accounts')}>管理家庭账号 <ChevronRight size={16}/></button>}
   </div>
 }
 

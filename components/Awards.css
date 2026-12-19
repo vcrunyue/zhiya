@@ -49,11 +49,6 @@
 .honor-token>span svg{width:calc(var(--diam)*.49);height:calc(var(--diam)*.49)}
 .honor-token .token-star{position:absolute;top:-7%;width:27%;height:27%;color:var(--rim);stroke:var(--shadow);stroke-width:1.5}
 .honor-card.lit:hover .honor-token,.honor-card[open] .honor-token{transform:translateY(-3px) rotate(-5deg)}
-.zy-sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px;gap:14px;border-radius:16px;background:var(--bg)}
-.zy-sources div{text-align:center}
-.zy-sources div+div{border-left:1px solid var(--line)}
-.zy-sources strong{display:block;margin-top:3px;font-size:1.12rem}
-.zy-sources div:last-child{color:var(--accent)}
 .zy-tier[data-locked=true] .zy-badge{opacity:.75;filter:saturate(.62)}
 .zy-wallet .zy-tabs button{min-height:44px}
 .reward-dialog{padding:0;border:none;overflow:visible;color:var(--ink);background:none;width:min(410px,90vw);max-height:92dvh;outline:none}
@@ -107,8 +102,6 @@
  .honor-tabs button{font-size:.9rem;padding:7px;min-height:44px}
  .honor-grid{gap:12px}
  .honor-grid button.honor-card{padding:17px 18px}
- .zy-sources{gap:2px;padding:14px 5px}
- .zy-sources small{font-size:.76rem}
 }
 @media(max-width:380px){.honor-feature .honor-token{display:none}.honor-grid button.honor-card{gap:13px;padding:16px}.honor-card .honor-token{--diam:45px}}
 @media(max-height:630px){.reward-emblem{height:102px}.reward-emblem .honor-token{--diam:76px}.reward-emblem .zy-badge{width:102px}.reward-halo{width:118px;height:118px}.reward-dialog section{padding-block:19px}}
