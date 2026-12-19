@@ -3,7 +3,7 @@ import EnglishMap from './EnglishMap'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
-import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,Clock,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
+import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
 import {items,lesson,Bar,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
@@ -50,8 +50,8 @@ function Home({s,go,play,act}){
  <Challenges s={s} act={act} play={play}/>
  </div>
  <div className="stack"><section className="panel study-time">
- <div><h2>学习时长<Clock size="1em" aria-hidden="true"/></h2><b>目标 {s.target} 分钟</b><small>今日获得 {s.wallet.ledger.filter(l=>l.earn&&new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((a,l)=>a+l.delta,0)} 分</small></div>
- <div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}<small>分钟</small></b></div>
+ <h2>学习时长</h2>
+ <div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}/{s.target}<small>分钟</small></b></div>
  </section>
  <Rank s={s} go={go}/>
  {upcoming>0&&<button onClick={()=>go('exams')}><ClipboardList/>考试中心 · {upcoming} 场待完成<ChevronRight/></button>}

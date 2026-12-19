@@ -61,7 +61,6 @@ export function Rank({s,go}){
     <div className="zy-rank-summary">
       <Badge index={r.index}/>
       <div>
-        <small className="muted">当前段位</small>
         <h2>{r.name}{r.stars>0?' · '+r.stars+' 星':''}</h2>
         <Stars n={r.stars}/>
       </div>
@@ -71,7 +70,7 @@ export function Rank({s,go}){
       <small>{fmt(r.progress)} / {fmt(r.required)}</small>
     </div>
     <Bar v={100*r.progress/r.required}/>
-    {go?<button className="link zy-rank-go" onClick={()=>go('wallet')}><small className="muted">段位积分 {fmt(s.wallet.total)} 分</small><ChevronRight size={15}/></button>:<small className="muted">段位积分 {fmt(s.wallet.total)} 分</small>}
+    {go&&<button className="link zy-rank-go" aria-label="查看段位与积分" onClick={()=>go('wallet')}/> }
   </section>
 }
 

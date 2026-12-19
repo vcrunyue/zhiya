@@ -5,15 +5,15 @@
 .zy-preferences>*{min-width:0}
 .zy-split,.zy-movement,.zy-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .zy-split{justify-content:space-between}
-.zy-rank{display:grid;align-content:center;gap:10px;min-width:0;font-variant-numeric:tabular-nums}
+.zy-rank{position:relative;container-type:inline-size;display:grid;align-content:center;gap:10px;min-width:0;font-variant-numeric:tabular-nums}
 .zy-rank .zy-rank-summary{display:flex;align-items:center;gap:16px}
-.zy-rank-summary>div{display:grid;gap:5px}
-.zy-rank-summary h2{font-size:1.26rem;margin:0}
+.zy-rank-summary>div{flex:1;display:grid;justify-items:center;gap:6px}
+.zy-rank-summary h2{font-size:clamp(22px,10cqi,28px);margin:0}
 .zy-badge{display:block;max-width:100%;height:auto;overflow:visible;filter:drop-shadow(0 4px 3px #3329161b)}
 .zy-rank-summary .zy-badge{width:clamp(60px,34%,102px);flex-shrink:0}
 .zy-rank .stars,.zy-tier .stars{display:inline-flex;gap:2px}
-.zy-rank .zy-rank-go{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;min-height:28px}
-.zy-rank-go small{font-weight:400}
+.zy-rank .zy-rank-go{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;background:transparent;transform:none}
+.zy-rank .stars svg{width:clamp(19px,8cqi,24px);height:auto}
 .zy-tier:hover .zy-badge,.zy-rank:hover .zy-badge{transform:translateY(-2px) rotate(-3deg)}
 .zy-rank .zy-badge,.zy-tier .zy-badge{transition:transform .22s}
 .zy-wallet h3,.zy-settings h3{font-size:1.08rem;margin:0;font-weight:650}
