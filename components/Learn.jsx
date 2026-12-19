@@ -1,9 +1,10 @@
+import {score} from '../lib/rewards.mjs'
 import MathPath from './MathPath'
 import EnglishMap from './EnglishMap'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
-import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
+import {Sun,Trophy,RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
 import {items,lesson,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
@@ -19,10 +20,16 @@ function Challenges({s,act,play}){
  }
  return <section className="panel stack">
  <h2>数学挑战</h2>
- <div className="challenge-row">{['day','week'].map((key,j)=>{
+ {['day','week'].map((key,j)=>{
   const item=rows.find(i=>i.kind===(j?'weeklyChallenge':'dailyChallenge')&&i.period===(j?s.week:s.today))
-  return <button key={key} disabled={busy} onClick={()=>open(key)}><b>{j?'每周压轴':'每日一题'}</b><span>{item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战':'开始挑战'}</span></button>
- })}</div>
+  const Icon=j?Trophy:Sun
+  const detail=item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战 · '+item.question.level+' 星 · '+score(item,s.rules)+' 分':'开始挑战'
+  return <button key={key} className="task" disabled={busy} onClick={()=>open(key)}>
+    <span className={'tile '+(j?'english':'math')}><Icon/></span>
+    <div className="grow"><b>{j?'每周压轴':'每日一题'}</b><small>{detail}</small></div>
+    {item?.done?<CheckCircle2/>:<ChevronRight/>}
+  </button>
+ })}
  {rows.some(i=>i.done)&&<details><summary>挑战记录</summary>{rows.filter(i=>i.done).map(i=><button key={i.id} className="task" onClick={()=>start(play,[i])}>{i.date} · {i.kind==='weeklyChallenge'?'周挑战':'日挑战'} · {i.points} 分<ChevronRight/></button>)}</details>}
  </section>
 }
