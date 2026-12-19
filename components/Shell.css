@@ -148,7 +148,7 @@
 .review-turn{position:relative;height:100%;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.35,.08,.2,1)}
 .review-card[data-back=true] .review-turn{transform:rotateY(180deg)}
 .review-front,.review-back{position:absolute;inset:0;display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);gap:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:1px solid var(--line);background:var(--card);border-radius:21px;padding:15px 18px}
-.review-back{transform:rotateY(180deg);background:#49443e;color:#fff9f1;border-color:#49443e;color-scheme:dark;--ink:#fff9f1;--muted:#e0d4c7;--accent:#ffbe90;--card:#49443e;--soft:#59534c;--line:#786e64;--green:#ade4c6;--red:#ffb09a}
+.review-back{transform:rotateY(180deg);background:#5e5851;color:#fff9f1;border-color:#5e5851;color-scheme:dark;--ink:#fff9f1;--muted:#eee4da;--accent:#ffdbba;--card:#5e5851;--soft:#69615a;--line:#786e64;--green:#ade4c6;--red:#ffcec2}
 .review-caption b{font-size:.9rem;color:var(--accent);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
 .review-card .review-caption button{color:var(--accent);background:var(--soft);border:0;min-height:40px;padding:6px 13px;border-radius:24px;font-size:.84rem;flex:none}
 .review-prompt,.review-detail{overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
