@@ -59,7 +59,11 @@ aside nav button:hover{background:var(--bg)}button.logout{margin-top:auto}
 .tile{display:grid;place-items:center;width:52px;height:52px;border-radius:17px}.tile svg.lucide,.course svg.lucide{width:26px;height:26px}
 .math{background:#fce5cc;color:#aa5129}.english{background:#dcebdd;color:#406b52}.review{background:#e4e9fc;color:#54618c}
 .course{padding:21px;border-radius:20px;border:0}.course small{color:inherit}
-.ring{width:90px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--pct),var(--line) 0)}.ring b{background:var(--card);width:74px;aspect-ratio:1;border-radius:50%;display:grid;text-align:center;align-content:center;font-size:1.25rem}.ring small{font-weight:400;font-size:.7rem}
+.study-time{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.study-time h2{display:flex;align-items:center;gap:6px;margin-bottom:14px;white-space:nowrap}
+.study-time .ring{width:min(48%,148px);flex:none;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--pct),var(--line) 0)}
+.study-time .ring b{background:var(--card);width:84%;aspect-ratio:1;border-radius:50%;display:grid;text-align:center;align-content:center;font-size:1.5rem}
+.study-time .ring small{font-weight:400;font-size:.78rem}
 .catalog{grid-template-columns: minmax(210px,28%) minmax(0,1fr);align-items:start}.units{gap:5px;max-height:70vh;overflow:auto;padding:5px;margin:-5px;scroll-padding:5px}.units button{justify-content:start;text-align:left}
 .note,.feedback{padding:20px;border-radius:16px;background:var(--soft);line-height:1.9}
 details{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}

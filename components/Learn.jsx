@@ -3,7 +3,7 @@ import EnglishMap from './EnglishMap'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
-import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,Clock,CalendarDays,CheckCircle2,Sparkles,ClipboardList} from 'lucide-react'
+import {RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,Clock,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
 import {items,lesson,Bar,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
@@ -18,7 +18,7 @@ function Challenges({s,act,play}){
    try{const session=await act('challenge',{period});play(session);window.scrollTo(0,0)}catch{}finally{set(false)}
  }
  return <section className="panel stack">
- <div className="row"><h2 className="grow">数学挑战</h2><Sparkles/></div>
+ <h2>数学挑战</h2>
  <div className="challenge-row">{['day','week'].map((key,j)=>{
   const item=rows.find(i=>i.kind===(j?'weeklyChallenge':'dailyChallenge')&&i.period===(j?s.week:s.today))
   return <button key={key} disabled={busy} onClick={()=>open(key)}><b>{j?'每周压轴':'每日一题'}</b><span>{item?.done?'查看解析 · +'+item.points+' 分':item?'继续挑战':'开始挑战 →'}</span></button>
@@ -49,9 +49,10 @@ function Home({s,go,play,act}){
  </section>
  <Challenges s={s} act={act} play={play}/>
  </div>
- <div className="stack"><section className="panel stack"><div className="row"><h2 className="grow">学习时长</h2><Clock/></div>
- <div className="row"><div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}<small>分钟</small></b></div>
- <div className="grow"><b>目标 {s.target} 分钟</b><small>今日获得 {s.wallet.ledger.filter(l=>l.earn&&new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((a,l)=>a+l.delta,0)} 分</small></div></div></section>
+ <div className="stack"><section className="panel study-time">
+ <div><h2>学习时长<Clock size="1em" aria-hidden="true"/></h2><b>目标 {s.target} 分钟</b><small>今日获得 {s.wallet.ledger.filter(l=>l.earn&&new Date(l.at+28800000).toISOString().slice(0,10)===s.today).reduce((a,l)=>a+l.delta,0)} 分</small></div>
+ <div className="ring" style={{'--pct':Math.min(100,seconds*100/(s.target*60||1))+'%'}}><b>{Math.floor(seconds/60)}<small>分钟</small></b></div>
+ </section>
  <Rank s={s} go={go}/>
  {upcoming>0&&<button onClick={()=>go('exams')}><ClipboardList/>考试中心 · {upcoming} 场待完成<ChevronRight/></button>}
  </div></div></div>
