@@ -250,3 +250,20 @@ html::-webkit-scrollbar{display:none}
  html{scrollbar-width:auto;scrollbar-gutter:stable}
  html::-webkit-scrollbar{display:block}
 }
+
+.review-caption .review-expand{display:grid;place-items:center;min-width:42px;padding:0!important;margin-left:auto}
+.review-detail[data-long=true]{cursor:zoom-in}
+.review-copy>*+*,.review-reading>*+*{margin-top:8px}
+.review-reader{position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--line);border-radius:24px;width:min(42rem,calc(100vw - 28px));max-width:none;max-height:none;background:var(--card);color:var(--ink);box-shadow:0 16px 70px #0002;overflow:hidden}
+.review-reader::backdrop{background:rgb(24 20 17 / 42%)}
+.review-reader>div{display:flex;flex-direction:column;max-height:86vh;max-height:88dvh}
+.review-reader header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 20px;color:var(--accent);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.review-reader header button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--soft);color:var(--accent);border:none}
+.review-reading{padding:clamp(16px,3vw,28px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;line-height:1.75;font-size:1.06rem}
+.review-reading h3{margin:0 0 16px;font-size:1.12em}
+.review-reading b{color:var(--accent)}
+.review-reading audio{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .review-reader[open]{animation:reader-in .22s ease-out}
+ @keyframes reader-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+}

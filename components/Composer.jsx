@@ -52,12 +52,60 @@ function Ratios({names,values,set}){
  return <div className="paper-grid">{names.map((name,i)=><Field key={name} title={name+' %'}><input type="number" min={0} max={100} value={values[i]} onChange={e=>set(values.map((v,j)=>i===j?+e.target.value:v))}/></Field>)}</div>
 }
 const fresh=q=>({...q,id:'new-'+uid().replaceAll('.','-'),draft:true})
+const draftKey=db=>'zhiya:paper:v1:'+(db.demo?'demo:':'')+db.user.id
+function readDraft(db){
+ try{
+   const data=JSON.parse(localStorage.getItem(draftKey(db)))
+   if(!data||!Array.isArray(data.rows)||data.rows.length>200||!data.f)return null
+   const f={...defaults,...data.f}
+   if(!['lessons','types','weights','ratio'].every(k=>Array.isArray(f[k]))||typeof f.word!=='string')return null
+   return {...data,f}
+ }catch{return null}
+}
+export function hasPaperDraft(db){return !!readDraft(db)}
+function restore(db){
+ const data=readDraft(db)
+ if(!data)return null
+ const bank=new Map(db.questions.filter(q=>q.status==='published').map(q=>[q.id,q]))
+ const rows=[]
+ let changed=0
+ for(const ref of data.rows){
+   const q=ref?.draft||ref?.snapshot?ref:bank.get(ref?.id)
+   if(!q||typeof q.prompt!=='string'||!Number.isInteger(q.level))continue
+   if(q.version!==ref.version)changed++
+   rows.push(ref.source?{...q,source:ref.source}:q)
+ }
+ const removed=data.rows.length-rows.length
+ const expired=data.date<db.today
+ const notice=[removed&&('已跳过 '+removed+' 道不可用题目'),changed&&(changed+' 道题已更新，请核对'),expired&&'考试日期已改为今天'].filter(Boolean).join('，')
+ return {...data,rows,date:expired?db.today:data.date,notice}
+}
 export default function Composer({db,act,close}){
  const admin=db.user.role==='admin',ai=admin&&!db.demo
- const [f,set]=useState(defaults),[rows,select]=useState([]),[chosen,preview]=useState(false)
- const [name,rename]=useState('单元测试'),[date,D]=useState(db.today),[minutes,M]=useState(30)
- const [busy,B]=useState(''),[err,E]=useState(''),[reason,R]=useState(''),[editing,edit]=useState(null)
- const [info,I]=useState({}),[config,C]=useState(false),[mode,change]=useState('bank'),[template,T]=useState('')
+ const [draft]=useState(()=>restore(db))
+ const [f,set]=useState(draft?.f??defaults),[rows,select]=useState(draft?.rows??[]),[chosen,preview]=useState(!!(draft?.chosen&&draft.rows.length))
+ const [name,rename]=useState(draft?.name??'单元测试'),[date,D]=useState(draft?.date??db.today),[minutes,M]=useState(draft?.minutes??30)
+ const [busy,B]=useState(''),[err,E]=useState(''),[reason,R]=useState(draft?.reason??''),[editing,edit]=useState(null)
+ const [info,I]=useState({}),[config,C]=useState(false),[mode,change]=useState(ai&&draft?.mode==='ai'?'ai':'bank'),[template,T]=useState('')
+ const key=draftKey(db)
+ const [saveError,fail]=useState(false)
+ const dirty=!!(rows.length||name!=='单元测试'||date!==db.today||+minutes!==30||mode!=='bank'||JSON.stringify(f)!==JSON.stringify(defaults))
+ const finished=useRef(false)
+ useEffect(()=>{
+   if(finished.current)return
+   try{
+     if(dirty){
+       const refs=rows.map(q=>q.draft||q.snapshot?q:{id:q.id,version:q.version,source:q.source})
+       localStorage.setItem(key,JSON.stringify({name,date,minutes,mode,f,rows:refs,reason,chosen}))
+     }else localStorage.removeItem(key)
+     fail(false)
+   }catch{fail(true)}
+ },[key,dirty,name,date,minutes,mode,f,rows,reason,chosen])
+ function finish(){
+   finished.current=true
+   try{localStorage.removeItem(key)}catch{}
+   close()
+ }
  const controller=useRef(),result=useRef()
  const reveal=()=>{preview(true);requestAnimationFrame(()=>result.current?.scrollIntoView({block:'start'}))}
  const refresh=()=>api('paperInfo').then(I).catch(e=>E(e.message))
@@ -127,7 +175,7 @@ export default function Composer({db,act,close}){
    B('发布中');E('')
    try{
      await act('exam',{title:name,date,minutes:+minutes,questionIds:rows.map(q=>q.id),drafts:rows.filter(q=>q.draft),snapshots:rows.filter(q=>q.snapshot).map(q=>[q.id,q.snapshot])})
-     close()
+     finish()
    }catch(e){E(e.message)}finally{B('')}
  }
  async function saveTemplate(remove){
@@ -141,8 +189,13 @@ export default function Composer({db,act,close}){
    }catch(e){E(e.message)}
  }
  return <div className="p-stack paper">
- <Box title="组建试卷" action={<button disabled={!!busy} onClick={close}>返回考试列表</button>}>
+ <Box title="组建试卷" action={<button disabled={!!busy} onClick={()=>{if(!saveError||confirm("草稿未保存，仍要离开吗？"))close()}}>返回考试列表</button>}>
  <fieldset disabled={!!busy} className="p-stack">
+ {dirty&&<div className="p-row p-split paper-draft">
+ <small role="status" className={saveError?'p-bad':''}>{saveError?'未能保存，请检查浏览器存储':draft?'已恢复本机草稿 · 自动保存中':'已自动保存到本机'}</small>
+ <button className="p-plain" onClick={()=>{if(confirm('放弃本机草稿并返回考试列表？'))finish()}}>放弃草稿</button>
+ </div>}
+ {draft?.notice&&<small role="status">{draft.notice}</small>}
  <div className="p-trio">
  <Field title="试卷名称"><input value={name} maxLength={100} onChange={e=>rename(e.target.value)}/></Field>
  <Field title="考试日期"><input type="date" min={db.today} value={date} onChange={e=>D(e.target.value)}/></Field>

@@ -1,6 +1,6 @@
 'use client'
 import {WatchSketch,useLatestSketch} from './Scratchpad'
-import Composer from './Composer'
+import Composer,{hasPaperDraft} from './Composer'
 import {PrintPaper} from './PaperExtras'
 import {answerText} from './common'
 import {Parts} from './MathGuide'
@@ -295,8 +295,8 @@ const paperStatus={ready:'未开考',running:'进行中',pending:'待批改',fin
 
 export function Papers({state:db,act,go,tab,setTab}){
   const compose=tab==='new',set=enabled=>setTab(enabled?'new':'list'),[show,open]=useState(null)
-  if(compose)return <Composer db={db} act={act} close={()=>set(false)}/>
-  return <Box title="考试安排" action={<button className="p-main" onClick={()=>set(true)}><Plus size={16}/>新建试卷</button>}>
+  if(compose)return <Composer key={db.user.id} db={db} act={act} close={()=>set(false)}/>
+  return <Box title="考试安排" action={<button className="p-main" onClick={()=>set(true)}>{hasPaperDraft(db)?'继续组卷':<><Plus size={16}/>新建试卷</>}</button>}>
     <Pages account={db.user.id} scope="exams" rows={db.exams} empty="可从发布的题库选择考题，或按知识点筛选后随机组卷">
       {e=><div key={e.id} className="p-item p-row">
         <div className="p-grow">

@@ -4,7 +4,7 @@ import EnglishMap from './EnglishMap'
 import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
-import {Sun,Trophy,RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
+import {Maximize2,X,Sun,Trophy,RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
 import {answerText,items,lesson,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
@@ -70,10 +70,52 @@ function Course({s,page,free,selection,setSelection,act,play}){
  if(page==='english')return <EnglishMap {...props} setSelection={setSelection}/>
  return <MathPath {...props} units={[...new Set(ls.map(l=>l.unit))]}/>
 }
+function ReviewReader({title,q,children,close}){
+ const ref=useRef(null)
+ useEffect(()=>{
+   const el=ref.current
+   el.showModal()
+   return ()=>el.close()
+ },[])
+ return <dialog ref={ref} className="review-reader" aria-label="错题详解" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
+   <div>
+    <header><b>{title}</b><button aria-label="关闭详解" onClick={close}><X size={21}/></button></header>
+    <div className="review-reading" tabIndex={0}>
+     <h3><Rich text={q.prompt}/></h3>
+     {children}
+    </div>
+   </div>
+ </dialog>
+}
 function MistakeCard({i,l,status,date,free}){
  const [back,flip]=useState(false)
  const frontButton=useRef(null),returnButton=useRef(null),body=useRef(null)
  const q=i.question
+ const [long,setLong]=useState(false),[reading,open]=useState(false)
+ const expand=useRef(null)
+ useEffect(()=>{
+   if(!back)return
+   const el=body.current
+   const measure=()=>setLong(el.scrollHeight>el.clientHeight+1)
+   const observer=new ResizeObserver(measure)
+   observer.observe(el)
+   observer.observe(el.firstElementChild)
+   measure()
+   return ()=>observer.disconnect()
+ },[back])
+ function read(){
+   if(!long||window.getSelection()?.toString())return
+   expand.current?.focus({preventScroll:true})
+   open(true)
+ }
+ const details=<>
+     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>answerText(q,a.answer)).join(' → ')}</p>
+     {i.done&&!i.pending&&<>
+       {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={answerText(q,q.answer)}/></p>}
+       {l.subject==='math'?<Guide q={q}/>:<Rich text={q.explanation}/>}
+     </>}
+     {i.comment&&<p>{i.comment}</p>}
+ </>
  function turn(value){
    flip(value)
    requestAnimationFrame(()=>{
@@ -81,7 +123,7 @@ function MistakeCard({i,l,status,date,free}){
      ;(value?returnButton:frontButton).current?.focus({preventScroll:true})
    })
  }
- return <article className="review-card" data-back={back} onKeyDown={e=>{if(back&&e.key==='Escape')turn(false)}}>
+ return <article className="review-card" data-back={back} onKeyDown={e=>{if(back&&!reading&&e.key==='Escape')turn(false)}}>
   <div className="review-turn">
    <section className="review-front" inert={back}>
     <div className="review-caption"><b>{l.title}</b>
@@ -91,18 +133,14 @@ function MistakeCard({i,l,status,date,free}){
     <small>{subject[l.subject]} · {q.level} 星　{date}</small>
    </section>
    <section className="review-back" inert={!back}>
-    <div className="review-caption"><b>{l.title}</b><button ref={returnButton} onClick={()=>turn(false)}>看题目</button></div>
-    <div ref={body} className="review-detail" tabIndex={0} aria-label="错题解析">
-     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>answerText(q,a.answer)).join(' → ')}</p>
-     {i.done&&!i.pending&&<>
-       {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={answerText(q,q.answer)}/></p>}
-       {l.subject==='math'?<Guide q={q}/>:<Rich text={q.explanation}/>}
-     </>}
-     {i.comment&&<p>{i.comment}</p>}
+    <div className="review-caption"><b>{l.title}</b>{long&&<button ref={expand} className="review-expand" aria-label="放大解析" onClick={read}><Maximize2 size={17}/></button>}<button ref={returnButton} onClick={()=>turn(false)}>看题目</button></div>
+    <div ref={body} className="review-detail" tabIndex={0} aria-label="错题解析" data-long={long} onClick={e=>{if(!e.target.closest('audio,button,a'))read()}} onKeyDown={e=>{if(e.target===body.current&&e.key==='Enter')read()}}>
+     <div className="review-copy">{details}</div>
     </div>
     <button className="review-retry" onClick={()=>free([q])}>重新练习 · 不计分</button>
    </section>
   </div>
+  {reading&&<ReviewReader title={l.title} q={q} close={()=>open(false)}>{details}</ReviewReader>}
  </article>
 }
 function Review({s,free,play,tab:section,setTab,reviewFilters}){
