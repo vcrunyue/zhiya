@@ -5,7 +5,7 @@ import {Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef} from 'react'
 import {Sun,Trophy,RefreshCw,Calculator,Languages,ArrowRight,ChevronDown,ChevronRight,CalendarDays,CheckCircle2,ClipboardList} from 'lucide-react'
-import {items,lesson,Rich,when} from './common'
+import {answerText,items,lesson,Rich,when} from './common'
 import Cover from './Cover'
 import {Rank} from './Extras'
 const subject={math:'数学',english:'英语',review:'到期复习'}
@@ -93,9 +93,9 @@ function MistakeCard({i,l,status,date,free}){
    <section className="review-back" inert={!back}>
     <div className="review-caption"><b>{l.title}</b><button ref={returnButton} onClick={()=>turn(false)}>看题目</button></div>
     <div ref={body} className="review-detail" tabIndex={0} aria-label="错题解析">
-     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer?.trim()||'未作答').join(' → ')}</p>
+     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>answerText(q,a.answer)).join(' → ')}</p>
      {i.done&&!i.pending&&<>
-       {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={q.answer}/></p>}
+       {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={answerText(q,q.answer)}/></p>}
        {l.subject==='math'?<Guide q={q}/>:<Rich text={q.explanation}/>}
      </>}
      {i.comment&&<p>{i.comment}</p>}

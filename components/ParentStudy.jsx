@@ -2,6 +2,7 @@
 import {WatchSketch,useLatestSketch} from './Scratchpad'
 import Composer from './Composer'
 import {PrintPaper} from './PaperExtras'
+import {answerText} from './common'
 import {Parts} from './MathGuide'
 import Select from './Select'
 import { useState } from 'react'
@@ -41,7 +42,7 @@ function Details({db,item:i}){
     {i.hints.length>0&&<div>使用过的提示<div className="p-sub">{i.hints.join(' / ')}</div></div>}
     {i.attempts.map((a,n)=><div className="p-stack p-tight" key={n}>
       <strong>第 {n+1} 次作答 · {dateLabel(a.at)}</strong>
-      {i.question.parts?<Parts q={i.question} item={i}/>:i.question.type==='speaking'&&/^\/api\?media=/.test(a.answer)?<audio controls src={a.answer}/>:<div className="p-text">{a.answer||'未作答'}</div>}
+      {i.question.parts?<Parts q={i.question} item={i}/>:i.question.type==='speaking'&&/^\/api\?media=/.test(a.answer)?<audio controls src={a.answer}/>:<div className="p-text">{answerText(i.question,a.answer)}</div>}
       <span className={a.correct?'p-ok':'p-bad'}>{a.correct===null?'待批改':a.correct?'正确':'错误'}</span>
     </div>)}
     {i.hasSketch&&<WatchSketch item={i}/>}

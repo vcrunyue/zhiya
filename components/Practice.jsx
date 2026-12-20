@@ -4,7 +4,7 @@ import {Diagram,Guide,Parts} from './MathGuide'
 import Select from './Select'
 import {useState,useEffect,useRef,useLayoutEffect} from 'react'
 import {ArrowLeft,ArrowRight,NotebookPen,Lightbulb,Keyboard,ChevronLeft,ChevronRight,Clock,Delete} from 'lucide-react'
-import {Rich,Stars,items,types,lesson,Speak} from './common'
+import {answerText,Rich,Stars,items,types,lesson,Speak} from './common'
 import {Scratchpad} from './Scratchpad'
 import {useDraft,flushPaper,queuedDraft} from './useDraft'
 function Entry({value,onChange,math}){
@@ -175,7 +175,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {wrong&&<div className="feedback fail">再试一次吧 · 还剩 {3-i.attempts.length} 次机会</div>}
  {!exam&&i.hints.map((h,n)=><div key={n} className="note"><Lightbulb size={16}/> <Rich text={h}/></div>)}
  {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':i.partResults?'答对 '+i.partResults.filter(Boolean).length+' / '+i.partResults.length+' 问':'看看解题思路'}</b>{(i.points>0||i.eligible)&&!i.pending&&<strong>+{i.points} 分</strong>}</div>
- {q.parts?<Parts q={q} item={i}/>:<p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>a.answer?.trim()||'未作答').join(' → ')}</p>}{!i.pending&&<>{!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{math?<Guide q={q}/>:<Rich text={q.explanation}/>}</>}{i.comment&&<p>{i.comment}</p>}</div>
+ {q.parts?<Parts q={q} item={i}/>:<p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>answerText(q,a.answer)).join(' → ')}</p>}{!i.pending&&<>{!q.parts&&<p>参考答案　<Rich text={answerText(q,q.answer)}/></p>}{math?<Guide q={q}/>:<Rich text={q.explanation}/>}</>}{i.comment&&<p>{i.comment}</p>}</div>
  <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
  <Input q={q} value={v} math={math} onChange={draft=>change({draft})}/>
  <div className="row answer-actions">

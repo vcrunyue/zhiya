@@ -4,7 +4,7 @@ import Select from './Select'
 import { useEffect, useRef, useState } from 'react'
 import Pagination from './Pagination'
 import { FolderOpen, X } from 'lucide-react'
-import { Rich } from './common'
+import {answerText, Rich } from './common'
 import { subjects, types, states } from './ParentTools.mjs'
 
 export function LessonOptions({lessons}){
@@ -24,11 +24,11 @@ export function Preview({q,compact=false}){
     {q.rights?.length>0 && <div>右列 · {q.rights.join(' ｜ ')}</div>}
     {q.hints?.map((h,i)=><small key={i}>提示 {i+1} · {h}</small>)}
     {compact?<div className="pq-solution">
-      <div><b>参考答案</b> <Rich text={q.answer.split('|').join(' ｜ ')}/></div>
+      <div><b>参考答案</b> <Rich text={answerText(q,q.answer)}/></div>
       {q.explanation&&<p><b>解题思路</b><Rich text={q.explanation}/></p>}
     </div>:<div className="p-sub p-stack p-tight">
       <strong>参考答案</strong>
-      <Rich text={q.answer}/>
+      <Rich text={answerText(q,q.answer)}/>
       <Rich text={q.explanation}/>
     </div>}
   </div>

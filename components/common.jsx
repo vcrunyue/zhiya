@@ -1,6 +1,20 @@
 import katex from 'katex'
 import {useState} from 'react'
 import {Volume2,Star} from 'lucide-react'
+export function answerText(q,value){
+ const text=String(value??'').trim()
+ if(!text)return '未作答'
+ if(!['blanks','reading','cloze','multiple','match','multipart','sort'].includes(q.type))return text
+ const parts=text.split('|').map(part=>part.trim())
+ if(!parts.some(Boolean))return '未作答'
+ const answers=parts.map(part=>part||'未填')
+ if(q.type==='match')return answers.map((v,i)=>q.options?.[i]?q.options[i]+' → '+v:v).join('；')
+ if(q.type==='multiple')return answers.join('、')
+ if(q.type==='sort')return answers.join(' → ')
+ if(answers.length===1)return answers[0]
+ const unit=q.type==='multipart'?' 问':' 空'
+ return answers.map((v,i)=>'第 '+(i+1)+unit+' '+v).join('，')
+}
 export function Rich({text=''}){return <span style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{String(text).split('$').map((v,i)=>i%2?<span key={i} dangerouslySetInnerHTML={{__html:katex.renderToString(v,{throwOnError:false,trust:false,maxSize:10})}}/>:v)}</span>}
 export async function upload(file){
  const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':file.type.split(';')[0]},body:file})
