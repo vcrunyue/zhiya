@@ -49,7 +49,7 @@ function Home({s,go,play,act}){
  const list=s.tasks.filter(i=>i.kind==='review'?id==='review':lesson(s,i.question).subject===id)
  if(!list.length)return null
  const Icon=[RefreshCw,Calculator,Languages][k],next=list.find(i=>!i.done),n=list.filter(i=>i.done).length
- return <button key={id} className="task" onClick={()=>start(play,list)}><span className={'tile '+id}><Icon/></span><div className="grow"><b>{subject[id]} · {next?lesson(s,next.question).title:'已完成'}</b><small>{n} / {list.length} 题　约 {list.reduce((a,i)=>a+(i.done?0:i.question.minutes),0)} 分钟</small></div>{next?<ChevronRight/>:<CheckCircle2/>}</button>
+ return <button key={id} className="task" onClick={()=>start(play,list)}><span className={'tile '+id}><Icon/></span><div className="grow"><b>{subject[id]} · {next?lesson(s,next.question).title:'已完成'}</b><small>{n} / {list.length} 题　<span>约 {list.reduce((a,i)=>a+(i.done?0:i.question.minutes),0)} 分钟</span></small></div>{next?<ChevronRight/>:<CheckCircle2/>}</button>
  })}
  {!t&&<p>暂无安排，去课程中自由练习吧。</p>}
  </section>
@@ -93,7 +93,7 @@ function MistakeCard({i,l,status,date,free}){
    <section className="review-back" inert={!back}>
     <div className="review-caption"><b>{l.title}</b><button ref={returnButton} onClick={()=>turn(false)}>看题目</button></div>
     <div ref={body} className="review-detail" tabIndex={0} aria-label="错题解析">
-     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>
+     <p><b>我的作答</b>　{q.type==='speaking'?<audio controls src={i.attempts.at(-1).answer}/>:i.attempts.map(a=>a.answer?.trim()||'未作答').join(' → ')}</p>
      {i.done&&!i.pending&&<>
        {q.parts?<Parts q={q} item={i}/>:<p><b>参考答案</b>　<Rich text={q.answer}/></p>}
        {l.subject==='math'?<Guide q={q}/>:<Rich text={q.explanation}/>}
@@ -105,9 +105,11 @@ function MistakeCard({i,l,status,date,free}){
   </div>
  </article>
 }
-function Review({s,free,play,tab:section,setTab}){
+function Review({s,free,play,tab:section,setTab,reviewFilters}){
  const names=['mistakes','due'],tab=Math.max(0,names.indexOf(section)),set=i=>setTab(names[i])
- const [search,filter]=useState(''),[level,setLevel]=useState(0),[sub,subjectFilter]=useState('')
+ const saved=reviewFilters.current
+ const [search,filter]=useState(saved.search||''),[level,setLevel]=useState(saved.level||0),[sub,subjectFilter]=useState(saved.sub||'')
+ useEffect(()=>{reviewFilters.current={search,level,sub}},[search,level,sub,reviewFilters])
  const [limit,show]=useState(18)
  useEffect(()=>show(18),[tab,level,sub,search])
  const time=i=>i.attempts.at(-1).at
@@ -147,7 +149,7 @@ function Review({s,free,play,tab:section,setTab}){
  return <div className="stack review-space">
  <div className="row review-top"><div className="review-tabs">{['错题本','复习计划'].map((t,i)=><button aria-pressed={tab===i} className={tab===i?'selected':''} key={t} onClick={()=>set(i)}>{t}</button>)}</div>
  </div>
- <div className="row review-filters"><input className="grow" placeholder="搜索题目或知识点" value={search} onChange={e=>filter(e.target.value)}/><Select aria-label="筛选学科" value={sub} onChange={e=>subjectFilter(e.target.value)}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select><Select aria-label="筛选难度" value={level} onChange={e=>setLevel(+e.target.value)}>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n?n+' 星':'全部难度'}</option>)}</Select></div>
+ <div className="row review-filters"><input className="grow" type="search" aria-label="搜索题目或知识点" placeholder="搜索题目或知识点" value={search} onChange={e=>filter(e.target.value)}/><Select aria-label="筛选学科" value={sub} onChange={e=>subjectFilter(e.target.value)}><option value="">全部学科</option><option value="math">数学</option><option value="english">英语</option></Select><Select aria-label="筛选难度" value={level} onChange={e=>setLevel(+e.target.value)}>{[0,1,2,3,4,5].map(n=><option value={n} key={n}>{n?n+' 星':'全部难度'}</option>)}</Select></div>
  <div className="stack review-pane" key={tab}>
  {tab===1?<div className="study-agenda">
    <section className="agenda-now panel">
@@ -181,7 +183,7 @@ export default function Learn(props){
  if(page==='review')return <Review {...props} free={free}/>
  if(page==='exams')return <div className="stack">
  {!s.exams.length&&<div className="panel">暂时没有试卷，管理员可以在试卷管理中创建。</div>}
- {s.exams.map(e=><div className="row panel" key={e.id}><ClipboardList/><div className="grow"><h3>{e.title}{e.retake?' · 重考':''}</h3><small>{e.date}　{e.minutes} 分钟　{e.items.length} 题</small></div>
- {e.status==='pending'?'待批改':e.status==='finished'?<><b>+{e.points} 分</b><button onClick={()=>start(play,e.items)}>查看试卷</button><button onClick={async()=>play({examId:(await act('retake',{id:e.id})).id})}>重考 · 不计分</button></>:<button disabled={s.today<e.date} className="primary" onClick={async()=>{if(e.status==='ready'){if(!confirm('考试限时 '+e.minutes+' 分钟，离开页面仍会计时。确定开考？'))return;await act('startExam',{id:e.id})}play({examId:e.id})}}>{e.status==='ready'?'开始考试':'继续考试'}</button>}</div>)}</div>
+ {s.exams.map(e=><div className="panel exam-entry" key={e.id}><div className="exam-info"><ClipboardList/><div className="grow"><h3>{e.title}{e.retake?' · 重考':''}</h3><small>{e.date}　{e.minutes} 分钟　{e.items.length} 题</small></div></div>
+ <div className="exam-actions">{e.status==='pending'?'待批改':e.status==='finished'?<><b>+{e.points} 分</b><button onClick={()=>start(play,e.items)}>查看试卷</button><button onClick={async()=>play({examId:(await act('retake',{id:e.id})).id})}>重考 · 不计分</button></>:<button disabled={s.today<e.date} className="primary" onClick={async()=>{if(e.status==='ready'){if(!confirm('考试限时 '+e.minutes+' 分钟，离开页面仍会计时。确定开考？'))return;await act('startExam',{id:e.id})}play({examId:e.id})}}>{e.status==='ready'?'开始考试':'继续考试'}</button>}</div></div>)}</div>
  return <Course key={page} {...props} free={free}/>
 }

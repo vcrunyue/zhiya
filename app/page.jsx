@@ -51,6 +51,7 @@ export default function App(){
  const payload=['free','answer','redeem','direct','useTime','adjust','hint','retake','exam'].includes(action)?{mutationId:token,...p}:p
  const r=await fetch('/api',{method:'POST',headers:{'X-Zhiya':'1','Content-Type':'application/json'},body:JSON.stringify({action,p:payload,cachedBank:last.current?.bankTag,cachedHistory:last.current?.historyTag}),signal:AbortSignal.timeout(25000)})
  const data=await r.json()
+ if((action==='login'&&r.ok)||action==='logout'){clearTimeout(timer.current);tell('')}
  if(data.signedOut||r.status===401||action==='logout'){
  setDemo(data.demo||false);set(null);last.current=null;reset(action==='logout');if(r.status===401&&action!=='state')throw Error(data.error||'请重新登录');return
  }
@@ -94,13 +95,17 @@ export default function App(){
  useEffect(()=>{const root=document.documentElement;root.dataset.theme=prefs.theme;root.dataset.mode=prefs.mode;root.dataset.motion='full';root.style.fontSize=prefs.size+'px'},[prefs.theme,prefs.mode,prefs.size])
  useEffect(()=>{
    if(!open)return
-   const close=e=>{if(e.key==='Escape')menu(false)}
+   document.querySelector('.shell>aside button[aria-current]')?.focus({preventScroll:true})
+   const close=e=>{if(e.key==='Escape'){menu(false);requestAnimationFrame(()=>document.querySelector('.top .mobile')?.focus({preventScroll:true}))}}
    const desktop=matchMedia('(min-width:941px) and (orientation:landscape)')
    const reset=()=>menu(false)
    desktop.addEventListener('change',reset)
    window.addEventListener('keydown',close)
    return ()=>{desktop.removeEventListener('change',reset);window.removeEventListener('keydown',close)}
  },[open])
+ // Keep filters only during a review session, including a trip into practice.
+ const reviewFilters=useRef({})
+ useEffect(()=>{if(page!=='review')reviewFilters.current={}},[page])
  const child=s?.user.role==='child',links=linksFor(s)
  const active=page||links[0][0],shared={s,state:s,prefs,page:active,act,go,play,msg,selection,setSelection,tab:selection.tab,setTab}
  return <div onPointerDown={e=>{if(e.target.closest('button'))sound(prefs,'tap')}}>
@@ -109,15 +114,25 @@ export default function App(){
  <aside className={open?'shown':''}><Brand/>
  <nav>{links.map(([id,label,I])=><button key={id} data-page={id} aria-current={active===id?'page':undefined} className={active===id?'selected':''} onClick={()=>go(id)}><I/>{label}</button>)}</nav>
  <button className="link logout" onClick={()=>act('logout').catch(()=>{})}><LogOut/>退出登录</button></aside>
- <main className="content">
+ <main className="content" inert={open} onFocus={e=>{
+   const field=e.target
+   if(!field.matches('input,textarea,select')||field.closest('dialog'))return
+   const dock=document.querySelector('.shell>.dock')
+   if(!dock?.offsetHeight)return
+   requestAnimationFrame(()=>{
+     if(field!==document.activeElement)return
+     const overlap=field.getBoundingClientRect().bottom-dock.getBoundingClientRect().top+10
+     if(overlap>0)window.scrollBy({top:overlap,behavior:'instant'})
+   })
+ }}>
  <header className="top"><button className="mobile link" aria-expanded={open} aria-label="打开导航" onClick={()=>menu(true)}><Menu/></button><b>{links.find(x=>x[0]===active)?.[1]}</b>
  <div className="grow"/>{!child&&<button className="link" aria-label="刷新数据" onClick={()=>act('state').then(()=>{if(last.current)msg('进度已更新')}).catch(()=>{})}><RefreshCw/></button>}
  <Balance s={s} go={go}/>
  <button className="link account" aria-label="个人设置" onClick={()=>go('settings')}><span className="avatar">{s.user.name[0]}</span><span className="display-name">{s.user.name}</span></button></header>
  <div className="inner" key={active}>{demo&&<small>预览环境 · 仅使用模拟数据</small>}
- {active==='rules'&&s.user.role==='admin'?<RewardRules {...shared}/>:active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:active==='achievements'?<AchievementHall {...shared}/>:child?<Learn {...shared}/>:<Admin {...shared}/>}</div>
+ {active==='rules'&&s.user.role==='admin'?<RewardRules {...shared}/>:active==='settings'?<SettingsPage {...shared}/>:active==='wallet'?<Wallet {...shared}/>:active==='achievements'?<AchievementHall {...shared}/>:child?<Learn {...shared} reviewFilters={reviewFilters}/>:<Admin {...shared}/>}</div>
  </main>
- <div className="dock">{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{({review:'复习',grading:'批改'})[id]||label.replace(/^学习/,'')}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
+ <div className="dock" inert={open}>{links.slice(0,4).map(([id,label,I])=><button className={active===id?'selected':''} key={id} onClick={()=>go(id)}><I/>{({review:'复习',grading:'批改'})[id]||label.replace(/^学习/,'')}</button>)}<button className={links.slice(4).some(([id])=>active===id)?'selected':''} onClick={()=>menu(true)}><Menu/>更多</button></div></div>}
  {toast&&<div className="toast" role="status">{toast}</div>}
  {child&&<Celebration {...shared} practicing={!!practice}/>}
  </div>

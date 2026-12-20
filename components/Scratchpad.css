@@ -9,7 +9,7 @@
 .scratch-tools i{display:inline-grid;place-items:center;border-radius:100%;width:29px;height:29px;color:white}
 .scratch-tools button.swatch{position:relative}
 .scratch-tools .swatch i{width:23px;height:23px}
-.scratch-tools .swatch svg{background:var(--card);padding:1px;border-radius:5px;width:15px;height:15px;position:absolute;bottom:4px;right:2px}
+.scratch-tools .swatch svg{background:var(--card);padding:1px;border-radius:5px;width:15px;height:15px;position:absolute;bottom:4px;left:calc(50% + 4px)}
 .scratch-sync{color:var(--green);font-size:.82rem;gap:6px;padding:0 6px}
 .scratch-sync.failed,.scratch>small{color:var(--red)}
 .scratch-options{position:absolute;z-index:2;top:calc(100% + 6px);left:0;max-width:100%;width:max-content;box-shadow:0 12px 34px #3622061c;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:10px;flex-wrap:wrap;animation:enter .16s ease-out}
@@ -38,7 +38,7 @@
 }
 .scratch-tools .scratch-clear{display:flex}
 .scratch-tools .color-clear{display:none}
-@container (max-width:360px){
+@container (max-width:395px){
  .scratch-tools .scratch-clear{display:none}
  .scratch-tools .color-clear{display:flex;width:100%}
 }
@@ -48,7 +48,15 @@
  .scratch-tools .scratch-clear button{width:44px}
  .scratch-tools button{flex:1}
  .scratch-tools .scratch-options button{flex:none}
- .scratch:not(.readonly) .scratch-tools>button[aria-label="收起草稿纸"]{display:none}
+ .scratch:not(.readonly) .scratch-tools{gap:0}
+}
+@container (max-width:313px){
+ .scratch-full .scratch:not(.readonly) .scratch-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ .scratch-full .scratch-sync.failed{grid-column:1/-1;order:1}
+}
+@container (max-width:351px){
+ .scratch:not(.readonly) .scratch-tools:has(>button[aria-label="收起草稿纸"]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ .scratch-sync.failed{grid-column:1/-1;order:1}
 }
 @media(max-width:520px){
  .scratch.panel{padding:7px}

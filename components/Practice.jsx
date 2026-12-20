@@ -175,7 +175,7 @@ function Exercise({s,act,msg,prefs,i,exam,next,last,finish}){
  {wrong&&<div className="feedback fail">再试一次吧 · 还剩 {3-i.attempts.length} 次机会</div>}
  {!exam&&i.hints.map((h,n)=><div key={n} className="note"><Lightbulb size={16}/> <Rich text={h}/></div>)}
  {i.done?<><div className={'feedback '+(!i.pending&&!i.correct?'fail':'')}><div className="row"><b className="grow">{i.pending?'已提交，等待批改':i.correct?'回答正确！':i.partResults?'答对 '+i.partResults.filter(Boolean).length+' / '+i.partResults.length+' 问':'看看解题思路'}</b>{(i.points>0||i.eligible)&&!i.pending&&<strong>+{i.points} 分</strong>}</div>
- {q.parts?<Parts q={q} item={i}/>:<p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>a.answer).join(' → ')}</p>}{!i.pending&&<>{!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{math?<Guide q={q}/>:<Rich text={q.explanation}/>}</>}{i.comment&&<p>{i.comment}</p>}</div>
+ {q.parts?<Parts q={q} item={i}/>:<p>我的答案　{q.type==='speaking'?<audio controls src={i.attempts.at(-1)?.answer}/>:i.attempts.map(a=>a.answer?.trim()||'未作答').join(' → ')}</p>}{!i.pending&&<>{!q.parts&&<p>参考答案　<Rich text={q.answer}/></p>}{math?<Guide q={q}/>:<Rich text={q.explanation}/>}</>}{i.comment&&<p>{i.comment}</p>}</div>
  <button className="primary" onClick={next}>{last?'查看小结':'下一题'} <ArrowRight/></button></>:<>
  <Input q={q} value={v} math={math} onChange={draft=>change({draft})}/>
  <div className="row answer-actions">
@@ -250,7 +250,7 @@ export default function Practice(props){
  {list.map(x=><div key={x.id}>{x.pending?'待批':x.correct?'✓':x.done?'再练':'未做'}　{lesson(s,x.question).title}</div>)}
  {progress<list.length&&<button onClick={()=>{move(list.findIndex(x=>!x.done))}}>继续未完成的题</button>}<button className="primary" onClick={leave}>返回</button></div>
  return <main className="inner stack practice"><div className="row practice-header"><button className="link" onClick={leave}><ArrowLeft/>返回</button><b className="grow">{session.mode==='practice'?'专项练习 · ':''}{exam?.title||(i.period?(i.kind==='weeklyChallenge'?'每周压轴':'每日一题')+' · ':'')+lesson(s,i.question).title}</b>
- {exam&&<><Clock/>{Math.floor(left/60)}分{left%60}秒<button onClick={finish}>交卷</button></>}
+ {exam&&<><span className="exam-clock"><Clock/>{Math.floor(left/60)}分{String(left%60).padStart(2,'0')}秒</span><button onClick={finish}>交卷</button></>}
  <small>第 {index+1} / {list.length} 题{session.mode&&<span> · 已完成 {progress} 题</span>}</small></div>
  <Exercise {...props} i={i} key={i.id} exam={exam} next={advance} last={last} finish={finish}/>
  {list.length>1&&<><div className="row question-nav"><button disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/>上一题</button><div className="grow"/>{!i.done&&!last&&!exam&&<button className="link" onClick={()=>move(index+1)}>暂时跳过<ChevronRight/></button>}</div>

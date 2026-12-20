@@ -220,7 +220,7 @@ export function Overview({state:db,go,tab,setTab}){
       <Stat label="已完成" icon={CircleCheck} value={stats.done+' 题'} caption={'共获 '+stats.score+' 积分'}/>
       <Stat label="有效学习" icon={Clock3} value={stats.seconds>59?Math.floor(stats.seconds/60)+' 分钟':stats.seconds+' 秒'} caption={'学习 '+new Set(items.filter(last).map(i=>i.date)).size+' 天'}/>
       <Stat label="首次正确率" icon={Target} value={stats.first} caption={'最终正确率 '+stats.final}/>
-      <Stat label="可用积分" icon={Coins} value={db.wallet.balance} caption={'可兑换 '+Math.floor(db.wallet.balance/db.rules.rate)+' 分钟'}/>
+      <Stat label="可用积分" icon={Coins} value={db.wallet.balance.toLocaleString('zh-CN')} caption={'可兑换 '+Math.floor(db.wallet.balance/db.rules.rate).toLocaleString('zh-CN')+' 分钟'}/>
     </div>
     {period==='day'&&board&&<Box title="最近的草稿" action={<button onClick={()=>expand(!watch)}>{watch?'收起':'查看草稿'}</button>}>
       <div>{board.question.prompt}</div>
